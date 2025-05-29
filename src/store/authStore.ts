@@ -1,0 +1,109 @@
+import { create } from "zustand";
+import { AuthUser } from "@/lib/auth";
+
+interface AuthState {
+  user: AuthUser | null;
+  isLoading: boolean;
+  setUser: (user: AuthUser | null) => void;
+  setLoading: (loading: boolean) => void;
+  login: (email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  checkAuth: () => Promise<void>;
+}
+
+export const useAuthStore = create<AuthState>((set, get) => ({
+  user: null,
+  isLoading: true,
+
+  setUser: (user) => set({ user }),
+  setLoading: (isLoading) => set({ isLoading }),
+
+  login: async (email: string, password: string) => {
+    set({ isLoading: true });
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        set({ isLoading: false });
+        throw new Error(data.error || "Giriş yapılamadı");
+      }
+
+      set({ user: data.user, isLoading: false });
+
+      // Redirect to home page
+      window.location.href = "/";
+    } catch (error: any) {
+      set({ isLoading: false });
+      throw error;
+    }
+  },
+
+  register: async (name: string, email: string, password: string) => {
+    set({ isLoading: true });
+
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        set({ isLoading: false });
+        throw new Error(data.error || "Kayıt yapılamadı");
+      }
+
+      // Auto login after registration
+      await get().login(email, password);
+    } catch (error: any) {
+      set({ isLoading: false });
+      throw error;
+    }
+  },
+
+  logout: async () => {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+
+      set({ user: null });
+      window.location.href = "/login";
+    } catch (error) {
+      // Even if API fails, clear local state
+      set({ user: null });
+      window.location.href = "/login";
+    }
+  },
+
+  checkAuth: async () => {
+    try {
+      const response = await fetch("/api/auth/me");
+
+      if (response.ok) {
+        const data = await response.json();
+        set({ user: data.user });
+      } else {
+        set({ user: null });
+      }
+    } catch (error) {
+      set({ user: null });
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+}));
