@@ -11,8 +11,10 @@ export async function GET(request: NextRequest) {
     }
 
     return apiResponse({ user });
-  } catch (error: any) {
-    console.error("Me API error:", error);
-    return apiError("Kullanıcı bilgileri alınamadı", 500);
+  } catch (error: unknown) {
+    console.error("Get current user error:", error);
+    const errorMessage =
+      error instanceof Error ? error.message : "Kullanıcı bilgileri alınamadı";
+    return apiError(errorMessage, 500);
   }
 }

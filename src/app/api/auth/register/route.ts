@@ -1,11 +1,17 @@
 import { NextRequest } from "next/server";
-import { registerUser } from "@/lib/auth";
+import { PrismaClient } from "@prisma/client";
 import {
   apiResponse,
   apiError,
   isValidEmail,
   isValidPassword,
+  hashPassword,
+  generateOTP,
+  sanitizeHtml,
 } from "@/lib/utils";
+import { sendOTPEmail } from "@/lib/email";
+
+const prisma = new PrismaClient();
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,7 +23,10 @@ export async function POST(request: NextRequest) {
       return apiError("Tüm alanlar zorunludur", 400);
     }
 
-    if (name.length < 2) {
+    // Sanitize inputs
+    const sanitizedName = sanitizeHtml(name.trim());
+
+    if (sanitizedName.length < 2) {
       return apiError("İsim en az 2 karakter olmalıdır", 400);
     }
 
@@ -29,18 +38,73 @@ export async function POST(request: NextRequest) {
       return apiError("Şifre en az 8 karakter olmalıdır", 400);
     }
 
-    // Register user
-    const user = await registerUser({ name, email, password });
+    // Check if user already exists
+    const existingUser = await prisma.user.findUnique({
+      where: { email },
+    });
 
-    return apiResponse(
-      {
-        message: "Kayıt başarılı",
-        user,
+    if (existingUser) {
+      return apiError("Bu email adresi zaten kullanılıyor", 400);
+    }
+
+    // Hash password
+    const hashedPassword = await hashPassword(password);
+
+    // Generate OTP
+    const otpCode = generateOTP();
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    // Create user
+    const user = await prisma.user.create({
+      data: {
+        name: sanitizedName,
+        email: email.toLowerCase(),
+        password: hashedPassword,
+        otpCode,
+        otpExpires,
+        emailVerified: false, // Will be verified after OTP
       },
-      201
-    );
-  } catch (error: any) {
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        emailVerified: true,
+      },
+    });
+
+    // Send OTP email
+    try {
+      const emailSent = await sendOTPEmail(user.email, user.name, otpCode);
+
+      if (!emailSent) {
+        console.error("Failed to send OTP email to:", user.email);
+        return apiError("E-posta gönderilemedi. Lütfen tekrar deneyin.", 500);
+      }
+
+      return apiResponse(
+        {
+          message:
+            "Kayıt başarılı! E-posta adresinize gönderilen 6 haneli doğrulama kodunu girin.",
+          user: {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+          },
+          otpSent: true,
+        },
+        201
+      );
+    } catch (emailError) {
+      console.error("Email sending error:", emailError);
+      return apiError("E-posta gönderilemedi. Lütfen tekrar deneyin.", 500);
+    }
+  } catch (error: unknown) {
     console.error("Register error:", error);
-    return apiError(error.message || "Kayıt sırasında bir hata oluştu", 500);
+    const errorMessage =
+      error instanceof Error
+        ? error.message
+        : "Kayıt sırasında bir hata oluştu";
+    return apiError(errorMessage, 500);
   }
 }
