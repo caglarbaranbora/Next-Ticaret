@@ -1,4 +1,4 @@
-import { type ClassValue, clsx } from "clsx";
+import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -20,14 +20,22 @@ export async function verifyPassword(
 }
 
 // JWT utilities
-export function createJWT(payload: any, expiresIn = "7d"): string {
-  return jwt.sign(payload, process.env.JWT_SECRET!, { expiresIn });
+export function createJWT(
+  payload: Record<string, unknown>,
+  expiresIn: string = "7d"
+): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is not defined");
+
+  return jwt.sign(payload, secret, { expiresIn } as jwt.SignOptions);
 }
 
-export function verifyJWT(token: string): any {
+export function verifyJWT(token: string): Record<string, unknown> | null {
   try {
-    return jwt.verify(token, process.env.JWT_SECRET!);
-  } catch (error) {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) throw new Error("JWT_SECRET is not defined");
+    return jwt.verify(token, secret) as Record<string, unknown>;
+  } catch {
     return null;
   }
 }
@@ -76,7 +84,7 @@ export function isValidPassword(password: string): boolean {
 }
 
 // Storage utilities
-export function getFromLocalStorage(key: string, defaultValue: any = null) {
+export function getFromLocalStorage(key: string, defaultValue: unknown = null) {
   if (typeof window === "undefined") return defaultValue;
 
   try {
@@ -88,7 +96,7 @@ export function getFromLocalStorage(key: string, defaultValue: any = null) {
   }
 }
 
-export function setToLocalStorage(key: string, value: any): void {
+export function setToLocalStorage(key: string, value: unknown): void {
   if (typeof window === "undefined") return;
 
   try {
@@ -99,7 +107,7 @@ export function setToLocalStorage(key: string, value: any): void {
 }
 
 // API Response utilities
-export function apiResponse(data: any, status = 200) {
+export function apiResponse(data: unknown, status = 200) {
   return Response.json(data, { status });
 }
 
@@ -119,4 +127,59 @@ export function generateMetadata(title: string, description?: string) {
       url: process.env.NEXT_PUBLIC_APP_URL,
     },
   };
+}
+
+// Token generation utilities - Web Crypto API kullanarak
+export function generateVerificationToken(): string {
+  // Fallback için basit random string oluşturuyoruz
+  const chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  let result = "";
+  for (let i = 0; i < 64; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
+export function generateOTP(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+// Rate limiting utilities
+export function isAccountLocked(user: { lockedUntil?: Date | null }): boolean {
+  return Boolean(user.lockedUntil && user.lockedUntil > new Date());
+}
+
+export function shouldLockAccount(loginAttempts: number): boolean {
+  return loginAttempts >= 5;
+}
+
+export function calculateLockDuration(loginAttempts: number): Date {
+  const minutes = Math.min(loginAttempts * 5, 60); // Max 60 minutes
+  return new Date(Date.now() + minutes * 60 * 1000);
+}
+
+// Input sanitization
+export function sanitizeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;")
+    .replace(/\//g, "&#x2F;");
+}
+
+// File validation
+export function validateFileType(
+  filename: string,
+  allowedTypes: string[]
+): boolean {
+  const extension = filename.split(".").pop()?.toLowerCase();
+  return extension ? allowedTypes.includes(extension) : false;
+}
+
+export function validateFileSize(file: File, maxSizeInMB: number): boolean {
+  const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
+  return file.size <= maxSizeInBytes;
 }

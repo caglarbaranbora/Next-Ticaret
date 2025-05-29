@@ -12,7 +12,7 @@ interface AuthState {
   checkAuth: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set, get) => ({
+export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   isLoading: true,
 
@@ -42,7 +42,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       // Redirect to home page
       window.location.href = "/";
-    } catch (error: any) {
+    } catch (error: unknown) {
       set({ isLoading: false });
       throw error;
     }
@@ -89,13 +89,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             "Kayıt başarılı ama giriş yapılamadı. Lütfen giriş sayfasından tekrar deneyin."
           );
         }
-      } catch (loginError: any) {
+      } catch {
         set({ isLoading: false });
         throw new Error(
           "Kayıt başarılı ama giriş yapılamadı. Lütfen giriş sayfasından tekrar deneyin."
         );
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       set({ isLoading: false });
       throw error;
     }
@@ -109,7 +109,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       set({ user: null });
       window.location.href = "/login";
-    } catch (error) {
+    } catch {
       // Even if API fails, clear local state
       set({ user: null });
       window.location.href = "/login";
@@ -126,7 +126,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       } else {
         set({ user: null });
       }
-    } catch (error) {
+    } catch {
       set({ user: null });
     } finally {
       set({ isLoading: false });

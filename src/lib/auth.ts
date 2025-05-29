@@ -35,8 +35,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     });
 
     return user;
-  } catch (error) {
-    console.error("Error getting current user:", error);
+  } catch {
     return null;
   }
 }
@@ -139,7 +138,7 @@ export async function verifyToken(
     });
 
     return user;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
