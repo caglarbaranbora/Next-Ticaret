@@ -10,6 +10,7 @@ export interface AuthUser {
   email: string;
   name: string;
   role: "USER" | "ADMIN";
+  avatar?: string;
 }
 
 // Get current user from token

@@ -27,7 +27,8 @@ export default function RegisterForm() {
     try {
       await register(formData.name, formData.email, formData.password);
     } catch (error: any) {
-      setError(error.message);
+      console.error("Register error:", error);
+      setError(error.message || "Bir hata oluştu");
     }
   };
 

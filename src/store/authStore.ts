@@ -67,8 +67,34 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         throw new Error(data.error || "Kayıt yapılamadı");
       }
 
-      // Auto login after registration
-      await get().login(email, password);
+      // After successful registration, login the user
+      // But don't let login function manage isLoading since we're already handling it
+      try {
+        const loginResponse = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const loginData = await loginResponse.json();
+
+        if (loginResponse.ok) {
+          set({ user: loginData.user, isLoading: false });
+          window.location.href = "/";
+        } else {
+          set({ isLoading: false });
+          throw new Error(
+            "Kayıt başarılı ama giriş yapılamadı. Lütfen giriş sayfasından tekrar deneyin."
+          );
+        }
+      } catch (loginError: any) {
+        set({ isLoading: false });
+        throw new Error(
+          "Kayıt başarılı ama giriş yapılamadı. Lütfen giriş sayfasından tekrar deneyin."
+        );
+      }
     } catch (error: any) {
       set({ isLoading: false });
       throw error;
