@@ -18,9 +18,11 @@ export default function LoginForm() {
 
     try {
       await login(formData.email, formData.password);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Login error:", error);
-      setError(error.message || "Bir hata oluştu");
+      const errorMessage =
+        error instanceof Error ? error.message : "Bir hata oluştu";
+      setError(errorMessage);
     }
   };
 
