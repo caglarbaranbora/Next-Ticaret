@@ -7,8 +7,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { User, Mail, Calendar, ShoppingBag, MapPin } from "lucide-react";
+import {
+  User,
+  Mail,
+  Calendar,
+  ShoppingBag,
+  MapPin,
+  Settings,
+} from "lucide-react";
 import { toast } from "sonner";
+import ChangePasswordCard from "@/components/profile/ChangePasswordCard";
+import { useRouter } from "next/navigation";
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuthStore();
@@ -18,6 +27,7 @@ export default function ProfilePage() {
     name: "",
     email: "",
   });
+  const router = useRouter();
 
   useEffect(() => {
     if (user) {
@@ -193,8 +203,11 @@ export default function ProfilePage() {
       </Card>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="hover:shadow-md transition-shadow cursor-pointer">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card
+          className="hover:shadow-md transition-shadow cursor-pointer"
+          onClick={() => router.push("/orders")}
+        >
           <CardContent className="p-6 text-center">
             <ShoppingBag className="mx-auto h-8 w-8 text-blue-600 mb-2" />
             <h3 className="font-medium text-gray-900">Siparişlerim</h3>
@@ -202,7 +215,10 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-md transition-shadow cursor-pointer">
+        <Card
+          className="hover:shadow-md transition-shadow cursor-pointer"
+          onClick={() => router.push("/profile/addresses")}
+        >
           <CardContent className="p-6 text-center">
             <MapPin className="mx-auto h-8 w-8 text-green-600 mb-2" />
             <h3 className="font-medium text-gray-900">Adreslerim</h3>
@@ -210,14 +226,31 @@ export default function ProfilePage() {
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-md transition-shadow cursor-pointer">
+        <Card
+          className="hover:shadow-md transition-shadow cursor-pointer"
+          onClick={() => router.push("/profile/settings")}
+        >
           <CardContent className="p-6 text-center">
-            <Calendar className="mx-auto h-8 w-8 text-purple-600 mb-2" />
+            <Settings className="mx-auto h-8 w-8 text-purple-600 mb-2" />
+            <h3 className="font-medium text-gray-900">Ayarlar</h3>
+            <p className="text-sm text-gray-600">Hesap ayarlarını düzenle</p>
+          </CardContent>
+        </Card>
+
+        <Card
+          className="hover:shadow-md transition-shadow cursor-pointer"
+          onClick={() => router.push("/profile/activity")}
+        >
+          <CardContent className="p-6 text-center">
+            <Calendar className="mx-auto h-8 w-8 text-orange-600 mb-2" />
             <h3 className="font-medium text-gray-900">Aktiviteler</h3>
             <p className="text-sm text-gray-600">Hesap aktivitelerimi gör</p>
           </CardContent>
         </Card>
       </div>
+
+      {/* Şifre Değiştirme */}
+      <ChangePasswordCard />
     </div>
   );
 }
