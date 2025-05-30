@@ -1,13 +1,27 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  eslint: {
-    // Build sırasında ESLint hatalarını warning'e çevir
-    ignoreDuringBuilds: false,
-  },
-  typescript: {
-    // Build sırasında TypeScript hatalarını görmezden gel
-    ignoreBuildErrors: false,
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "via.placeholder.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+        port: "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        port: "",
+        pathname: "/**",
+      },
+    ],
   },
 };
 

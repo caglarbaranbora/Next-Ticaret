@@ -1,295 +1,207 @@
-# NextTicaret - Modern E-Ticaret Platformu
+# NextTicaret - E-Ticaret Platformu
 
-Next.js 15, TypeScript, Prisma ve PostgreSQL ile geliştirilmiş modern e-ticaret platformu.
+Modern, ölçeklenebilir ve kullanıcı dostu bir e-ticaret platformu. Next.js 15, TypeScript, Prisma ve TailwindCSS kullanılarak geliştirilmiştir.
 
 ## 🚀 Özellikler
 
-### ✅ Tamamlanan Özellikler
+### 1. Ürün Yönetimi
 
-#### 🔐 Kullanıcı Yönetimi & Güvenlik
+- ✅ Ürün ekleme/silme/güncelleme (admin paneli)
+- ✅ Ürün görselleri yükleme desteği
+- ✅ Ürün açıklaması, fiyatı, stoku girilme
+- ✅ Ürün kategorilere ayırma
+- ✅ Ürün varyantları (renk, beden vb.)
+- ✅ Ürün etiketleme (indirimli, yeni vb.)
+- ✅ SEO uyumlu URL yapısı
+- ✅ Ürün listeleme/sıralama filtreleri
+- ✅ Ürün sayfasında benzer ürünler
+- ✅ Ürün detay sayfasında görsel galeri
 
-- [x] Kullanıcı kayıt olma (email, şifre, ad-soyad)
-- [x] Güvenli giriş yapma (JWT token ile)
-- [x] Şifremi unuttum/resetleme sistemi
-- [x] E-posta doğrulama mekanizması
-- [x] Rate limiting (brute force koruması)
-- [x] Hesap kilitleme (başarısız girişlerde)
-- [x] Şifre güvenliği (bcrypt hash)
-- [x] Input sanitization
-- [x] XSS ve CSRF korumaları
-- [x] Güvenlik başlıkları (CSP, X-Frame-Options, vb.)
+### 2. Admin Paneli
 
-#### 🛡️ Admin & Yetkilendirme
-
-- [x] Role-based access control (USER/ADMIN)
-- [x] Admin sayfaları koruması
-- [x] API endpoint güvenliği
-- [x] Middleware ile rota koruması
-
-#### 📧 E-posta Sistemi
-
-- [x] E-posta doğrulama
-- [x] Şifre sıfırlama e-postaları
-- [x] Responsive HTML e-posta şablonları
-- [x] Nodemailer entegrasyonu
-
-### 🔄 Devam Eden / Planlanmış Özellikler
-
-#### 👤 Kullanıcı Profili
-
-- [ ] Profil bilgilerini güncelleme
-- [ ] Şifre değiştirme
-- [ ] Adres yönetimi
-- [ ] Sipariş geçmişi
-- [ ] Kullanıcı silme/dondurma
-
-#### 🛒 E-Ticaret
-
-- [ ] Ürün yönetimi
-- [ ] Sepet işlemleri
-- [ ] Sipariş yönetimi
-- [ ] Ödeme entegrasyonu (Stripe)
-- [ ] Kargo takibi
-
-#### 📱 Ek Özellikler
-
-- [ ] OTP doğrulama
-- [ ] Sosyal medya girişi
-- [ ] Çoklu dil desteği
-- [ ] PWA (Progressive Web App)
+- ✅ Güvenli giriş sistemi (sadece admin erişimi)
+- ✅ Ürün CRUD işlemleri
+- ✅ Sipariş listesi ve yönetimi
+- ✅ Kullanıcı listesi ve rolleri
+- ✅ Kategori yönetimi
+- ✅ Kupon/indirim kodu oluşturma
+- ✅ Dashboard sayfası (istatistikler)
+- ✅ Hatalı sipariş/ödeme tespiti
+- ✅ Site içi mesajlar (bildirimler)
+- ✅ Mobil uyumlu ve responsive tasarım
 
 ## 🛠️ Teknolojiler
 
-- **Frontend:** Next.js 15, TypeScript, TailwindCSS, Shadcn UI
-- **Backend:** Next.js API Routes, Prisma ORM
-- **Veritabanı:** PostgreSQL
-- **Güvenlik:** JWT, bcrypt, Rate limiting
-- **E-posta:** Nodemailer
-- **UI Kütüphanesi:** Shadcn UI, Lucide Icons
+- **Framework:** Next.js 15
+- **Language:** TypeScript
+- **Database:** PostgreSQL + Prisma ORM
+- **Styling:** TailwindCSS + shadcn/ui
+- **Authentication:** JWT + bcryptjs
+- **File Upload:** Cloudinary (entegre hazır)
+- **Payment:** Stripe (entegre hazır)
+- **State Management:** Zustand
+- **Form Handling:** React Hook Form + Zod
+- **Icons:** Lucide React
 
-## ⚡ Kurulum
+## 📦 Kurulum
 
-### 1. Proje Klonlama
+1. **Projeyi klonlayın:**
 
 ```bash
-git clone <repo-url>
+git clone <repository-url>
 cd nextticaret
 ```
 
-### 2. Bağımlılıkları Yükleme
+2. **Bağımlılıkları yükleyin:**
 
 ```bash
 npm install
 ```
 
-### 3. Environment Variables
-
-`.env` dosyası oluşturun ve aşağıdaki değişkenleri ekleyin:
+3. **Çevre değişkenlerini ayarlayın:**
+   `.env` dosyası oluşturun:
 
 ```env
-# Database
-DATABASE_URL="postgresql://username:password@localhost:5432/nextticaret"
-
-# JWT Secret
-JWT_SECRET="your-super-secret-jwt-key-here-make-it-long-and-random"
-
-# App URLs
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
-NEXT_PUBLIC_APP_NAME="NextTicaret"
-
-# Email Configuration
-EMAIL_HOST="smtp.gmail.com"
-EMAIL_PORT="587"
-EMAIL_USER="your-email@gmail.com"
-EMAIL_PASS="your-app-password"
-EMAIL_FROM="your-email@gmail.com"
-EMAIL_FROM_NAME="NextTicaret"
+DATABASE_URL="your-postgresql-connection-string"
+JWT_SECRET="your-jwt-secret"
+NEXTAUTH_SECRET="your-nextauth-secret"
+CLOUDINARY_CLOUD_NAME="your-cloudinary-cloud-name"
+CLOUDINARY_API_KEY="your-cloudinary-api-key"
+CLOUDINARY_API_SECRET="your-cloudinary-api-secret"
+STRIPE_SECRET_KEY="your-stripe-secret-key"
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="your-stripe-publishable-key"
 ```
 
-### 4. Veritabanı Kurulumu
+4. **Veritabanını ayarlayın:**
 
 ```bash
-# Prisma client oluştur
+npx prisma migrate dev
 npx prisma generate
-
-# Veritabanı şemasını uygula
-npx prisma db push
 ```
 
-### 5. Projeyi Çalıştırma
+5. **Admin kullanıcı oluşturun:**
+
+```bash
+npx prisma studio
+# Veya kod içerisinde seed scripti kullanın
+```
+
+6. **Projeyi başlatın:**
 
 ```bash
 npm run dev
 ```
 
-Tarayıcınızda [http://localhost:3000](http://localhost:3000) adresini açın.
-
 ## 📁 Proje Yapısı
 
 ```
 src/
-├── app/                    # Next.js 15 App Router
-│   ├── (auth)/            # Auth sayfaları
-│   │   ├── login/
-│   │   ├── register/
-│   │   ├── forgot-password/
-│   │   ├── reset-password/
-│   │   └── verify-email/
-│   ├── admin/             # Admin sayfaları
-│   ├── api/               # API Routes
-│   │   └── auth/          # Auth endpoints
-│   └── profile/           # Kullanıcı profil sayfaları
-├── components/            # Reusable components
-│   └── ui/               # Shadcn UI components
-├── lib/                  # Utility functions
-│   ├── auth.ts           # Auth yardımcıları
-│   ├── email.ts          # E-posta servisi
-│   ├── utils.ts          # Genel utility'ler
-│   └── db.ts            # Veritabanı bağlantısı
-└── middleware.ts         # Next.js middleware (güvenlik)
+├── app/                    # Next.js App Router
+│   ├── admin/             # Admin panel sayfaları
+│   │   ├── dashboard/     # Dashboard
+│   │   ├── products/      # Ürün yönetimi
+│   │   ├── categories/    # Kategori yönetimi
+│   │   ├── orders/        # Sipariş yönetimi
+│   │   └── users/         # Kullanıcı yönetimi
+│   ├── api/               # API endpoints
+│   │   ├── admin/         # Admin API'ları
+│   │   ├── auth/          # Authentication
+│   │   └── products/      # Ürün API'ları
+│   ├── products/          # Ürün sayfaları
+│   └── cart/              # Sepet sayfası
+├── components/            # React bileşenleri
+│   ├── ui/               # shadcn/ui bileşenleri
+│   └── ...               # Diğer bileşenler
+├── lib/                  # Utility fonksiyonları
+│   ├── auth.ts           # Authentication
+│   ├── prisma.ts         # Prisma client
+│   └── utils.ts          # Yardımcı fonksiyonlar
+├── types/                # TypeScript tip tanımları
+└── styles/               # CSS stilleri
 ```
 
-## 🔒 Güvenlik Özellikleri
+## 🎯 Kullanım
 
-### Rate Limiting
+### Admin Paneli
 
-- Genel istekler: 100/15dk
-- Auth istekleri: 20/15dk
-- IP bazlı sınırlama
+1. `/admin` adresine gidin
+2. Admin hesabıyla giriş yapın
+3. Dashboard'da genel istatistikleri görün
+4. Ürün, kategori, sipariş yönetimi yapın
 
-### Hesap Güvenliği
+### Ürün Yönetimi
 
-- 5 başarısız girişte hesap kilitleme
-- Kademeli kilitleme süresi (5-60 dakika)
-- E-posta doğrulama zorunluluğu
+- Yeni ürün eklemek için: Admin Panel > Ürünler > Yeni Ürün
+- Kategorileri yönetmek için: Admin Panel > Kategoriler
+- Stok durumunu takip edin: Dashboard > Düşük Stok
 
-### HTTP Güvenlik Başlıkları
+### Sipariş Yönetimi
 
-- Content Security Policy (CSP)
-- X-Frame-Options: DENY
-- X-Content-Type-Options: nosniff
-- X-XSS-Protection
+- Tüm siparişleri görün: Admin Panel > Siparişler
+- Sipariş durumlarını güncelleyin
+- Ödeme durumlarını kontrol edin
 
-### Input Validation & Sanitization
+## 🔧 Özelleştirme
 
-- HTML encoding
-- Email/şifre validasyonu
-- SQL injection koruması (Prisma)
+### Yeni Ürün Alanları Ekleme
 
-## 📝 API Endpoints
+1. `prisma/schema.prisma` dosyasını güncelleyin
+2. Migration oluşturun: `npx prisma migrate dev`
+3. Admin formlarda ilgili alanları ekleyin
 
-### Auth Endpoints
+### Yeni Ödeme Yöntemi Ekleme
 
-```
-POST /api/auth/register      # Kullanıcı kayıt
-POST /api/auth/login         # Kullanıcı giriş
-POST /api/auth/logout        # Çıkış
-POST /api/auth/forgot-password   # Şifre sıfırlama talebi
-POST /api/auth/reset-password    # Şifre sıfırlama
-GET  /api/auth/verify-email      # E-posta doğrulama
-POST /api/auth/resend-verification # Doğrulama e-postası yeniden gönder
-GET  /api/auth/me               # Mevcut kullanıcı bilgisi
-```
+1. `src/lib/payment.ts` dosyasında yeni provider ekleyin
+2. Checkout sayfasında seçenek ekleyin
+3. Webhook'ları yapılandırın
 
-# E-posta Konfigürasyon Rehberi
+## 📊 Veritabanı Şeması
 
-Bu proje e-posta gönderimi için nodemailer kullanır. Mail gönderimi çalışması için `.env.local` dosyasına aşağıdaki değişkenleri eklemeniz gerekir:
+Proje aşağıdaki ana tablolara sahiptir:
 
-## Gmail Kullanımı (Önerilen)
-
-1. Gmail hesabınızda 2-factor authentication aktif olmalı
-2. App Password oluşturun: https://myaccount.google.com/apppasswords
-3. Aşağıdaki ayarları `.env.local` dosyasına ekleyin:
-
-```bash
-# E-posta Ayarları
-EMAIL_HOST="smtp.gmail.com"
-EMAIL_PORT="587"
-EMAIL_USER="your-email@gmail.com"
-EMAIL_PASS="your-16-digit-app-password"
-EMAIL_FROM="your-email@gmail.com"
-EMAIL_FROM_NAME="NextTicaret"
-```
-
-## Diğer E-posta Sağlayıcıları
-
-### Outlook/Hotmail
-
-```bash
-EMAIL_HOST="smtp-mail.outlook.com"
-EMAIL_PORT="587"
-EMAIL_USER="your-email@outlook.com"
-EMAIL_PASS="your-password"
-```
-
-### Yahoo Mail
-
-```bash
-EMAIL_HOST="smtp.mail.yahoo.com"
-EMAIL_PORT="587"
-EMAIL_USER="your-email@yahoo.com"
-EMAIL_PASS="your-app-password"
-```
-
-## Test Etme
-
-1. Projeyi başlatın: `npm run dev`
-2. Mail test endpoint'ini kullanın:
-   ```bash
-   curl -X POST http://localhost:3000/api/test-email \
-   -H "Content-Type: application/json" \
-   -d '{"email":"test@example.com"}'
-   ```
-
-## Sorun Giderme
-
-### "Invalid login" Hatası
-
-- Gmail için App Password kullandığınızdan emin olun
-- 2-factor authentication aktif olmalı
-
-### "Connection timeout" Hatası
-
-- PORT numarasını kontrol edin
-- Firewall ayarlarını kontrol edin
-
-### "Authentication failed" Hatası
-
-- E-posta ve şifre doğru olmalı
-- SMTP ayarları doğru olmalı
-
-## Güvenlik Notları
-
-- `.env.local` dosyası Git'e commitlenmez
-- App Password'lar güvenlidir ve sadece uygulamalar için kullanılır
-- Gerçek şifrenizi asla kod içinde yazmayın
+- **Users**: Kullanıcı bilgileri ve roller
+- **Products**: Ürün bilgileri ve stok
+- **Categories**: Ürün kategorileri
+- **Orders**: Siparişler ve durumları
+- **CartItems**: Sepet öğeleri
+- **ProductVariants**: Ürün varyantları
+- **Coupons**: İndirim kuponları
 
 ## 🚀 Deployment
 
 ### Vercel (Önerilen)
 
-1. GitHub'a push edin
-2. Vercel'de projeyi import edin
-3. Environment variables'ları ayarlayın
+1. Vercel'e repository'yi bağlayın
+2. Çevre değişkenlerini ayarlayın
+3. PostgreSQL veritabanını bağlayın
 4. Deploy edin
 
-### Diğer Platformlar
+### Railway/Render
 
-- Docker desteği eklenecek
-- Railway, Netlify uyumluluğu
+1. Railway/Render'a repository'yi bağlayın
+2. PostgreSQL servisini ekleyin
+3. Çevre değişkenlerini ayarlayın
+4. Deploy edin
 
 ## 🤝 Katkıda Bulunma
 
-1. Fork edin
-2. Feature branch oluşturun (`git checkout -b feature/amazing-feature`)
-3. Commit edin (`git commit -m 'Add amazing feature'`)
-4. Push edin (`git push origin feature/amazing-feature`)
+1. Fork'layın
+2. Feature branch oluşturun (`git checkout -b feature/yeni-ozellik`)
+3. Commit'leyin (`git commit -am 'Yeni özellik eklendi'`)
+4. Push'layın (`git push origin feature/yeni-ozellik`)
 5. Pull Request oluşturun
 
-## 📄 Lisans
+## 📝 Lisans
 
 Bu proje MIT lisansı altında lisanslanmıştır.
 
-## 📞 İletişim
+## 📞 Destek
 
-Sorularınız için GitHub Issues kullanabilirsiniz.
+Sorularınız için:
+
+- GitHub Issues
+- Email: [contactcaglarbora@gmail.com]
+
+---
+
+**Not:** Bu proje aktif geliştirme aşamasındadır. Yeni özellikler sürekli eklenmektedir.

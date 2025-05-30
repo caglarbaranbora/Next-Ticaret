@@ -23,6 +23,19 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum DiscountType {
+  PERCENTAGE
+  FIXED
+}
+
+enum TagType {
+  NEW
+  SALE
+  FEATURED
+  LIMITED
+  BESTSELLER
+}
+
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -73,10 +86,16 @@ model Category {
   slug        String @unique
   description String?
   image       String?
+  parentId    String?
   isActive    Boolean @default(true)
+  sortOrder   Int @default(0)
+  metaTitle   String?
+  metaDescription String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  parent   Category? @relation("CategoryParent", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryParent")
   products Product[]
 
   @@map("categories")
@@ -87,22 +106,46 @@ model Product {
   title       String
   slug        String   @unique
   description String?
+  shortDescription String?
   price       Float
   comparePrice Float?
+  cost        Float?
+  profit      Float?
   stock       Int      @default(0)
   sku         String?  @unique
+  barcode     String?
+  weight      Float?
+  dimensions  String?
   images      String[]
-  tags        String[]
+  tags        TagType[]
   isActive    Boolean  @default(true)
   isFeatured  Boolean  @default(false)
+  isDigital   Boolean  @default(false)
+  allowBackorder Boolean @default(false)
+  trackQuantity Boolean @default(true)
+  lowStockThreshold Int @default(5)
   categoryId  String
+  
+  // SEO Fields
+  metaTitle   String?
+  metaDescription String?
+  metaKeywords String[]
+  
+  // Analytics
+  viewCount   Int @default(0)
+  salesCount  Int @default(0)
+  
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   category Category @relation(fields: [categoryId], references: [id])
   variants ProductVariant[]
+  attributes ProductAttribute[]
+  reviews ProductReview[]
   cartItems CartItem[]
   orderItems OrderItem[]
+  relatedProducts ProductRelation[] @relation("MainProduct")
+  relatedToProducts ProductRelation[] @relation("RelatedProduct")
 
   @@map("products")
 }
@@ -113,18 +156,69 @@ model ProductVariant {
   name      String // renk, beden vb.
   value     String // kırmızı, XL vb.
   price     Float?
+  comparePrice Float?
+  cost      Float?
   stock     Int    @default(0)
   sku       String? @unique
+  barcode   String?
+  weight    Float?
+  image     String?
+  isActive  Boolean @default(true)
+  sortOrder Int @default(0)
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
+  @@unique([productId, name, value])
   @@map("product_variants")
+}
+
+model ProductAttribute {
+  id        String @id @default(cuid())
+  productId String
+  name      String // Malzeme, Renk, Boyut vb.
+  value     String // Pamuk, Kırmızı, 45cm vb.
+  sortOrder Int @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_attributes")
+}
+
+model ProductRelation {
+  id              String @id @default(cuid())
+  mainProductId   String
+  relatedProductId String
+  relationType    String // similar, cross-sell, up-sell
+
+  mainProduct    Product @relation("MainProduct", fields: [mainProductId], references: [id], onDelete: Cascade)
+  relatedProduct Product @relation("RelatedProduct", fields: [relatedProductId], references: [id], onDelete: Cascade)
+
+  @@unique([mainProductId, relatedProductId])
+  @@map("product_relations")
+}
+
+model ProductReview {
+  id        String @id @default(cuid())
+  productId String
+  userId    String?
+  name      String
+  email     String
+  rating    Int
+  title     String?
+  comment   String
+  isApproved Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_reviews")
 }
 
 model CartItem {
   id        String @id @default(cuid())
   userId    String
   productId String
+  variantId String?
   quantity  Int    @default(1)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -132,7 +226,7 @@ model CartItem {
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, productId])
+  @@unique([userId, productId, variantId])
   @@map("cart_items")
 }
 
@@ -155,12 +249,21 @@ model Order {
   isPaid        Boolean @default(false)
   paidAt        DateTime?
 
+  // Tracking
+  trackingNumber String?
+  estimatedDelivery DateTime?
+  
+  // Coupon
+  couponCode  String?
+  couponId    String?
+
   notes     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   user     User        @relation(fields: [userId], references: [id])
   address  Address     @relation(fields: [addressId], references: [id])
+  coupon   Coupon?     @relation(fields: [couponId], references: [id])
   items    OrderItem[]
 
   @@map("orders")
@@ -170,9 +273,12 @@ model OrderItem {
   id        String @id @default(cuid())
   orderId   String
   productId String
+  variantId String?
   quantity  Int
   price     Float
   title     String
+  image     String?
+  sku       String?
 
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])
@@ -184,7 +290,7 @@ model Coupon {
   id          String   @id @default(cuid())
   code        String   @unique
   description String?
-  discountType String  // PERCENTAGE, FIXED
+  discountType DiscountType
   discountValue Float
   minAmount   Float?
   maxDiscount Float?
@@ -196,5 +302,31 @@ model Coupon {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  orders Order[]
+
   @@map("coupons")
+}
+
+model Settings {
+  id          String @id @default(cuid())
+  key         String @unique
+  value       String
+  description String?
+  type        String @default("text") // text, number, boolean, json
+  isPublic    Boolean @default(false)
+  updatedAt   DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model Notification {
+  id        String @id @default(cuid())
+  title     String
+  message   String
+  type      String // info, success, warning, error
+  isRead    Boolean @default(false)
+  userId    String?
+  createdAt DateTime @default(now())
+
+  @@map("notifications")
 }
