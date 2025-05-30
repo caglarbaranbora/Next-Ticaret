@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit;
 
     // Build where clause
-    const where: { userId: string; status?: string } = { userId: user.id };
+    const where: any = { userId: user.id };
     if (status) {
       where.status = status;
     }
