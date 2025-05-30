@@ -15,7 +15,7 @@ export async function GET() {
 
     const addresses = await prisma.address.findMany({
       where: { userId: user.id },
-      orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
+      orderBy: [{ isDefault: "desc" }],
     });
 
     return apiResponse({ addresses });

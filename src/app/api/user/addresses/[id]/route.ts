@@ -11,11 +11,12 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
     const user = await getCurrentUser();
     if (!user) {
       return apiError("Giriş yapmanız gerekiyor", 401);
     }
+
+    const { id } = await params;
 
     const address = await prisma.address.findFirst({
       where: {
@@ -41,11 +42,12 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
     const user = await getCurrentUser();
     if (!user) {
       return apiError("Giriş yapmanız gerekiyor", 401);
     }
+
+    const { id } = await params;
 
     const {
       title,
@@ -132,11 +134,12 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
     const user = await getCurrentUser();
     if (!user) {
       return apiError("Giriş yapmanız gerekiyor", 401);
     }
+
+    const { id } = await params;
 
     // Check if address exists and belongs to user
     const existingAddress = await prisma.address.findFirst({
