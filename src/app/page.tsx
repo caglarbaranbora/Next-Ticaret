@@ -1,19 +1,14 @@
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-
 export default function Home() {
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header />
-
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
           <h1 className="text-4xl font-bold text-gray-900 mb-6">
             NextTicaret&apos;e Hoş Geldiniz
           </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            Modern e-ticaret deneyiminin tadını çıkarın. Binlerce ürün arasından
-            istediğinizi bulun ve güvenli alışveriş yapın.
+          <p className="text-lg text-gray-600 mb-8">
+            En kaliteli ürünler, en uygun fiyatlar ve hızlı teslimat ile
+            alışveriş deneyiminin tadını çıkarın
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
@@ -116,8 +111,6 @@ export default function Home() {
           </div>
         </div>
       </main>
-
-      <Footer />
     </div>
   );
 }

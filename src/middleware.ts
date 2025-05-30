@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyJWT } from "@/lib/utils";
+import { jwtVerify } from "jose";
 
 // Rate limiting storage
 const rateLimitMap = new Map<string, { count: number; timestamp: number }>();
@@ -69,7 +69,27 @@ setInterval(() => {
   }
 }, 60000); // Clean every minute
 
+// Edge Runtime uyumlu JWT verification
+async function verifyJWTEdge(token: string): Promise<any> {
+  try {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      return null;
+    }
+
+    const encoder = new TextEncoder();
+    const secretKey = encoder.encode(secret);
+
+    const { payload } = await jwtVerify(token, secretKey);
+    return payload;
+  } catch (error) {
+    return null;
+  }
+}
+
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
   // Check for HTTPS redirect
   const httpsRedirect = redirectToHTTPS(request);
   if (httpsRedirect) {
@@ -109,8 +129,6 @@ export async function middleware(request: NextRequest) {
 
   response.headers.set("Content-Security-Policy", csp);
 
-  const { pathname } = request.nextUrl;
-
   // Rate limiting for different endpoints
   if (pathname.startsWith("/api/auth/")) {
     if (!checkRateLimit(request, 20, 15 * 60 * 1000)) {
@@ -133,13 +151,21 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      const payload = verifyJWT(token) as { userId: string; role: string };
+      const payload = await verifyJWTEdge(token);
+
+      if (!payload) {
+        return NextResponse.redirect(new URL("/login", request.url));
+      }
+
+      if (!payload.userId) {
+        return NextResponse.redirect(new URL("/login", request.url));
+      }
 
       if (payload.role !== "ADMIN") {
-        return new NextResponse("Forbidden", { status: 403 });
+        return NextResponse.redirect(new URL("/login", request.url));
       }
     } catch (error) {
-      console.error("JWT verification failed:", error);
+      console.error("Middleware JWT verification failed:", error);
       return NextResponse.redirect(new URL("/login", request.url));
     }
   }
@@ -153,7 +179,10 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      verifyJWT(token);
+      const payload = await verifyJWTEdge(token);
+      if (!payload) {
+        return NextResponse.redirect(new URL("/login", request.url));
+      }
     } catch (error) {
       console.error("JWT verification failed:", error);
       return NextResponse.redirect(new URL("/login", request.url));
