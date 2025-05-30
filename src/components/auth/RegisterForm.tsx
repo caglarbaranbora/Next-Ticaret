@@ -68,13 +68,9 @@ export default function RegisterForm() {
       } else {
         setError(data.error || "Bir hata oluştu");
       }
-    } catch (error: unknown) {
+    } catch (error: any) {
       console.error("Register error:", error);
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Bir hata oluştu. Lütfen tekrar deneyin.";
-      setError(errorMessage);
+      setError("Bir hata oluştu. Lütfen tekrar deneyin.");
     } finally {
       setIsLoading(false);
     }

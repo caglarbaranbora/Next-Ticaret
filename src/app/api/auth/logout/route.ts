@@ -1,22 +1,23 @@
+import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { apiResponse, apiError } from "@/lib/utils";
 
 export async function POST() {
   try {
     const cookieStore = await cookies();
 
     // Clear the auth token cookie
-    cookieStore.delete("auth-token");
-
-    return apiResponse({
-      message: "Çıkış başarılı",
+    cookieStore.set("auth-token", "", {
+      expires: new Date(0),
+      path: "/",
+      httpOnly: true,
     });
-  } catch (error: unknown) {
+
+    return NextResponse.json({ message: "Logged out successfully" });
+  } catch (error) {
     console.error("Logout error:", error);
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : "Çıkış sırasında bir hata oluştu";
-    return apiError(errorMessage, 500);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

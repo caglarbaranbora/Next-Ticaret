@@ -6,18 +6,20 @@ interface AuthState {
   isLoading: boolean;
   setUser: (user: AuthUser | null) => void;
   setLoading: (loading: boolean) => void;
+  updateUser: (user: AuthUser) => void;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isLoading: true,
 
   setUser: (user) => set({ user }),
   setLoading: (isLoading) => set({ isLoading }),
+  updateUser: (user) => set({ user }),
 
   login: async (email: string, password: string) => {
     set({ isLoading: true });
@@ -42,7 +44,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
       // Redirect to home page
       window.location.href = "/";
-    } catch (error: unknown) {
+    } catch (error: any) {
       set({ isLoading: false });
       throw error;
     }
@@ -89,13 +91,13 @@ export const useAuthStore = create<AuthState>((set) => ({
             "Kayıt başarılı ama giriş yapılamadı. Lütfen giriş sayfasından tekrar deneyin."
           );
         }
-      } catch {
+      } catch (loginError: any) {
         set({ isLoading: false });
         throw new Error(
           "Kayıt başarılı ama giriş yapılamadı. Lütfen giriş sayfasından tekrar deneyin."
         );
       }
-    } catch (error: unknown) {
+    } catch (error: any) {
       set({ isLoading: false });
       throw error;
     }
@@ -103,13 +105,18 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: async () => {
     try {
-      await fetch("/api/auth/logout", {
+      const response = await fetch("/api/auth/logout", {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
       });
 
       set({ user: null });
+
+      // Force reload to clear any cached data
       window.location.href = "/login";
-    } catch {
+    } catch (error) {
       // Even if API fails, clear local state
       set({ user: null });
       window.location.href = "/login";
@@ -121,12 +128,12 @@ export const useAuthStore = create<AuthState>((set) => ({
       const response = await fetch("/api/auth/me");
 
       if (response.ok) {
-        const data = await response.json();
-        set({ user: data.user });
+        const userData = await response.json();
+        set({ user: userData });
       } else {
         set({ user: null });
       }
-    } catch {
+    } catch (error) {
       set({ user: null });
     } finally {
       set({ isLoading: false });

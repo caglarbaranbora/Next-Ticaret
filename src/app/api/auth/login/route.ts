@@ -1,15 +1,13 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import { verifyPassword, createJWT } from "@/lib/utils";
 import {
-  apiResponse,
   apiError,
   isValidEmail,
   isAccountLocked,
   shouldLockAccount,
   calculateLockDuration,
 } from "@/lib/utils";
-import { cookies } from "next/headers";
 
 const prisma = new PrismaClient();
 
@@ -93,20 +91,11 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Create JWT token
-    const token = createJWT({ userId: user.id, role: user.role });
+    // Create JWT token - role ekliyoruz
+    const token = createJWT({ userId: user.id, role: user.role } as any);
 
-    // Set cookie
-    const cookieStore = await cookies();
-    cookieStore.set("auth-token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 7 * 24 * 60 * 60, // 7 days
-      path: "/",
-    });
-
-    return apiResponse({
+    // Create response with cookie
+    const response = NextResponse.json({
       message: "Giriş başarılı",
       user: {
         id: user.id,
@@ -115,12 +104,19 @@ export async function POST(request: NextRequest) {
         role: user.role,
       },
     });
-  } catch (error: unknown) {
+
+    // Set cookie using NextResponse
+    response.cookies.set("auth-token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 7 * 24 * 60 * 60, // 7 days
+      path: "/",
+    });
+
+    return response;
+  } catch (error: any) {
     console.error("Login error:", error);
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : "Giriş sırasında bir hata oluştu";
-    return apiError(errorMessage, 500);
+    return apiError(error.message || "Giriş sırasında bir hata oluştu", 500);
   }
 }

@@ -99,12 +99,8 @@ export async function POST(request: NextRequest) {
       console.error("Email sending error:", emailError);
       return apiError("E-posta gönderilemedi. Lütfen tekrar deneyin.", 500);
     }
-  } catch (error: unknown) {
+  } catch (error: any) {
     console.error("Register error:", error);
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : "Kayıt sırasında bir hata oluştu";
-    return apiError(errorMessage, 500);
+    return apiError(error.message || "Kayıt sırasında bir hata oluştu", 500);
   }
 }
