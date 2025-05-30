@@ -1,84 +1,52 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { verifyToken } from "@/lib/auth";
 import { PrismaClient } from "@prisma/client";
-import { getCurrentUser } from "@/lib/auth";
-import { apiResponse, apiError } from "@/lib/utils";
 
 const prisma = new PrismaClient();
 
-// Get all orders (Admin only)
 export async function GET(request: NextRequest) {
   try {
-    const user = await getCurrentUser();
+    // Verify admin token
+    const user = await verifyToken(request);
     if (!user || user.role !== "ADMIN") {
-      return apiError("Bu işlem için yetkiniz yok", 403);
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
-    const status = searchParams.get("status");
-
-    const skip = (page - 1) * limit;
-
-    // Build where clause
-    const where: { status?: string } = {};
-    const validStatuses = [
-      "PENDING",
-      "CONFIRMED",
-      "SHIPPED",
-      "DELIVERED",
-      "CANCELLED",
-    ];
-    if (status && validStatuses.includes(status)) {
-      where.status = status;
-    }
-
-    // Get orders with pagination
-    const [orders, totalCount] = await Promise.all([
-      prisma.order.findMany({
-        where,
-        include: {
-          user: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-            },
+    const orders = await prisma.order.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
           },
-          items: {
-            include: {
-              product: {
-                select: {
-                  id: true,
-                  title: true,
-                  images: true,
-                },
-              },
-            },
-          },
-          address: true,
         },
-        orderBy: { createdAt: "desc" },
-        skip,
-        take: limit,
-      }),
-      prisma.order.count({ where }),
-    ]);
-
-    const totalPages = Math.ceil(totalCount / limit);
-
-    return apiResponse({
-      orders,
-      pagination: {
-        currentPage: page,
-        totalPages,
-        totalCount,
-        hasNext: page < totalPages,
-        hasPrev: page > 1,
+        address: {
+          select: {
+            fullName: true,
+            address: true,
+            city: true,
+            district: true,
+          },
+        },
+        items: {
+          select: {
+            id: true,
+            title: true,
+            quantity: true,
+            price: true,
+          },
+        },
       },
     });
+
+    return NextResponse.json(orders);
   } catch (error) {
-    console.error("Get admin orders error:", error);
-    return apiError("Siparişler alınamadı", 500);
+    console.error("Orders API error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

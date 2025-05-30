@@ -1,6 +1,6 @@
-import { NextRequest } from "next/server";
-import { PrismaClient, Prisma } from "@prisma/client";
-import { getCurrentUser } from "@/lib/auth";
+import { NextRequest, NextResponse } from "next/server";
+import { verifyToken } from "@/lib/auth";
+import { PrismaClient } from "@prisma/client";
 import { apiResponse, apiError } from "@/lib/utils";
 
 const prisma = new PrismaClient();
@@ -11,12 +11,12 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
-    const user = await getCurrentUser();
+    const user = await verifyToken(request);
     if (!user || user.role !== "ADMIN") {
       return apiError("Bu işlem için yetkiniz yok", 403);
     }
 
+    const { id } = await params;
     const { isActive, role } = await request.json();
 
     // Check if target user exists
@@ -71,11 +71,12 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
-    const user = await getCurrentUser();
+    const user = await verifyToken(request);
     if (!user || user.role !== "ADMIN") {
       return apiError("Bu işlem için yetkiniz yok", 403);
     }
+
+    const { id } = await params;
 
     // Check if target user exists
     const targetUser = await prisma.user.findUnique({
@@ -104,7 +105,7 @@ export async function DELETE(
     }
 
     // Delete user and related data
-    await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    await prisma.$transaction(async (tx) => {
       // Delete addresses
       await tx.address.deleteMany({
         where: { userId: id },
@@ -127,5 +128,48 @@ export async function DELETE(
   } catch (error) {
     console.error("Delete user error:", error);
     return apiError("Kullanıcı silinemedi", 500);
+  }
+}
+
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    // Verify admin token
+    const user = await verifyToken(request);
+    if (!user || user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const data = await request.json();
+    const { id } = await params;
+
+    // Update user
+    const updatedUser = await prisma.user.update({
+      where: { id },
+      data: {
+        ...(data.isActive !== undefined && { isActive: data.isActive }),
+        ...(data.role && { role: data.role }),
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        isActive: true,
+        emailVerified: true,
+        lastLoginAt: true,
+        createdAt: true,
+      },
+    });
+
+    return NextResponse.json({ user: updatedUser });
+  } catch (error) {
+    console.error("Update user error:", error);
+    return NextResponse.json(
+      { error: "Failed to update user" },
+      { status: 500 }
+    );
   }
 }

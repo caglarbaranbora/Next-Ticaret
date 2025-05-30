@@ -1,6 +1,6 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { verifyToken } from "@/lib/auth";
 import { PrismaClient } from "@prisma/client";
-import { getCurrentUser } from "@/lib/auth";
 import { apiResponse, apiError } from "@/lib/utils";
 
 const prisma = new PrismaClient();
@@ -8,9 +8,10 @@ const prisma = new PrismaClient();
 // Get all users (Admin only)
 export async function GET(request: NextRequest) {
   try {
-    const user = await getCurrentUser();
+    // Verify admin token
+    const user = await verifyToken(request);
     if (!user || user.role !== "ADMIN") {
-      return apiError("Bu işlem için yetkiniz yok", 403);
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { searchParams } = new URL(request.url);
@@ -23,14 +24,7 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit;
 
     // Build where clause
-    const where: {
-      OR?: Array<
-        | { name: { contains: string; mode: string } }
-        | { email: { contains: string; mode: string } }
-      >;
-      role?: string;
-      isActive?: boolean;
-    } = {};
+    const where: any = {};
 
     if (search) {
       where.OR = [
