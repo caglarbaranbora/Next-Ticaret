@@ -1,51 +1,37 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import { apiResponse, apiError } from "@/lib/utils";
 
 const prisma = new PrismaClient();
 
-// Get all products
+// Get all active products (Public)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "12");
-    const search = searchParams.get("search");
-    const category = searchParams.get("category");
+    const search = searchParams.get("search") || "";
+    const category = searchParams.get("category") || "";
     const sortBy = searchParams.get("sortBy") || "createdAt";
     const sortOrder = searchParams.get("sortOrder") || "desc";
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "12");
 
     const skip = (page - 1) * limit;
 
-    // Build where clause
-    const where: {
-      OR?: Array<
-        | { title: { contains: string; mode: string } }
-        | { description: { contains: string; mode: string } }
-      >;
-      categoryId?: string;
-      isActive?: boolean;
-    } = {
+    const where = {
       isActive: true,
+      ...(search && {
+        OR: [
+          { title: { contains: search, mode: "insensitive" as const } },
+          { description: { contains: search, mode: "insensitive" as const } },
+        ],
+      }),
+      ...(category && {
+        category: {
+          slug: category,
+        },
+      }),
     };
 
-    if (search) {
-      where.OR = [
-        { title: { contains: search, mode: "insensitive" } },
-        { description: { contains: search, mode: "insensitive" } },
-      ];
-    }
-
-    if (category) {
-      where.categoryId = category;
-    }
-
-    // Build order by
-    const orderBy: Record<string, string> = {};
-    orderBy[sortBy] = sortOrder;
-
-    // Get products with pagination
-    const [products, totalCount] = await Promise.all([
+    const [products, total] = await Promise.all([
       prisma.product.findMany({
         where,
         include: {
@@ -57,27 +43,35 @@ export async function GET(request: NextRequest) {
             },
           },
         },
-        orderBy,
+        orderBy: {
+          [sortBy]: sortOrder as "asc" | "desc",
+        },
         skip,
         take: limit,
       }),
       prisma.product.count({ where }),
     ]);
 
-    const totalPages = Math.ceil(totalCount / limit);
+    const totalPages = Math.ceil(total / limit);
+    const hasNext = page < totalPages;
+    const hasPrev = page > 1;
 
-    return apiResponse({
+    return NextResponse.json({
       products,
       pagination: {
-        currentPage: page,
+        page,
+        limit,
+        total,
         totalPages,
-        totalCount,
-        hasNext: page < totalPages,
-        hasPrev: page > 1,
+        hasNext,
+        hasPrev,
       },
     });
   } catch (error) {
     console.error("Get products error:", error);
-    return apiError("Ürünler alınamadı", 500);
+    return NextResponse.json(
+      { error: "Failed to fetch products" },
+      { status: 500 }
+    );
   }
 }
