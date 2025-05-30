@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTheme } from "next-themes";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/button";
+import { CartIcon } from "@/components/cart/CartIcon";
+import { SearchBar } from "@/components/search/SearchBar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,17 +18,19 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
-  ShoppingCart,
   User,
   LogOut,
   Settings,
   Package,
   Heart,
   Bell,
+  Moon,
+  Sun,
 } from "lucide-react";
 
 export default function Header() {
   const { user, logout, checkAuth, isLoading } = useAuthStore();
+  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -112,18 +117,33 @@ export default function Header() {
             </Link>
           </nav>
 
+          {/* Search Bar */}
+          <SearchBar />
+
           {/* Right side */}
           <div className="flex items-center space-x-4">
-            {/* Cart */}
-            <Button variant="ghost" size="sm" className="relative">
-              <ShoppingCart className="h-5 w-5" />
-              <Badge
-                variant="destructive"
-                className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center text-xs p-0"
-              >
-                0
-              </Badge>
+            {/* Theme Toggle */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+              className="w-9 px-0"
+              suppressHydrationWarning
+            >
+              {mounted ? (
+                theme === "dark" ? (
+                  <Sun className="h-5 w-5" />
+                ) : (
+                  <Moon className="h-5 w-5" />
+                )
+              ) : (
+                <Moon className="h-5 w-5" />
+              )}
+              <span className="sr-only">Temayı değiştir</span>
             </Button>
+
+            {/* Cart */}
+            <CartIcon />
 
             {/* Authentication */}
             {isLoading ? (
