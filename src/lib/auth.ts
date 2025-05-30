@@ -11,6 +11,10 @@ export interface AuthUser {
   name: string;
   role: "USER" | "ADMIN";
   avatar?: string;
+  emailVerified: boolean;
+  isActive: boolean;
+  createdAt: string;
+  lastLoginAt?: string;
 }
 
 // Get current user from token
@@ -31,11 +35,22 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
         email: true,
         name: true,
         role: true,
+        emailVerified: true,
+        isActive: true,
+        createdAt: true,
+        lastLoginAt: true,
       },
     });
 
-    return user;
-  } catch {
+    if (!user) return null;
+
+    return {
+      ...user,
+      createdAt: user.createdAt.toISOString(),
+      lastLoginAt: user.lastLoginAt?.toISOString(),
+    };
+  } catch (error) {
+    console.error("Error getting current user:", error);
     return null;
   }
 }
@@ -71,10 +86,18 @@ export async function registerUser(data: {
         email: true,
         name: true,
         role: true,
+        emailVerified: true,
+        isActive: true,
+        createdAt: true,
+        lastLoginAt: true,
       },
     });
 
-    return user;
+    return {
+      ...user,
+      createdAt: user.createdAt.toISOString(),
+      lastLoginAt: user.lastLoginAt?.toISOString(),
+    };
   } catch (error) {
     throw error;
   }
@@ -98,8 +121,14 @@ export async function loginUser(email: string, password: string) {
       throw new Error("Email veya şifre hatalı");
     }
 
+    // Update last login time
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { lastLoginAt: new Date() },
+    });
+
     // Create JWT token
-    const token = createJWT({ userId: user.id });
+    const token = createJWT({ userId: user.id, role: user.role });
 
     return {
       user: {
@@ -107,6 +136,10 @@ export async function loginUser(email: string, password: string) {
         email: user.email,
         name: user.name,
         role: user.role,
+        emailVerified: user.emailVerified,
+        isActive: user.isActive,
+        createdAt: user.createdAt.toISOString(),
+        lastLoginAt: new Date().toISOString(),
       },
       token,
     };
@@ -134,11 +167,21 @@ export async function verifyToken(
         email: true,
         name: true,
         role: true,
+        emailVerified: true,
+        isActive: true,
+        createdAt: true,
+        lastLoginAt: true,
       },
     });
 
-    return user;
-  } catch {
+    if (!user) return null;
+
+    return {
+      ...user,
+      createdAt: user.createdAt.toISOString(),
+      lastLoginAt: user.lastLoginAt?.toISOString(),
+    };
+  } catch (error) {
     return null;
   }
 }

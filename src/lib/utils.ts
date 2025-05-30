@@ -20,22 +20,21 @@ export async function verifyPassword(
 }
 
 // JWT utilities
-export function createJWT(
-  payload: Record<string, unknown>,
-  expiresIn: string = "7d"
-): string {
+export function createJWT(payload: any, expiresIn: string = "7d"): string {
   const secret = process.env.JWT_SECRET;
   if (!secret) throw new Error("JWT_SECRET is not defined");
 
-  return jwt.sign(payload, secret, { expiresIn } as jwt.SignOptions);
+  return jwt.sign(payload, secret, { expiresIn } as any);
 }
 
-export function verifyJWT(token: string): Record<string, unknown> | null {
+export function verifyJWT(token: string): any {
   try {
     const secret = process.env.JWT_SECRET;
     if (!secret) throw new Error("JWT_SECRET is not defined");
-    return jwt.verify(token, secret) as Record<string, unknown>;
-  } catch {
+
+    const result = jwt.verify(token, secret);
+    return result;
+  } catch (error) {
     return null;
   }
 }
@@ -84,7 +83,7 @@ export function isValidPassword(password: string): boolean {
 }
 
 // Storage utilities
-export function getFromLocalStorage(key: string, defaultValue: unknown = null) {
+export function getFromLocalStorage(key: string, defaultValue: any = null) {
   if (typeof window === "undefined") return defaultValue;
 
   try {
@@ -96,7 +95,7 @@ export function getFromLocalStorage(key: string, defaultValue: unknown = null) {
   }
 }
 
-export function setToLocalStorage(key: string, value: unknown): void {
+export function setToLocalStorage(key: string, value: any): void {
   if (typeof window === "undefined") return;
 
   try {
@@ -107,7 +106,7 @@ export function setToLocalStorage(key: string, value: unknown): void {
 }
 
 // API Response utilities
-export function apiResponse(data: unknown, status = 200) {
+export function apiResponse(data: any, status = 200) {
   return Response.json(data, { status });
 }
 
@@ -146,8 +145,8 @@ export function generateOTP(): string {
 }
 
 // Rate limiting utilities
-export function isAccountLocked(user: { lockedUntil?: Date | null }): boolean {
-  return Boolean(user.lockedUntil && user.lockedUntil > new Date());
+export function isAccountLocked(user: any): boolean {
+  return user.lockedUntil && user.lockedUntil > new Date();
 }
 
 export function shouldLockAccount(loginAttempts: number): boolean {

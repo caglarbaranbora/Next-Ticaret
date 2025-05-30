@@ -133,10 +133,12 @@ export async function sendEmail(
     console.log("Email sent successfully:", info.messageId);
     console.log("Preview URL:", nodemailer.getTestMessageUrl(info));
     return true;
-  } catch (error: unknown) {
+  } catch (error: any) {
     console.error("Error sending email:", error);
     console.error("Error details:", {
-      message: error instanceof Error ? error.message : "Unknown error",
+      message: error.message,
+      code: error.code,
+      command: error.command,
     });
     return false;
   }

@@ -137,17 +137,12 @@ export function sanitizeFilename(filename: string): string {
   return `${name}_${timestamp}.${extension}`;
 }
 
-// Validate image dimensions (Browser-only - use in client components)
+// Validate image dimensions
 export async function validateImageDimensions(
   file: File,
   maxWidth: number = 2048,
   maxHeight: number = 2048
 ): Promise<{ isValid: boolean; error?: string }> {
-  // Check if we're in browser environment
-  if (typeof window === "undefined") {
-    return { isValid: true }; // Skip validation on server
-  }
-
   return new Promise((resolve) => {
     const img = new Image();
 
@@ -171,59 +166,4 @@ export async function validateImageDimensions(
 
     img.src = URL.createObjectURL(file);
   });
-}
-
-// Server-side image dimension validation using buffer
-export async function validateImageDimensionsServer(
-  buffer: ArrayBuffer,
-  maxWidth: number = 2048,
-  maxHeight: number = 2048
-): Promise<{
-  isValid: boolean;
-  error?: string;
-  width?: number;
-  height?: number;
-}> {
-  try {
-    const uint8Array = new Uint8Array(buffer);
-
-    // Simple PNG dimension extraction
-    if (uint8Array[0] === 0x89 && uint8Array[1] === 0x50) {
-      // PNG signature
-      const width =
-        (uint8Array[16] << 24) |
-        (uint8Array[17] << 16) |
-        (uint8Array[18] << 8) |
-        uint8Array[19];
-      const height =
-        (uint8Array[20] << 24) |
-        (uint8Array[21] << 16) |
-        (uint8Array[22] << 8) |
-        uint8Array[23];
-
-      if (width > maxWidth || height > maxHeight) {
-        return {
-          isValid: false,
-          error: `Görsel boyutu ${maxWidth}x${maxHeight} pikselini geçemez. Mevcut: ${width}x${height}`,
-          width,
-          height,
-        };
-      }
-
-      return { isValid: true, width, height };
-    }
-
-    // Simple JPEG dimension extraction
-    if (uint8Array[0] === 0xff && uint8Array[1] === 0xd8) {
-      // JPEG signature
-      // For JPEG, we need more complex parsing - for now, just pass
-      return { isValid: true }; // Could implement JPEG parsing here
-    }
-
-    // For other formats, skip validation
-    return { isValid: true };
-  } catch (error) {
-    console.error("Server-side image dimension validation error:", error);
-    return { isValid: true }; // Skip validation on error
-  }
 }
