@@ -45,32 +45,27 @@ export async function PUT(request: NextRequest) {
 
     // Validation
     if (!name || !email) {
-      return apiError("Ad ve email zorunludur", 400);
+      return apiError("Ad soyad ve e-posta zorunludur", 400);
     }
 
+    // Sanitize inputs
     const sanitizedName = sanitizeHtml(name.trim());
-    if (sanitizedName.length < 2) {
-      return apiError("İsim en az 2 karakter olmalıdır", 400);
-    }
+    const sanitizedEmail = sanitizeHtml(email.trim()).toLowerCase();
 
-    if (!isValidEmail(email)) {
-      return apiError("Geçersiz email adresi", 400);
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(sanitizedEmail)) {
+      return apiError("Geçersiz e-posta adresi", 400);
     }
 
     // Check if email is already taken by another user
-    if (email !== user.email) {
-      const existingUser = await prisma.user.findFirst({
-        where: {
-          email: email.toLowerCase(),
-          id: { not: user.id },
-        },
+    if (sanitizedEmail !== user.email) {
+      const existingUser = await prisma.user.findUnique({
+        where: { email: sanitizedEmail },
       });
 
       if (existingUser) {
-        return apiError(
-          "Bu email adresi başka bir kullanıcı tarafından kullanılıyor",
-          400
-        );
+        return apiError("Bu e-posta adresi zaten kullanılıyor", 400);
       }
     }
 
@@ -79,9 +74,10 @@ export async function PUT(request: NextRequest) {
       where: { id: user.id },
       data: {
         name: sanitizedName,
-        email: email.toLowerCase(),
-        // If email changed, require verification again
-        emailVerified: email === user.email ? undefined : false,
+        email: sanitizedEmail,
+        // If email changed, mark as unverified
+        emailVerified:
+          sanitizedEmail === user.email ? user.emailVerified : false,
       },
       select: {
         id: true,
@@ -89,15 +85,19 @@ export async function PUT(request: NextRequest) {
         name: true,
         role: true,
         emailVerified: true,
+        isActive: true,
+        createdAt: true,
+        lastLoginAt: true,
       },
     });
 
     return apiResponse({
-      message:
-        email !== user.email
-          ? "Profil güncellendi. Yeni email adresinizi doğrulamanız gerekiyor."
-          : "Profil başarıyla güncellendi",
-      user: updatedUser,
+      message: "Profil başarıyla güncellendi",
+      user: {
+        ...updatedUser,
+        createdAt: updatedUser.createdAt.toISOString(),
+        lastLoginAt: updatedUser.lastLoginAt?.toISOString(),
+      },
     });
   } catch (error) {
     console.error("Update profile error:", error);
