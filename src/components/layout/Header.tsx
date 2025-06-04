@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useAuthStore } from "@/store/authStore";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { CartIcon } from "@/components/cart/CartIcon";
 import { SearchBar } from "@/components/search/SearchBar";
@@ -26,17 +27,40 @@ import {
   Bell,
   Moon,
   Sun,
+  Shield,
 } from "lucide-react";
 
 export default function Header() {
   const { user, logout, checkAuth, isLoading } = useAuthStore();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const pathname = usePathname();
+
+  // Sayfalar listesi - header'ın gizleneceği sayfalar
+  const hideHeaderPaths = [
+    "/admin",
+    "/login",
+    "/register",
+    "/verify-email",
+    "/verify-otp",
+    "/forgot-password",
+    "/reset-password",
+  ];
+
+  // Header'ın gizlenip gizlenmeyeceğini kontrol et
+  const shouldHideHeader = hideHeaderPaths.some(
+    (path) => pathname === path || pathname.startsWith("/admin/")
+  );
 
   useEffect(() => {
     setMounted(true);
     checkAuth();
   }, [checkAuth]);
+
+  // Header gizlenecekse null döndür
+  if (shouldHideHeader) {
+    return null;
+  }
 
   // Prevent hydration mismatch
   if (!mounted) {
@@ -214,6 +238,21 @@ export default function Header() {
                         <span>Ayarlar</span>
                       </Link>
                     </DropdownMenuItem>
+                    {/* Admin Panel Link - Sadece admin kullanıcılar için */}
+                    {user.role === "ADMIN" && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem asChild>
+                          <Link
+                            href="/admin"
+                            className="flex items-center text-blue-600"
+                          >
+                            <Shield className="mr-2 h-4 w-4" />
+                            <span>Admin Panel</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      </>
+                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
                       onClick={handleLogout}
