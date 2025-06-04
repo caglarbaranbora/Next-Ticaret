@@ -42,6 +42,7 @@ Modern, ölçeklenebilir ve kullanıcı dostu bir e-ticaret platformu. Next.js 1
 - **State Management:** Zustand
 - **Form Handling:** React Hook Form + Zod
 - **Icons:** Lucide React
+- **File Storage:** AWS S3
 
 ## 📦 Kurulum
 
@@ -70,6 +71,19 @@ CLOUDINARY_API_KEY="your-cloudinary-api-key"
 CLOUDINARY_API_SECRET="your-cloudinary-api-secret"
 STRIPE_SECRET_KEY="your-stripe-secret-key"
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="your-stripe-publishable-key"
+
+# AWS S3 Configuration (Gerekli)
+AWS_REGION="eu-west-1"
+AWS_ACCESS_KEY_ID="your-aws-access-key-id"
+AWS_SECRET_ACCESS_KEY="your-aws-secret-access-key"
+AWS_BUCKET_NAME="your-s3-bucket-name"
+
+# Email (Opsiyonel)
+EMAIL_FROM="noreply@yourdomain.com"
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT=587
+SMTP_USER="your-email@gmail.com"
+SMTP_PASSWORD="your-app-password"
 ```
 
 4. **Veritabanını ayarlayın:**
