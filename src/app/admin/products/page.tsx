@@ -38,6 +38,7 @@ import {
 } from "@/types/admin";
 import Link from "next/link";
 import Image from "next/image";
+import { toast } from "sonner";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<ProductWithRelations[]>([]);
@@ -105,7 +106,11 @@ export default function ProductsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Bu ürünü silmek istediğinizden emin misiniz?")) {
+    if (
+      !confirm(
+        "Bu ürünü silmek istediğinizden emin misiniz?\n\nBu işlem ürün fotoğraflarını da kalıcı olarak silecektir."
+      )
+    ) {
       return;
     }
 
@@ -114,14 +119,50 @@ export default function ProductsPage() {
         method: "DELETE",
       });
 
+      const responseData = await res.json();
+
       if (res.ok) {
+        // Başarılı silme mesajı
+        toast.success(responseData.message || "Ürün başarıyla silindi", {
+          description: responseData.imagesDeletion
+            ? `${responseData.imagesDeletion.totalImages} fotoğraftan ${responseData.imagesDeletion.deletedFromS3} tanesi S3'ten silindi`
+            : undefined,
+        });
+
+        // Eğer bazı fotoğraflar silinemezse uyarı göster
+        if (responseData.imagesDeletion?.failedToDelete > 0) {
+          toast.warning(
+            `${responseData.imagesDeletion.failedToDelete} fotoğraf S3'ten silinemedi`,
+            {
+              description: "Manuel olarak kontrol edilebilir",
+            }
+          );
+        }
+
         fetchProducts();
       } else {
-        alert("Ürün silinirken hata oluştu");
+        // Spesifik hata mesajları
+        switch (responseData.code) {
+          case "HAS_ORDERS":
+            toast.error("Bu ürünün siparişleri var", {
+              description:
+                "Siparişi olan ürünler silinemez, sadece pasif yapılabilir",
+            });
+            break;
+          case "FOREIGN_KEY_CONSTRAINT":
+            toast.error("Bu ürün başka kayıtlar tarafından kullanılıyor", {
+              description: "Ürünü silmeden önce ilgili kayıtları kontrol edin",
+            });
+            break;
+          default:
+            toast.error(responseData.error || "Ürün silinirken hata oluştu");
+        }
       }
     } catch (error) {
       console.error("Delete error:", error);
-      alert("Ürün silinirken hata oluştu");
+      toast.error("Bağlantı hatası", {
+        description: "Ürün silinirken ağ hatası oluştu. Lütfen tekrar deneyin.",
+      });
     }
   };
 

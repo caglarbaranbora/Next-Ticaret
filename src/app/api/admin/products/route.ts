@@ -98,18 +98,141 @@ export async function POST(request: NextRequest) {
 
     const data = await request.json();
 
+    // Comprehensive validation
+    const errors: string[] = [];
+
+    // Required fields validation
+    if (!data.title || !data.title.trim()) {
+      errors.push("Ürün adı zorunludur");
+    }
+
+    if (!data.categoryId) {
+      errors.push("Kategori seçimi zorunludur");
+    }
+
+    if (!data.price || isNaN(data.price) || data.price <= 0) {
+      errors.push("Geçerli bir fiyat giriniz");
+    }
+
+    if (
+      data.stock === undefined ||
+      data.stock === null ||
+      isNaN(data.stock) ||
+      data.stock < 0
+    ) {
+      errors.push("Geçerli bir stok adedi giriniz");
+    }
+
+    if (
+      !data.images ||
+      !Array.isArray(data.images) ||
+      data.images.length === 0
+    ) {
+      errors.push("En az bir ürün görseli zorunludur");
+    }
+
+    if (!data.tags || !Array.isArray(data.tags) || data.tags.length === 0) {
+      errors.push("En az bir etiket seçmelisiniz");
+    }
+
+    // Compare price validation (optional but if provided must be valid)
+    if (data.comparePrice !== null && data.comparePrice !== undefined) {
+      if (isNaN(data.comparePrice) || data.comparePrice < 0) {
+        errors.push("Karşılaştırma fiyatı geçersiz");
+      }
+      if (data.comparePrice <= data.price) {
+        errors.push("Karşılaştırma fiyatı, satış fiyatından yüksek olmalı");
+      }
+    }
+
+    // SKU validation (optional but if provided must be unique)
+    if (data.sku && data.sku.trim()) {
+      const existingSku = await prisma.product.findUnique({
+        where: { sku: data.sku.trim() },
+      });
+      if (existingSku) {
+        return NextResponse.json(
+          {
+            error: "Bu SKU kodu zaten kullanılıyor",
+            code: "DUPLICATE_SKU",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Slug validation and uniqueness
+    if (!data.slug || !data.slug.trim()) {
+      errors.push("URL slug zorunludur");
+    } else {
+      const existingSlug = await prisma.product.findUnique({
+        where: { slug: data.slug.trim() },
+      });
+      if (existingSlug) {
+        return NextResponse.json(
+          {
+            error: "Bu URL slug zaten kullanılıyor",
+            code: "DUPLICATE_SLUG",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Return validation errors if any
+    if (errors.length > 0) {
+      return NextResponse.json(
+        {
+          error: "Form verilerinde hatalar var",
+          code: "VALIDATION_ERROR",
+          message: errors.join(", "),
+          details: errors,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Verify category exists
+    const category = await prisma.category.findUnique({
+      where: { id: data.categoryId },
+    });
+    if (!category) {
+      return NextResponse.json(
+        {
+          error: "Seçilen kategori bulunamadı",
+          code: "CATEGORY_NOT_FOUND",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Validate tags
+    const validTags = ["NEW", "SALE", "FEATURED", "LIMITED", "BESTSELLER"];
+    const invalidTags = data.tags.filter(
+      (tag: string) => !validTags.includes(tag)
+    );
+    if (invalidTags.length > 0) {
+      return NextResponse.json(
+        {
+          error: `Geçersiz etiketler: ${invalidTags.join(", ")}`,
+          code: "INVALID_TAGS",
+        },
+        { status: 400 }
+      );
+    }
+
     // Create product
     const product = await prisma.product.create({
       data: {
-        title: data.title,
-        slug: data.slug,
-        description: data.description,
-        price: data.price,
-        comparePrice: data.comparePrice,
-        stock: data.stock,
-        sku: data.sku,
-        images: data.images || [],
-        tags: data.tags || [],
+        title: data.title.trim(),
+        slug: data.slug.trim(),
+        description: data.description?.trim() || "",
+        price: parseFloat(data.price),
+        comparePrice: data.comparePrice ? parseFloat(data.comparePrice) : null,
+        stock: parseInt(data.stock),
+        sku: data.sku?.trim() || null,
+        images: data.images,
+        tags: data.tags,
         isActive: data.isActive ?? true,
         isFeatured: data.isFeatured ?? false,
         categoryId: data.categoryId,
@@ -120,11 +243,50 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(product, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        product,
+        message: "Ürün başarıyla oluşturuldu",
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Create product error:", error);
+
+    // Prisma specific errors
+    if (error instanceof Error) {
+      if (error.message.includes("Unique constraint")) {
+        if (error.message.includes("sku")) {
+          return NextResponse.json(
+            {
+              error: "Bu SKU kodu zaten kullanılıyor",
+              code: "DUPLICATE_SKU",
+            },
+            { status: 400 }
+          );
+        }
+        if (error.message.includes("slug")) {
+          return NextResponse.json(
+            {
+              error: "Bu URL slug zaten kullanılıyor",
+              code: "DUPLICATE_SLUG",
+            },
+            { status: 400 }
+          );
+        }
+      }
+    }
+
     return NextResponse.json(
-      { error: "Failed to create product" },
+      {
+        error: "Ürün oluşturulurken beklenmeyen bir hata oluştu",
+        code: "SERVER_ERROR",
+        message:
+          process.env.NODE_ENV === "development"
+            ? (error as Error).message
+            : undefined,
+      },
       { status: 500 }
     );
   }

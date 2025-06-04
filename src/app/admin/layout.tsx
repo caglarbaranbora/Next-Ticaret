@@ -16,6 +16,7 @@ import {
   Menu,
   X,
   LogOut,
+  Image,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ const navigation = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
   { name: "Ürünler", href: "/admin/products", icon: Package },
   { name: "Kategoriler", href: "/admin/categories", icon: Tags },
+  { name: "Medya", href: "/admin/media", icon: Image },
   { name: "Siparişler", href: "/admin/orders", icon: ShoppingCart },
   { name: "Kullanıcılar", href: "/admin/users", icon: Users },
   { name: "Kuponlar", href: "/admin/coupons", icon: Ticket },

@@ -15,9 +15,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, Plus, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { TagType } from "@/types/admin";
+import ImageUpload from "@/components/admin/image-upload";
+import { toast } from "sonner";
 
 interface Category {
   id: string;
@@ -30,7 +32,6 @@ export default function NewProductPage() {
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [images, setImages] = useState<string[]>([]);
-  const [newImageUrl, setNewImageUrl] = useState("");
   const [tags, setTags] = useState<TagType[]>([]);
 
   const [formData, setFormData] = useState({
@@ -72,11 +73,49 @@ export default function NewProductPage() {
       }
     } catch (error) {
       console.error("Failed to fetch categories:", error);
+      toast.error("Kategoriler yüklenirken hata oluştu");
     }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    // Görsel kontrolü
+    if (images.length === 0) {
+      toast.error("En az bir ürün görseli yüklemeniz gerekiyor");
+      return;
+    }
+
+    // Kategori kontrolü
+    if (!formData.categoryId) {
+      toast.error("Lütfen bir kategori seçin");
+      return;
+    }
+
+    // Etiket kontrolü (en az bir etiket seçilmeli)
+    if (tags.length === 0) {
+      toast.error("Lütfen en az bir etiket seçin");
+      return;
+    }
+
+    // Fiyat kontrolü
+    if (!formData.price || parseFloat(formData.price) <= 0) {
+      toast.error("Geçerli bir fiyat girin");
+      return;
+    }
+
+    // Stok kontrolü
+    if (!formData.stock || parseInt(formData.stock) < 0) {
+      toast.error("Geçerli bir stok adedi girin");
+      return;
+    }
+
+    // Başlık kontrolü
+    if (!formData.title.trim()) {
+      toast.error("Ürün adı zorunludur");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -87,6 +126,8 @@ export default function NewProductPage() {
         },
         body: JSON.stringify({
           ...formData,
+          title: formData.title.trim(),
+          description: formData.description.trim(),
           price: parseFloat(formData.price),
           comparePrice: formData.comparePrice
             ? parseFloat(formData.comparePrice)
@@ -97,29 +138,42 @@ export default function NewProductPage() {
         }),
       });
 
+      const responseData = await res.json();
+
       if (res.ok) {
+        toast.success("Ürün başarıyla eklendi");
         router.push("/admin/products");
       } else {
-        const error = await res.json();
-        alert(error.error || "Ürün eklenirken hata oluştu");
+        // Spesifik hata mesajları
+        switch (responseData.code) {
+          case "VALIDATION_ERROR":
+            toast.error(responseData.message || "Form verilerinde hata var");
+            break;
+          case "CATEGORY_NOT_FOUND":
+            toast.error("Seçilen kategori bulunamadı");
+            break;
+          case "DUPLICATE_SKU":
+            toast.error("Bu SKU kodu zaten kullanılıyor");
+            break;
+          case "DUPLICATE_SLUG":
+            toast.error("Bu URL slug zaten kullanılıyor");
+            break;
+          case "INVALID_PRICE":
+            toast.error("Geçersiz fiyat bilgisi");
+            break;
+          case "INVALID_STOCK":
+            toast.error("Geçersiz stok bilgisi");
+            break;
+          default:
+            toast.error(responseData.error || "Ürün eklenirken hata oluştu");
+        }
       }
     } catch (error) {
       console.error("Create product error:", error);
-      alert("Ürün eklenirken hata oluştu");
+      toast.error("Sunucu bağlantı hatası. Lütfen tekrar deneyin.");
     } finally {
       setLoading(false);
     }
-  };
-
-  const addImage = () => {
-    if (newImageUrl.trim()) {
-      setImages((prev) => [...prev, newImageUrl.trim()]);
-      setNewImageUrl("");
-    }
-  };
-
-  const removeImage = (index: number) => {
-    setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
   const toggleTag = (tag: TagType) => {
@@ -296,40 +350,17 @@ export default function NewProductPage() {
             {/* Görseller */}
             <Card>
               <CardHeader>
-                <CardTitle>Ürün Görselleri</CardTitle>
+                <CardTitle>Ürün Görselleri *</CardTitle>
+                <p className="text-sm text-gray-600">
+                  İlk yüklenen görsel ana görsel olarak kullanılacaktır.
+                </p>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex gap-2">
-                  <Input
-                    value={newImageUrl}
-                    onChange={(e) => setNewImageUrl(e.target.value)}
-                    placeholder="Görsel URL'si girin"
-                  />
-                  <Button type="button" onClick={addImage} size="sm">
-                    <Plus className="h-4 w-4" />
-                  </Button>
-                </div>
-
-                {images.length > 0 && (
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {images.map((image, index) => (
-                      <div key={index} className="relative">
-                        <img
-                          src={image}
-                          alt={`Ürün görseli ${index + 1}`}
-                          className="w-full h-32 object-cover rounded border"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeImage(index)}
-                          className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
+              <CardContent>
+                <ImageUpload
+                  images={images}
+                  onImagesChange={setImages}
+                  maxImages={8}
+                />
               </CardContent>
             </Card>
           </div>
@@ -339,7 +370,7 @@ export default function NewProductPage() {
             {/* Kategori */}
             <Card>
               <CardHeader>
-                <CardTitle>Kategori</CardTitle>
+                <CardTitle>Kategori *</CardTitle>
               </CardHeader>
               <CardContent>
                 <Select
@@ -347,9 +378,12 @@ export default function NewProductPage() {
                   onValueChange={(value: string) =>
                     setFormData((prev) => ({ ...prev, categoryId: value }))
                   }
+                  required
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Kategori seçin" />
+                  <SelectTrigger
+                    className={!formData.categoryId ? "border-red-300" : ""}
+                  >
+                    <SelectValue placeholder="Kategori seçin (zorunlu)" />
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((category) => (
@@ -359,13 +393,21 @@ export default function NewProductPage() {
                     ))}
                   </SelectContent>
                 </Select>
+                {!formData.categoryId && (
+                  <p className="text-xs text-red-500 mt-1">
+                    Kategori seçimi zorunludur
+                  </p>
+                )}
               </CardContent>
             </Card>
 
             {/* Etiketler */}
             <Card>
               <CardHeader>
-                <CardTitle>Etiketler</CardTitle>
+                <CardTitle>Etiketler *</CardTitle>
+                <p className="text-sm text-gray-600">
+                  En az bir etiket seçmelisiniz
+                </p>
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
@@ -388,6 +430,11 @@ export default function NewProductPage() {
                     </div>
                   ))}
                 </div>
+                {tags.length === 0 && (
+                  <p className="text-xs text-red-500 mt-2">
+                    En az bir etiket seçmelisiniz
+                  </p>
+                )}
               </CardContent>
             </Card>
 
@@ -427,9 +474,43 @@ export default function NewProductPage() {
             {/* Kaydet */}
             <Card>
               <CardContent className="pt-6">
-                <Button type="submit" className="w-full" disabled={loading}>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={
+                    loading ||
+                    !formData.title.trim() ||
+                    !formData.categoryId ||
+                    !formData.price ||
+                    !formData.stock ||
+                    images.length === 0 ||
+                    tags.length === 0
+                  }
+                >
                   {loading ? "Kaydediliyor..." : "Ürünü Kaydet"}
                 </Button>
+
+                {/* Eksik alanlar uyarısı */}
+                {(!formData.title.trim() ||
+                  !formData.categoryId ||
+                  !formData.price ||
+                  !formData.stock ||
+                  images.length === 0 ||
+                  tags.length === 0) && (
+                  <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                    <p className="text-sm text-amber-800 font-medium">
+                      Eksik alanlar:
+                    </p>
+                    <ul className="text-xs text-amber-700 mt-1 space-y-1">
+                      {!formData.title.trim() && <li>• Ürün adı</li>}
+                      {!formData.categoryId && <li>• Kategori seçimi</li>}
+                      {!formData.price && <li>• Fiyat</li>}
+                      {!formData.stock && <li>• Stok adedi</li>}
+                      {images.length === 0 && <li>• En az bir görsel</li>}
+                      {tags.length === 0 && <li>• En az bir etiket</li>}
+                    </ul>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>

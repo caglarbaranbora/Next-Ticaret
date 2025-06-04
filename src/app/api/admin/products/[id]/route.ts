@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { PrismaClient } from "@prisma/client";
+import { deleteImagesFromS3 } from "@/lib/s3-utils";
 
 const prisma = new PrismaClient();
 
@@ -140,9 +141,14 @@ export async function DELETE(
 
     const { id } = await params;
 
-    // Check if product exists
+    // Check if product exists and get its data including images
     const product = await prisma.product.findUnique({
       where: { id },
+      select: {
+        id: true,
+        title: true,
+        images: true,
+      },
     });
 
     if (!product) {
@@ -159,9 +165,35 @@ export async function DELETE(
         {
           error:
             "Bu ürünün siparişleri olduğu için silinemez. Ürünü pasif yapabilirsiniz.",
+          code: "HAS_ORDERS",
         },
         { status: 400 }
       );
+    }
+
+    // Delete images from S3 before deleting the product
+    let imageDeleteResult = { success: 0, failed: 0 };
+    if (
+      product.images &&
+      Array.isArray(product.images) &&
+      product.images.length > 0
+    ) {
+      console.log(
+        `Deleting ${product.images.length} images for product: ${product.title}`
+      );
+      imageDeleteResult = await deleteImagesFromS3(product.images as string[]);
+
+      if (imageDeleteResult.failed > 0) {
+        console.warn(
+          `Failed to delete ${imageDeleteResult.failed} images from S3 for product ${product.title}`
+        );
+      }
+
+      if (imageDeleteResult.success > 0) {
+        console.log(
+          `Successfully deleted ${imageDeleteResult.success} images from S3 for product ${product.title}`
+        );
+      }
     }
 
     // Delete product and related data
@@ -171,17 +203,51 @@ export async function DELETE(
         where: { productId: id },
       });
 
+      // Delete product variants (if any)
+      await tx.productVariant.deleteMany({
+        where: { productId: id },
+      });
+
       // Delete product
       await tx.product.delete({
         where: { id },
       });
     });
 
-    return NextResponse.json({ message: "Product deleted successfully" });
+    return NextResponse.json({
+      message: "Product deleted successfully",
+      imagesDeletion: {
+        totalImages: product.images?.length || 0,
+        deletedFromS3: imageDeleteResult.success,
+        failedToDelete: imageDeleteResult.failed,
+      },
+    });
   } catch (error) {
     console.error("Delete product error:", error);
+
+    // Handle specific Prisma errors
+    if (error instanceof Error) {
+      if (error.message.includes("foreign key constraint")) {
+        return NextResponse.json(
+          {
+            error:
+              "Bu ürün başka kayıtlar tarafından kullanıldığı için silinemez",
+            code: "FOREIGN_KEY_CONSTRAINT",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     return NextResponse.json(
-      { error: "Failed to delete product" },
+      {
+        error: "Ürün silinirken hata oluştu",
+        code: "DELETE_ERROR",
+        message:
+          process.env.NODE_ENV === "development"
+            ? (error as Error).message
+            : undefined,
+      },
       { status: 500 }
     );
   }
