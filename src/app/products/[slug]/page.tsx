@@ -17,6 +17,7 @@ import { useCartStore } from "@/store/cartStore";
 import { toast } from "sonner";
 import Image from "next/image";
 import Link from "next/link";
+import RelatedProducts from "@/components/product/RelatedProducts";
 
 interface Product {
   id: string;
@@ -362,6 +363,9 @@ export default function ProductPage() {
             </CardContent>
           </Card>
         </div>
+
+        {/* Related Products */}
+        <RelatedProducts productSlug={product.slug} />
       </div>
     </div>
   );
