@@ -4,11 +4,11 @@ export default function Home() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="text-center">
           <h1 className="text-4xl font-bold text-gray-900 mb-6">
-            NextTicaret&apos;e Hoş Geldiniz
+            Giyim Dünyasına Hoş Geldiniz
           </h1>
           <p className="text-lg text-gray-600 mb-8">
-            En kaliteli ürünler, en uygun fiyatlar ve hızlı teslimat ile
-            alışveriş deneyiminin tadını çıkarın
+            Erkek ve kadın giyimde en trend parçalar, kaliteli kumaşlar ve uygun fiyatlarla
+            stilinizi yansıtın
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
@@ -88,24 +88,94 @@ export default function Home() {
 
           <div className="mt-16">
             <h2 className="text-2xl font-bold text-gray-900 mb-8">
-              Popüler Kategoriler
+              Giyim Kategorileri
             </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer">
-                <div className="text-2xl mb-2">👕</div>
-                <h3 className="font-medium text-gray-900">Giyim</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Erkek Giyim */}
+              <div className="bg-white p-6 rounded-lg shadow-sm border hover:shadow-md transition-shadow">
+                <div className="flex items-center mb-4">
+                  <div className="text-3xl mr-3">👔</div>
+                  <h3 className="text-xl font-semibold text-gray-900">Erkek Giyim</h3>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <a href="/products/category/erkek-ust-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Üst Giyim
+                  </a>
+                  <a href="/products/category/erkek-alt-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Alt Giyim
+                  </a>
+                  <a href="/products/category/erkek-takim-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Takım Giyim
+                  </a>
+                  <a href="/products/category/erkek-spor-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Spor Giyim
+                  </a>
+                  <a href="/products/category/erkek-aksesuar" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Aksesuar
+                  </a>
+                  <a href="/products/category/erkek-ayakkabi" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Ayakkabı
+                  </a>
+                </div>
               </div>
-              <div className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer">
-                <div className="text-2xl mb-2">📱</div>
-                <h3 className="font-medium text-gray-900">Elektronik</h3>
+
+              {/* Kadın Giyim */}
+              <div className="bg-white p-6 rounded-lg shadow-sm border hover:shadow-md transition-shadow">
+                <div className="flex items-center mb-4">
+                  <div className="text-3xl mr-3">👗</div>
+                  <h3 className="text-xl font-semibold text-gray-900">Kadın Giyim</h3>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <a href="/products/category/kadin-ust-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Üst Giyim
+                  </a>
+                  <a href="/products/category/kadin-alt-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Alt Giyim
+                  </a>
+                  <a href="/products/category/kadin-elbise-tulum" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Elbise & Tulum
+                  </a>
+                  <a href="/products/category/kadin-spor-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Spor Giyim
+                  </a>
+                  <a href="/products/category/kadin-aksesuar" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Aksesuar
+                  </a>
+                  <a href="/products/category/kadin-ayakkabi" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    Ayakkabı
+                  </a>
+                </div>
               </div>
-              <div className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer">
-                <div className="text-2xl mb-2">🏠</div>
-                <h3 className="font-medium text-gray-900">Ev & Yaşam</h3>
-              </div>
-              <div className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer">
-                <div className="text-2xl mb-2">⚽</div>
-                <h3 className="font-medium text-gray-900">Spor</h3>
+            </div>
+
+            {/* Öne Çıkan Alt Kategoriler */}
+            <div className="mt-12">
+              <h3 className="text-xl font-bold text-gray-900 mb-6">Popüler Ürün Kategorileri</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <a href="/products/category/erkek-tisort" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                  <div className="text-2xl mb-2">👕</div>
+                  <h4 className="font-medium text-gray-900 text-sm">Erkek Tişört</h4>
+                </a>
+                <a href="/products/category/kadin-elbise" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                  <div className="text-2xl mb-2">👗</div>
+                  <h4 className="font-medium text-gray-900 text-sm">Kadın Elbise</h4>
+                </a>
+                <a href="/products/category/erkek-kot-pantolon" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                  <div className="text-2xl mb-2">👖</div>
+                  <h4 className="font-medium text-gray-900 text-sm">Kot Pantolon</h4>
+                </a>
+                <a href="/products/category/kadin-spor-ayakkabi" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                  <div className="text-2xl mb-2">👟</div>
+                  <h4 className="font-medium text-gray-900 text-sm">Spor Ayakkabı</h4>
+                </a>
+                <a href="/products/category/erkek-takim-elbise" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                  <div className="text-2xl mb-2">🤵</div>
+                  <h4 className="font-medium text-gray-900 text-sm">Takım Elbise</h4>
+                </a>
+                <a href="/products/category/kadin-canta" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                  <div className="text-2xl mb-2">👜</div>
+                  <h4 className="font-medium text-gray-900 text-sm">Kadın Çanta</h4>
+                </a>
               </div>
             </div>
           </div>
