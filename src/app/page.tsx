@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-gray-50">
@@ -98,24 +100,24 @@ export default function Home() {
                   <h3 className="text-xl font-semibold text-gray-900">Erkek Giyim</h3>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <a href="/products/category/erkek-ust-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  <Link href="/products/category/erkek-ust-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Üst Giyim
-                  </a>
-                  <a href="/products/category/erkek-alt-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/erkek-alt-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Alt Giyim
-                  </a>
-                  <a href="/products/category/erkek-takim-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/erkek-takim-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Takım Giyim
-                  </a>
-                  <a href="/products/category/erkek-spor-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/erkek-spor-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Spor Giyim
-                  </a>
-                  <a href="/products/category/erkek-aksesuar" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/erkek-aksesuar" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Aksesuar
-                  </a>
-                  <a href="/products/category/erkek-ayakkabi" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/erkek-ayakkabi" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Ayakkabı
-                  </a>
+                  </Link>
                 </div>
               </div>
 
@@ -126,24 +128,24 @@ export default function Home() {
                   <h3 className="text-xl font-semibold text-gray-900">Kadın Giyim</h3>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <a href="/products/category/kadin-ust-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  <Link href="/products/category/kadin-ust-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Üst Giyim
-                  </a>
-                  <a href="/products/category/kadin-alt-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/kadin-alt-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Alt Giyim
-                  </a>
-                  <a href="/products/category/kadin-elbise-tulum" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/kadin-elbise-tulum" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Elbise & Tulum
-                  </a>
-                  <a href="/products/category/kadin-spor-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/kadin-spor-giyim" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Spor Giyim
-                  </a>
-                  <a href="/products/category/kadin-aksesuar" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/kadin-aksesuar" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Aksesuar
-                  </a>
-                  <a href="/products/category/kadin-ayakkabi" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                  </Link>
+                  <Link href="/products/category/kadin-ayakkabi" className="text-sm text-gray-600 hover:text-blue-600 transition-colors">
                     Ayakkabı
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -152,30 +154,30 @@ export default function Home() {
             <div className="mt-12">
               <h3 className="text-xl font-bold text-gray-900 mb-6">Popüler Ürün Kategorileri</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                <a href="/products/category/erkek-tisort" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                <Link href="/products/category/erkek-tisort" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
                   <div className="text-2xl mb-2">👕</div>
                   <h4 className="font-medium text-gray-900 text-sm">Erkek Tişört</h4>
-                </a>
-                <a href="/products/category/kadin-elbise" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                </Link>
+                <Link href="/products/category/kadin-elbise" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
                   <div className="text-2xl mb-2">👗</div>
                   <h4 className="font-medium text-gray-900 text-sm">Kadın Elbise</h4>
-                </a>
-                <a href="/products/category/erkek-kot-pantolon" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                </Link>
+                <Link href="/products/category/erkek-kot-pantolon" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
                   <div className="text-2xl mb-2">👖</div>
                   <h4 className="font-medium text-gray-900 text-sm">Kot Pantolon</h4>
-                </a>
-                <a href="/products/category/kadin-spor-ayakkabi" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                </Link>
+                <Link href="/products/category/kadin-spor-ayakkabi" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
                   <div className="text-2xl mb-2">👟</div>
                   <h4 className="font-medium text-gray-900 text-sm">Spor Ayakkabı</h4>
-                </a>
-                <a href="/products/category/erkek-takim-elbise" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                </Link>
+                <Link href="/products/category/erkek-takim-elbise" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
                   <div className="text-2xl mb-2">🤵</div>
                   <h4 className="font-medium text-gray-900 text-sm">Takım Elbise</h4>
-                </a>
-                <a href="/products/category/kadin-canta" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
+                </Link>
+                <Link href="/products/category/kadin-canta" className="bg-white p-4 rounded-lg shadow-sm border hover:shadow-md transition-shadow cursor-pointer text-center">
                   <div className="text-2xl mb-2">👜</div>
                   <h4 className="font-medium text-gray-900 text-sm">Kadın Çanta</h4>
-                </a>
+                </Link>
               </div>
             </div>
           </div>
