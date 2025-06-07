@@ -29,6 +29,19 @@ export async function GET(
             slug: true,
           },
         },
+        variants: {
+          where: {
+            isActive: true,
+          },
+          orderBy: {
+            sortOrder: 'asc',
+          },
+        },
+        variantCombinations: {
+          where: {
+            isActive: true,
+          },
+        },
       },
     });
 
@@ -89,32 +102,93 @@ export async function PUT(
       }
     }
 
-    // Update product
-    const product = await prisma.product.update({
-      where: { id },
-      data: {
-        title: data.title,
-        slug,
-        description: data.description,
-        price: data.price,
-        comparePrice: data.comparePrice,
-        stock: data.stock,
-        sku: data.sku,
-        categoryId: data.categoryId,
-        images: data.images || [],
-        tags: data.tags || [],
-        isActive: data.isActive,
-        isFeatured: data.isFeatured,
-      },
-      include: {
-        category: {
-          select: {
-            id: true,
-            name: true,
-            slug: true,
-          },
+    // Update product with variants in a transaction
+    const product = await prisma.$transaction(async (tx) => {
+      // Update the main product
+      const updatedProduct = await tx.product.update({
+        where: { id },
+        data: {
+          title: data.title,
+          slug,
+          description: data.description,
+          price: data.price,
+          comparePrice: data.comparePrice,
+          stock: data.stock,
+          sku: data.sku,
+          categoryId: data.categoryId,
+          images: data.images || [],
+          tags: data.tags || [],
+          isActive: data.isActive,
+          isFeatured: data.isFeatured,
         },
-      },
+      });
+
+      // Update variants if provided
+      if (data.variants && Array.isArray(data.variants)) {
+        // Delete existing variants
+        await tx.productVariant.deleteMany({
+          where: { productId: id },
+        });
+
+        // Create new variants
+        for (const variant of data.variants) {
+          if (variant.values && Array.isArray(variant.values)) {
+            for (const value of variant.values) {
+              await tx.productVariant.create({
+                data: {
+                  productId: id,
+                  name: variant.name,
+                  value: value,
+                  isActive: true,
+                  sortOrder: 0,
+                  stock: 0,
+                },
+              });
+            }
+          }
+        }
+      }
+
+      // Update variant combinations if provided
+      if (data.variantCombinations && Array.isArray(data.variantCombinations)) {
+        // Delete existing combinations
+        await tx.productVariantCombination.deleteMany({
+          where: { productId: id },
+        });
+
+        // Create new combinations
+        for (const combination of data.variantCombinations) {
+          await tx.productVariantCombination.create({
+            data: {
+              productId: id,
+              variantValues: combination.variantValues,
+              stock: combination.stock || 0,
+              price: combination.price ? parseFloat(combination.price.toString()) : null,
+              comparePrice: combination.comparePrice ? parseFloat(combination.comparePrice.toString()) : null,
+              cost: combination.cost ? parseFloat(combination.cost.toString()) : null,
+              sku: combination.sku || null,
+              image: combination.image || null,
+              isActive: combination.isActive ?? true,
+            },
+          });
+        }
+      }
+
+      // Return the product with all relations
+      return await tx.product.findUnique({
+        where: { id },
+        include: {
+          category: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+          variants: true,
+          variantCombinations: true,
+        },
+      });
     });
 
     return NextResponse.json({ product });

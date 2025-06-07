@@ -7,18 +7,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
 import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
+
 import { ArrowLeft, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { TagType } from "@/types/admin";
+
+import CategorySelect from "@/components/admin/category-select";
+import { VariantOption, CreateVariantCombinationData, ProductVariant, ProductVariantCombination } from "@/types/product";
 
 interface Category {
   id: string;
@@ -40,6 +37,8 @@ interface Product {
   tags: TagType[];
   isActive: boolean;
   isFeatured: boolean;
+  variants?: ProductVariant[];
+  variantCombinations?: ProductVariantCombination[];
 }
 
 export default function EditProductPage() {
@@ -53,6 +52,8 @@ export default function EditProductPage() {
   const [images, setImages] = useState<string[]>([]);
   const [newImageUrl, setNewImageUrl] = useState("");
   const [tags, setTags] = useState<TagType[]>([]);
+  const [variants, setVariants] = useState<VariantOption[]>([]);
+  const [variantCombinations, setVariantCombinations] = useState<CreateVariantCombinationData[]>([]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -122,6 +123,9 @@ export default function EditProductPage() {
 
         setImages(product.images || []);
         setTags(product.tags || []);
+
+        // Varyantları ve kombinasyonları boş bırakıyoruz - bunlar ayrı arayüzde düzenlenecek
+        // İleride daha gelişmiş düzenleme ekleyebiliriz
       } else {
         alert("Ürün bulunamadı");
         router.push("/admin/products");
@@ -153,6 +157,8 @@ export default function EditProductPage() {
           stock: parseInt(formData.stock),
           images,
           tags,
+          variants,
+          variantCombinations,
         }),
       });
 
@@ -399,6 +405,26 @@ export default function EditProductPage() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Varyantlar - Şimdilik devre dışı */}
+            {/* 
+            <ProductVariants
+              variants={variants}
+              onVariantsChange={setVariants}
+              combinations={variantCombinations}
+              onCombinationsChange={setVariantCombinations}
+            />
+            */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Varyant Düzenleme</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600">
+                  Varyant düzenleme özelliği yakında eklenecek. Şimdilik yeni ürün oluştururken varyantları ekleyebilirsiniz.
+                </p>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Sağ Kolon - Kategori ve Ayarlar */}
@@ -409,23 +435,14 @@ export default function EditProductPage() {
                 <CardTitle>Kategori</CardTitle>
               </CardHeader>
               <CardContent>
-                <Select
+                <CategorySelect
                   value={formData.categoryId}
                   onValueChange={(value: string) =>
                     setFormData((prev) => ({ ...prev, categoryId: value }))
                   }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Kategori seçin" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  categories={categories}
+                  placeholder="Kategori seçin"
+                />
               </CardContent>
             </Card>
 

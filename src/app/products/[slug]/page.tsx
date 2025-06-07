@@ -18,6 +18,8 @@ import { toast } from "sonner";
 import Image from "next/image";
 import Link from "next/link";
 import RelatedProducts from "@/components/product/RelatedProducts";
+import VariantSelector from "@/components/product/variant-selector";
+import { ProductVariant, ProductVariantCombination } from "@/types/product";
 
 interface Product {
   id: string;
@@ -37,6 +39,8 @@ interface Product {
     name: string;
     slug: string;
   };
+  variants?: ProductVariant[];
+  variantCombinations?: ProductVariantCombination[];
   viewCount: number;
   salesCount: number;
 }
@@ -48,6 +52,8 @@ export default function ProductPage() {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
+  const [selectedCombination, setSelectedCombination] = useState<ProductVariantCombination | null>(null);
 
   const { addItem } = useCartStore();
 
@@ -99,19 +105,37 @@ export default function ProductPage() {
   const addToCart = async () => {
     if (!product) return;
 
+    // Varyantlı ürün için varyant seçimi kontrolü
+    if (product.variants && product.variants.length > 0 && !selectedCombination) {
+      toast.error("Lütfen ürün varyantlarını seçin!");
+      return;
+    }
+
+    // Stok kontrolü
+    const availableStock = selectedCombination ? selectedCombination.stock : product.stock;
+    if (availableStock < quantity) {
+      toast.error("Yeterli stok bulunmuyor!");
+      return;
+    }
+
     try {
-      // Add to local cart store (with selected quantity)
+      const currentPrice = selectedCombination?.price || product.price;
+      const currentComparePrice = selectedCombination?.comparePrice || product.comparePrice;
+      const currentSku = selectedCombination?.sku || product.sku;
+      
+      // Add to local cart store (with selected quantity and variant)
       addItem(
         {
-          id: `${product.id}-default`,
+          id: selectedCombination ? `${product.id}-${selectedCombination.id}` : `${product.id}-default`,
           productId: product.id,
           title: product.title,
           slug: product.slug,
-          price: product.price,
-          comparePrice: product.comparePrice,
-          image: product.images?.[0],
-          stock: product.stock,
-          sku: product.sku,
+          price: currentPrice,
+          comparePrice: currentComparePrice,
+          image: selectedCombination?.image || product.images?.[0],
+          stock: availableStock,
+          sku: currentSku,
+          variantInfo: selectedCombination ? selectedVariants : undefined,
         },
         quantity
       );
@@ -124,6 +148,7 @@ export default function ProductPage() {
         },
         body: JSON.stringify({
           productId: product.id,
+          variantCombinationId: selectedCombination?.id,
           quantity,
         }),
       });
@@ -266,27 +291,42 @@ export default function ProductPage() {
             <div className="space-y-2">
               <div className="flex items-baseline space-x-2">
                 <span className="text-3xl font-bold text-gray-900">
-                  {formatCurrency(product.price)}
+                  {formatCurrency(selectedCombination?.price || product.price)}
                 </span>
-                {product.comparePrice &&
-                  product.comparePrice > product.price && (
+                {(selectedCombination?.comparePrice || product.comparePrice) &&
+                  (selectedCombination?.comparePrice || product.comparePrice)! > (selectedCombination?.price || product.price) && (
                     <span className="text-lg text-gray-500 line-through">
-                      {formatCurrency(product.comparePrice)}
+                      {formatCurrency(selectedCombination?.comparePrice || product.comparePrice!)}
                     </span>
                   )}
               </div>
-              {product.comparePrice && product.comparePrice > product.price && (
+              {(selectedCombination?.comparePrice || product.comparePrice) && 
+               (selectedCombination?.comparePrice || product.comparePrice)! > (selectedCombination?.price || product.price) && (
                 <div className="text-green-600 font-medium">
                   %
                   {Math.round(
-                    ((product.comparePrice - product.price) /
-                      product.comparePrice) *
+                    (((selectedCombination?.comparePrice || product.comparePrice)! - (selectedCombination?.price || product.price)) /
+                      (selectedCombination?.comparePrice || product.comparePrice)!) *
                       100
                   )}{" "}
                   İndirim
                 </div>
               )}
             </div>
+
+            {/* Varyant Seçici */}
+            {product.variants && product.variants.length > 0 && product.variantCombinations && (
+              <div className="border-t border-b py-6">
+                <VariantSelector
+                  variants={product.variants}
+                  variantCombinations={product.variantCombinations}
+                  onVariantChange={(variants, combination) => {
+                    setSelectedVariants(variants);
+                    setSelectedCombination(combination);
+                  }}
+                />
+              </div>
+            )}
 
             <div className="space-y-4">
               <div className="flex items-center space-x-4">
@@ -311,7 +351,7 @@ export default function ProductPage() {
                   </Button>
                 </div>
                 <span className="text-sm text-gray-600">
-                  ({product.stock} adet stokta)
+                  ({selectedCombination ? selectedCombination.stock : product.stock} adet stokta)
                 </span>
               </div>
 
@@ -320,10 +360,17 @@ export default function ProductPage() {
                   size="lg"
                   className="flex-1"
                   onClick={addToCart}
-                  disabled={product.stock === 0}
+                  disabled={
+                    (selectedCombination ? selectedCombination.stock : product.stock) === 0 ||
+                    (product.variants && product.variants.length > 0 && !selectedCombination)
+                  }
                 >
                   <ShoppingCart className="mr-2 h-5 w-5" />
-                  {product.stock === 0 ? "Stokta Yok" : "Sepete Ekle"}
+                  {(selectedCombination ? selectedCombination.stock : product.stock) === 0 
+                    ? "Stokta Yok" 
+                    : (product.variants && product.variants.length > 0 && !selectedCombination)
+                    ? "Varyant Seçin"
+                    : "Sepete Ekle"}
                 </Button>
                 <Button variant="outline" size="lg">
                   <Heart className="h-5 w-5" />

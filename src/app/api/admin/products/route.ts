@@ -221,26 +221,74 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create product
-    const product = await prisma.product.create({
-      data: {
-        title: data.title.trim(),
-        slug: data.slug.trim(),
-        description: data.description?.trim() || "",
-        price: parseFloat(data.price),
-        comparePrice: data.comparePrice ? parseFloat(data.comparePrice) : null,
-        stock: parseInt(data.stock),
-        sku: data.sku?.trim() || null,
-        images: data.images,
-        tags: data.tags,
-        isActive: data.isActive ?? true,
-        isFeatured: data.isFeatured ?? false,
-        categoryId: data.categoryId,
-      },
-      include: {
-        category: true,
-        variants: true,
-      },
+    // Create product with variants in a transaction
+    const product = await prisma.$transaction(async (tx) => {
+      // Create the main product
+      const newProduct = await tx.product.create({
+        data: {
+          title: data.title.trim(),
+          slug: data.slug.trim(),
+          description: data.description?.trim() || "",
+          price: parseFloat(data.price),
+          comparePrice: data.comparePrice ? parseFloat(data.comparePrice) : null,
+          stock: parseInt(data.stock),
+          sku: data.sku?.trim() || null,
+          images: data.images,
+          tags: data.tags,
+          isActive: data.isActive ?? true,
+          isFeatured: data.isFeatured ?? false,
+          categoryId: data.categoryId,
+        },
+      });
+
+      // Create variants if provided
+      if (data.variants && Array.isArray(data.variants) && data.variants.length > 0) {
+        for (const variant of data.variants) {
+          if (variant.values && Array.isArray(variant.values)) {
+            for (const value of variant.values) {
+              await tx.productVariant.create({
+                data: {
+                  productId: newProduct.id,
+                  name: variant.name,
+                  value: value,
+                  isActive: true,
+                  sortOrder: 0,
+                  stock: 0,
+                },
+              });
+            }
+          }
+        }
+      }
+
+      // Create variant combinations if provided
+      if (data.variantCombinations && Array.isArray(data.variantCombinations) && data.variantCombinations.length > 0) {
+        for (const combination of data.variantCombinations) {
+          await tx.productVariantCombination.create({
+            data: {
+              productId: newProduct.id,
+              variantValues: combination.variantValues,
+              stock: combination.stock || 0,
+              price: combination.price ? parseFloat(combination.price.toString()) : null,
+              comparePrice: combination.comparePrice ? parseFloat(combination.comparePrice.toString()) : null,
+              cost: combination.cost ? parseFloat(combination.cost.toString()) : null,
+              sku: combination.sku || null,
+              image: combination.image || null,
+              isActive: combination.isActive ?? true,
+            },
+          });
+        }
+      }
+
+      // Return the product with all relations
+      return await tx.product.findUnique({
+        where: { id: newProduct.id },
+        include: {
+          category: true,
+          variants: true,
+          variantCombinations: true,
+        },
+      });
     });
 
     return NextResponse.json(

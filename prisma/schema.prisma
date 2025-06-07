@@ -140,6 +140,7 @@ model Product {
 
   category Category @relation(fields: [categoryId], references: [id])
   variants ProductVariant[]
+  variantCombinations ProductVariantCombination[]
   attributes ProductAttribute[]
   reviews ProductReview[]
   cartItems CartItem[]
@@ -170,6 +171,30 @@ model ProductVariant {
 
   @@unique([productId, name, value])
   @@map("product_variants")
+}
+
+model ProductVariantCombination {
+  id        String @id @default(cuid())
+  productId String
+  sku       String? @unique
+  price     Float?
+  comparePrice Float?
+  cost      Float?
+  stock     Int    @default(0)
+  isActive  Boolean @default(true)
+  image     String?
+  
+  // Varyant değerleri JSON formatında - örnek: {"color": "red", "size": "L"}
+  variantValues Json
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems CartItem[] @relation("VariantCombination")
+  orderItems OrderItem[] @relation("VariantCombination")
+
+  @@map("product_variant_combinations")
 }
 
 model ProductAttribute {
@@ -218,15 +243,16 @@ model CartItem {
   id        String @id @default(cuid())
   userId    String
   productId String
-  variantId String?
+  variantCombinationId String?
   quantity  Int    @default(1)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantCombination ProductVariantCombination? @relation("VariantCombination", fields: [variantCombinationId], references: [id])
 
-  @@unique([userId, productId, variantId])
+  @@unique([userId, productId, variantCombinationId])
   @@map("cart_items")
 }
 
@@ -273,15 +299,17 @@ model OrderItem {
   id        String @id @default(cuid())
   orderId   String
   productId String
-  variantId String?
+  variantCombinationId String?
   quantity  Int
   price     Float
   title     String
   image     String?
   sku       String?
+  variantInfo Json? // Varyant bilgilerini saklamak için
 
   order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product @relation(fields: [productId], references: [id])
+  variantCombination ProductVariantCombination? @relation("VariantCombination", fields: [variantCombinationId], references: [id])
 
   @@map("order_items")
 }

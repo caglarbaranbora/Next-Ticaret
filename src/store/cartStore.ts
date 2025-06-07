@@ -13,6 +13,7 @@ export interface CartItem {
   quantity: number;
   stock: number;
   sku?: string;
+  variantInfo?: Record<string, string>; // Varyant bilgileri
 }
 
 export interface Coupon {
@@ -97,7 +98,7 @@ export const useCartStore = create<CartStore>()(
       addItem: (newItem, quantity = 1) => {
         const items = get().items;
         const existingItemIndex = items.findIndex(
-          (item) => item.productId === newItem.productId
+          (item) => item.id === newItem.id // Varyantlı ürünler için id ile karşılaştır
         );
 
         if (existingItemIndex >= 0) {

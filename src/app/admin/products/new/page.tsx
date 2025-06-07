@@ -7,18 +7,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
 import { Checkbox } from "@/components/ui/checkbox";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { TagType } from "@/types/admin";
 import ImageUpload from "@/components/admin/image-upload";
+import ProductVariants from "@/components/admin/product-variants";
+import CategorySelect from "@/components/admin/category-select";
+import { VariantOption, CreateVariantCombinationData } from "@/types/product";
 import { toast } from "sonner";
 
 interface Category {
@@ -33,6 +30,8 @@ export default function NewProductPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [images, setImages] = useState<string[]>([]);
   const [tags, setTags] = useState<TagType[]>([]);
+  const [variants, setVariants] = useState<VariantOption[]>([]);
+  const [variantCombinations, setVariantCombinations] = useState<CreateVariantCombinationData[]>([]);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -135,6 +134,8 @@ export default function NewProductPage() {
           stock: parseInt(formData.stock),
           images,
           tags,
+          variants,
+          variantCombinations,
         }),
       });
 
@@ -363,6 +364,14 @@ export default function NewProductPage() {
                 />
               </CardContent>
             </Card>
+
+            {/* Varyantlar */}
+            <ProductVariants
+              variants={variants}
+              onVariantsChange={setVariants}
+              combinations={variantCombinations}
+              onCombinationsChange={setVariantCombinations}
+            />
           </div>
 
           {/* Sağ Kolon - Kategori ve Ayarlar */}
@@ -373,26 +382,14 @@ export default function NewProductPage() {
                 <CardTitle>Kategori *</CardTitle>
               </CardHeader>
               <CardContent>
-                <Select
+                <CategorySelect
                   value={formData.categoryId}
                   onValueChange={(value: string) =>
                     setFormData((prev) => ({ ...prev, categoryId: value }))
                   }
-                  required
-                >
-                  <SelectTrigger
-                    className={!formData.categoryId ? "border-red-300" : ""}
-                  >
-                    <SelectValue placeholder="Kategori seçin (zorunlu)" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  categories={categories}
+                  placeholder="Kategori seçin (zorunlu)"
+                />
                 {!formData.categoryId && (
                   <p className="text-xs text-red-500 mt-1">
                     Kategori seçimi zorunludur

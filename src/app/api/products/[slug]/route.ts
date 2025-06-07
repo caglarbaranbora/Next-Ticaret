@@ -24,6 +24,19 @@ export async function GET(
             slug: true,
           },
         },
+        variants: {
+          where: {
+            isActive: true,
+          },
+          orderBy: {
+            sortOrder: 'asc',
+          },
+        },
+        variantCombinations: {
+          where: {
+            isActive: true,
+          },
+        },
       },
     });
 
