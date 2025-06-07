@@ -30,10 +30,18 @@ import {
   Shield,
 } from "lucide-react";
 
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  children?: Category[];
+}
+
 export default function Header() {
   const { user, logout, checkAuth, isLoading } = useAuthStore();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
   const pathname = usePathname();
 
   // Sayfalar listesi - header'ın gizleneceği sayfalar
@@ -55,7 +63,20 @@ export default function Header() {
   useEffect(() => {
     setMounted(true);
     checkAuth();
+    fetchCategories();
   }, [checkAuth]);
+
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch('/api/categories/hierarchy');
+      if (response.ok) {
+        const data = await response.json();
+        setCategories(data.categories || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch categories:', error);
+    }
+  };
 
   // Header gizlenecekse null döndür
   if (shouldHideHeader) {
@@ -115,17 +136,95 @@ export default function Header() {
 
           {/* Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="text-gray-700 hover:text-blue-600 transition-colors font-medium">
+                  Erkek Giyim
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-48">
+                <DropdownMenuLabel>Erkek Giyim</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/erkek-ust-giyim" className="cursor-pointer">
+                    Üst Giyim
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/erkek-alt-giyim" className="cursor-pointer">
+                    Alt Giyim
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/erkek-takim-giyim" className="cursor-pointer">
+                    Takım Giyim
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/erkek-spor-giyim" className="cursor-pointer">
+                    Spor Giyim
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/erkek-aksesuar" className="cursor-pointer">
+                    Aksesuar
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/erkek-ayakkabi" className="cursor-pointer">
+                    Ayakkabı
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="text-gray-700 hover:text-blue-600 transition-colors font-medium">
+                  Kadın Giyim
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-48">
+                <DropdownMenuLabel>Kadın Giyim</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/kadin-ust-giyim" className="cursor-pointer">
+                    Üst Giyim
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/kadin-alt-giyim" className="cursor-pointer">
+                    Alt Giyim
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/kadin-elbise-tulum" className="cursor-pointer">
+                    Elbise & Tulum
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/kadin-spor-giyim" className="cursor-pointer">
+                    Spor Giyim
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/kadin-aksesuar" className="cursor-pointer">
+                    Aksesuar
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/products/category/kadin-ayakkabi" className="cursor-pointer">
+                    Ayakkabı
+                  </Link>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             <Link
               href="/products"
               className="text-gray-700 hover:text-blue-600 transition-colors"
             >
-              Ürünler
-            </Link>
-            <Link
-              href="/categories"
-              className="text-gray-700 hover:text-blue-600 transition-colors"
-            >
-              Kategoriler
+              Tüm Ürünler
             </Link>
             <Link
               href="/about"

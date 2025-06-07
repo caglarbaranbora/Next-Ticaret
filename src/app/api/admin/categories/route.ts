@@ -13,8 +13,22 @@ export async function GET(request: NextRequest) {
     }
 
     const categories = await prisma.category.findMany({
-      orderBy: { name: "asc" },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
       include: {
+        parent: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+        children: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
         _count: {
           select: {
             products: true,
@@ -43,6 +57,40 @@ export async function POST(request: NextRequest) {
 
     const data = await request.json();
 
+    // Validation
+    if (!data.name || !data.slug) {
+      return NextResponse.json(
+        { error: "Name and slug are required" },
+        { status: 400 }
+      );
+    }
+
+    // Check if slug already exists
+    const existingCategory = await prisma.category.findUnique({
+      where: { slug: data.slug },
+    });
+
+    if (existingCategory) {
+      return NextResponse.json(
+        { error: "Bu URL slug zaten kullanılıyor" },
+        { status: 400 }
+      );
+    }
+
+    // If parentId is provided, verify it exists
+    if (data.parentId) {
+      const parentCategory = await prisma.category.findUnique({
+        where: { id: data.parentId },
+      });
+
+      if (!parentCategory) {
+        return NextResponse.json(
+          { error: "Parent category not found" },
+          { status: 400 }
+        );
+      }
+    }
+
     // Create category
     const category = await prisma.category.create({
       data: {
@@ -50,7 +98,11 @@ export async function POST(request: NextRequest) {
         slug: data.slug,
         description: data.description,
         image: data.image,
+        parentId: data.parentId || null,
         isActive: data.isActive ?? true,
+        sortOrder: data.sortOrder || 0,
+        metaTitle: data.metaTitle,
+        metaDescription: data.metaDescription,
       },
     });
 

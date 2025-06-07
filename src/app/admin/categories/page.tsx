@@ -158,6 +158,11 @@ export default function CategoriesPage() {
                         <p className="text-sm text-gray-500">
                           Slug: {category.slug}
                         </p>
+                        {(category as any).parent && (
+                          <p className="text-xs text-blue-600">
+                            Alt kategori: {(category as any).parent.name}
+                          </p>
+                        )}
                       </div>
                     </TableCell>
                     <TableCell>

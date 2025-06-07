@@ -65,6 +65,17 @@ export default function CategoryPage() {
         // Get category info from first product or fetch separately
         if (data.products && data.products.length > 0) {
           setCategory(data.products[0].category);
+        } else {
+          // Kategori bilgisini ayrıca çek
+          try {
+            const categoryResponse = await fetch(`/api/categories/by-slug/${categorySlug}`);
+            if (categoryResponse.ok) {
+              const categoryData = await categoryResponse.json();
+              setCategory(categoryData.category);
+            }
+          } catch (err) {
+            console.log("Could not fetch category info:", err);
+          }
         }
       }
     } catch (error) {

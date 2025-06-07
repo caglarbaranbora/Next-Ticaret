@@ -31,11 +31,42 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    // Category filter
+    // Category filter - ayrıca alt kategorileri de dahil et
     if (category) {
-      where.category = {
-        slug: category,
-      };
+      // Kategoriyi ve alt kategorilerini bul
+      const categoryData = await prisma.category.findUnique({
+        where: { slug: category },
+        include: {
+          children: {
+            include: {
+              children: true // 3 seviye derinlik
+            }
+          }
+        }
+      });
+
+      if (categoryData) {
+        // Kategori ID'lerini topla
+        const categoryIds = [categoryData.id];
+        
+        // Alt kategorileri ekle
+        categoryData.children.forEach(child => {
+          categoryIds.push(child.id);
+          // Alt kategorilerin çocuklarını da ekle
+          if (child.children) {
+            child.children.forEach(grandChild => {
+              categoryIds.push(grandChild.id);
+            });
+          }
+        });
+
+        where.categoryId = {
+          in: categoryIds
+        };
+      } else {
+        // Kategori bulunamadıysa boş sonuç döndür
+        where.categoryId = "non-existent";
+      }
     }
 
     // Price range filter
