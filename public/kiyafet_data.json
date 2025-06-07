@@ -1,0 +1,1254 @@
+{
+  "erkek_giyim": {
+    "ust_giyim": {
+      "tisort": [
+        {
+          "id": 1,
+          "ad": "Pamuklu Düz Tişört",
+          "fiyat": 89.99,
+          "renk": "Beyaz",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "BasicWear"
+        },
+        {
+          "id": 2,
+          "ad": "Polo Yaka Tişört",
+          "fiyat": 129.99,
+          "renk": "Lacivert",
+          "beden": ["S", "M", "L", "XL", "XXL"],
+          "marka": "SportLine"
+        }
+      ],
+      "gomlek": [
+        {
+          "id": 3,
+          "ad": "Klasik Beyaz Gömlek",
+          "fiyat": 199.99,
+          "renk": "Beyaz",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "FormalStyle"
+        },
+        {
+          "id": 4,
+          "ad": "Kareli Flannel Gömlek",
+          "fiyat": 159.99,
+          "renk": "Kırmızı-Siyah",
+          "beden": ["M", "L", "XL"],
+          "marka": "CasualFit"
+        }
+      ],
+      "sweatshirt": [
+        {
+          "id": 5,
+          "ad": "Kapüşonlu Sweatshirt",
+          "fiyat": 179.99,
+          "renk": "Gri",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "UrbanWear"
+        },
+        {
+          "id": 6,
+          "ad": "Fermuarlı Sweatshirt",
+          "fiyat": 199.99,
+          "renk": "Siyah",
+          "beden": ["M", "L", "XL", "XXL"],
+          "marka": "ActiveLife"
+        }
+      ],
+      "ceket": [
+        {
+          "id": 7,
+          "ad": "Denim Ceket",
+          "fiyat": 299.99,
+          "renk": "Mavi",
+          "beden": ["M", "L", "XL"],
+          "marka": "DenimCo"
+        },
+        {
+          "id": 8,
+          "ad": "Blazer Ceket",
+          "fiyat": 449.99,
+          "renk": "Lacivert",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "ElegantMen"
+        }
+      ],
+      "mont": [
+        {
+          "id": 9,
+          "ad": "Kış Montu",
+          "fiyat": 599.99,
+          "renk": "Siyah",
+          "beden": ["M", "L", "XL", "XXL"],
+          "marka": "WinterGuard"
+        },
+        {
+          "id": 10,
+          "ad": "Yağmurluk Mont",
+          "fiyat": 379.99,
+          "renk": "Yeşil",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "RainShield"
+        }
+      ],
+      "kaban": [
+        {
+          "id": 11,
+          "ad": "Yünlü Kaban",
+          "fiyat": 899.99,
+          "renk": "Camel",
+          "beden": ["M", "L", "XL"],
+          "marka": "WoolCraft"
+        },
+        {
+          "id": 12,
+          "ad": "Trençkot",
+          "fiyat": 749.99,
+          "renk": "Bej",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "ClassicCoat"
+        }
+      ],
+      "yelek": [
+        {
+          "id": 13,
+          "ad": "Örgü Yelek",
+          "fiyat": 159.99,
+          "renk": "Gri",
+          "beden": ["M", "L", "XL"],
+          "marka": "KnitWear"
+        },
+        {
+          "id": 14,
+          "ad": "Puffer Yelek",
+          "fiyat": 229.99,
+          "renk": "Siyah",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "WarmVest"
+        }
+      ],
+      "kazak": [
+        {
+          "id": 15,
+          "ad": "V Yaka Kazak",
+          "fiyat": 189.99,
+          "renk": "Bordo",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "SweaterCo"
+        },
+        {
+          "id": 16,
+          "ad": "Balıkçı Yaka Kazak",
+          "fiyat": 219.99,
+          "renk": "Lacivert",
+          "beden": ["M", "L", "XL"],
+          "marka": "CozyKnit"
+        }
+      ],
+      "hirka": [
+        {
+          "id": 17,
+          "ad": "Düğmeli Hırka",
+          "fiyat": 169.99,
+          "renk": "Bej",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "ComfortWear"
+        },
+        {
+          "id": 18,
+          "ad": "Fermuarlı Hırka",
+          "fiyat": 199.99,
+          "renk": "Gri",
+          "beden": ["M", "L", "XL", "XXL"],
+          "marka": "ModernStyle"
+        }
+      ]
+    },
+    "alt_giyim": {
+      "pantolon": [
+        {
+          "id": 19,
+          "ad": "Kumaş Pantolon",
+          "fiyat": 249.99,
+          "renk": "Siyah",
+          "beden": ["30", "32", "34", "36", "38"],
+          "marka": "FormalWear"
+        },
+        {
+          "id": 20,
+          "ad": "Chino Pantolon",
+          "fiyat": 199.99,
+          "renk": "Bej",
+          "beden": ["30", "32", "34", "36"],
+          "marka": "CasualFit"
+        }
+      ],
+      "kot_pantolon": [
+        {
+          "id": 21,
+          "ad": "Slim Fit Kot",
+          "fiyat": 179.99,
+          "renk": "Koyu Mavi",
+          "beden": ["30", "32", "34", "36", "38"],
+          "marka": "JeansCo"
+        },
+        {
+          "id": 22,
+          "ad": "Regular Fit Kot",
+          "fiyat": 159.99,
+          "renk": "Açık Mavi",
+          "beden": ["32", "34", "36", "38", "40"],
+          "marka": "DenimStyle"
+        }
+      ],
+      "sort": [
+        {
+          "id": 23,
+          "ad": "Bermuda Şort",
+          "fiyat": 119.99,
+          "renk": "Haki",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "SummerWear"
+        },
+        {
+          "id": 24,
+          "ad": "Denim Şort",
+          "fiyat": 99.99,
+          "renk": "Mavi",
+          "beden": ["M", "L", "XL", "XXL"],
+          "marka": "CasualDenim"
+        }
+      ],
+      "esofman_alti": [
+        {
+          "id": 25,
+          "ad": "Pamuklu Eşofman Altı",
+          "fiyat": 129.99,
+          "renk": "Gri",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "ComfortSport"
+        },
+        {
+          "id": 26,
+          "ad": "Jogger Eşofman",
+          "fiyat": 149.99,
+          "renk": "Siyah",
+          "beden": ["M", "L", "XL", "XXL"],
+          "marka": "ActiveWear"
+        }
+      ]
+    },
+    "takim_giyim": {
+      "takim_elbise": [
+        {
+          "id": 27,
+          "ad": "Klasik Takım Elbise",
+          "fiyat": 1299.99,
+          "renk": "Lacivert",
+          "beden": ["48", "50", "52", "54"],
+          "marka": "ElegantSuits"
+        },
+        {
+          "id": 28,
+          "ad": "Slim Fit Takım",
+          "fiyat": 1099.99,
+          "renk": "Antrasit",
+          "beden": ["46", "48", "50", "52"],
+          "marka": "ModernTailor"
+        }
+      ],
+      "smokin": [
+        {
+          "id": 29,
+          "ad": "Klasik Smokin",
+          "fiyat": 1899.99,
+          "renk": "Siyah",
+          "beden": ["48", "50", "52"],
+          "marka": "FormalLux"
+        },
+        {
+          "id": 30,
+          "ad": "Modern Smokin",
+          "fiyat": 1699.99,
+          "renk": "Lacivert",
+          "beden": ["46", "48", "50", "52"],
+          "marka": "EveningWear"
+        }
+      ],
+      "yelek_takim": [
+        {
+          "id": 31,
+          "ad": "Takım Yelegi",
+          "fiyat": 299.99,
+          "renk": "Siyah",
+          "beden": ["48", "50", "52"],
+          "marka": "VestStyle"
+        },
+        {
+          "id": 32,
+          "ad": "Desenli Yelek",
+          "fiyat": 349.99,
+          "renk": "Gri",
+          "beden": ["46", "48", "50", "52"],
+          "marka": "PatternVest"
+        }
+      ]
+    },
+    "spor_giyim": {
+      "esofman_takimi": [
+        {
+          "id": 33,
+          "ad": "Tam Eşofman Takımı",
+          "fiyat": 299.99,
+          "renk": "Lacivert",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "SportSet"
+        },
+        {
+          "id": 34,
+          "ad": "Kapüşonlu Eşofman",
+          "fiyat": 349.99,
+          "renk": "Gri",
+          "beden": ["M", "L", "XL", "XXL"],
+          "marka": "ActiveSet"
+        }
+      ],
+      "antrenman_tisorti": [
+        {
+          "id": 35,
+          "ad": "Polyester Antrenman Tişörtü",
+          "fiyat": 79.99,
+          "renk": "Kırmızı",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "TrainWear"
+        },
+        {
+          "id": 36,
+          "ad": "Nefes Alan Spor Tişört",
+          "fiyat": 99.99,
+          "renk": "Siyah",
+          "beden": ["M", "L", "XL", "XXL"],
+          "marka": "BreatheFit"
+        }
+      ],
+      "spor_sort": [
+        {
+          "id": 37,
+          "ad": "Koşu Şortu",
+          "fiyat": 89.99,
+          "renk": "Siyah",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "RunFast"
+        },
+        {
+          "id": 38,
+          "ad": "Basketbol Şortu",
+          "fiyat": 119.99,
+          "renk": "Mavi",
+          "beden": ["M", "L", "XL", "XXL"],
+          "marka": "CourtWear"
+        }
+      ],
+      "spor_tayt": [
+        {
+          "id": 39,
+          "ad": "Kompresyon Taytı",
+          "fiyat": 149.99,
+          "renk": "Siyah",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "FlexFit"
+        },
+        {
+          "id": 40,
+          "ad": "Termal Tayt",
+          "fiyat": 169.99,
+          "renk": "Gri",
+          "beden": ["M", "L", "XL"],
+          "marka": "WarmLayer"
+        }
+      ]
+    },
+    "aksesuar": {
+      "kravat": [
+        {
+          "id": 41,
+          "ad": "İpek Kravat",
+          "fiyat": 149.99,
+          "renk": "Bordo",
+          "desen": "Düz",
+          "marka": "SilkTie"
+        },
+        {
+          "id": 42,
+          "ad": "Desenli Kravat",
+          "fiyat": 129.99,
+          "renk": "Lacivert",
+          "desen": "Çizgili",
+          "marka": "PatternTie"
+        }
+      ],
+      "papyon": [
+        {
+          "id": 43,
+          "ad": "Saten Papyon",
+          "fiyat": 89.99,
+          "renk": "Siyah",
+          "marka": "BowTieClassic"
+        },
+        {
+          "id": 44,
+          "ad": "Desenli Papyon",
+          "fiyat": 79.99,
+          "renk": "Lacivert",
+          "desen": "Puantiyeli",
+          "marka": "FancyBow"
+        }
+      ],
+      "kemer": [
+        {
+          "id": 45,
+          "ad": "Deri Kemer",
+          "fiyat": 199.99,
+          "renk": "Siyah",
+          "malzeme": "Hakiki Deri",
+          "beden": ["85", "90", "95", "100"],
+          "marka": "LeatherCraft"
+        },
+        {
+          "id": 46,
+          "ad": "Casual Kemer",
+          "fiyat": 129.99,
+          "renk": "Kahverengi",
+          "malzeme": "Suni Deri",
+          "beden": ["85", "90", "95", "100", "105"],
+          "marka": "CasualBelt"
+        }
+      ],
+      "sapka": [
+        {
+          "id": 47,
+          "ad": "Baseball Şapka",
+          "fiyat": 79.99,
+          "renk": "Siyah",
+          "marka": "CapStyle"
+        },
+        {
+          "id": 48,
+          "ad": "Bere",
+          "fiyat": 59.99,
+          "renk": "Gri",
+          "marka": "WinterHat"
+        }
+      ],
+      "eldiven": [
+        {
+          "id": 49,
+          "ad": "Deri Eldiven",
+          "fiyat": 179.99,
+          "renk": "Siyah",
+          "malzeme": "Hakiki Deri",
+          "beden": ["M", "L", "XL"],
+          "marka": "LeatherGlove"
+        },
+        {
+          "id": 50,
+          "ad": "Örgü Eldiven",
+          "fiyat": 49.99,
+          "renk": "Gri",
+          "malzeme": "Yün",
+          "beden": ["Tek Beden"],
+          "marka": "WoolGlove"
+        }
+      ],
+      "atki": [
+        {
+          "id": 51,
+          "ad": "Kaşmir Atkı",
+          "fiyat": 299.99,
+          "renk": "Lacivert",
+          "malzeme": "Kaşmir",
+          "marka": "LuxScarf"
+        },
+        {
+          "id": 52,
+          "ad": "Pamuklu Atkı",
+          "fiyat": 89.99,
+          "renk": "Gri",
+          "malzeme": "Pamuk",
+          "marka": "ComfortScarf"
+        }
+      ]
+    },
+    "ayakkabi": {
+      "gunluk_ayakkabi": [
+        {
+          "id": 53,
+          "ad": "Canvas Ayakkabı",
+          "fiyat": 199.99,
+          "renk": "Beyaz",
+          "beden": ["40", "41", "42", "43", "44"],
+          "marka": "CasualStep"
+        },
+        {
+          "id": 54,
+          "ad": "Loafer Ayakkabı",
+          "fiyat": 349.99,
+          "renk": "Kahverengi",
+          "beden": ["40", "41", "42", "43", "44", "45"],
+          "marka": "ComfortWalk"
+        }
+      ],
+      "spor_ayakkabi": [
+        {
+          "id": 55,
+          "ad": "Koşu Ayakkabısı",
+          "fiyat": 399.99,
+          "renk": "Siyah-Beyaz",
+          "beden": ["40", "41", "42", "43", "44", "45"],
+          "marka": "RunFast"
+        },
+        {
+          "id": 56,
+          "ad": "Basketbol Ayakkabısı",
+          "fiyat": 599.99,
+          "renk": "Kırmızı-Siyah",
+          "beden": ["41", "42", "43", "44", "45"],
+          "marka": "CourtMaster"
+        }
+      ],
+      "klasik_ayakkabi": [
+        {
+          "id": 57,
+          "ad": "Oxford Ayakkabı",
+          "fiyat": 599.99,
+          "renk": "Siyah",
+          "malzeme": "Hakiki Deri",
+          "beden": ["40", "41", "42", "43", "44"],
+          "marka": "FormalShoe"
+        },
+        {
+          "id": 58,
+          "ad": "Derby Ayakkabı",
+          "fiyat": 549.99,
+          "renk": "Kahverengi",
+          "malzeme": "Hakiki Deri",
+          "beden": ["40", "41", "42", "43", "44", "45"],
+          "marka": "ClassicStep"
+        }
+      ],
+      "bot": [
+        {
+          "id": 59,
+          "ad": "Kış Botu",
+          "fiyat": 449.99,
+          "renk": "Siyah",
+          "malzeme": "Su Geçirmez",
+          "beden": ["40", "41", "42", "43", "44", "45"],
+          "marka": "WinterBoot"
+        },
+        {
+          "id": 60,
+          "ad": "Çalışma Botu",
+          "fiyat": 399.99,
+          "renk": "Kahverengi",
+          "malzeme": "Hakiki Deri",
+          "beden": ["41", "42", "43", "44", "45"],
+          "marka": "WorkBoot"
+        }
+      ],
+      "terlik": [
+        {
+          "id": 61,
+          "ad": "Ev Terliği",
+          "fiyat": 69.99,
+          "renk": "Gri",
+          "malzeme": "Pamuk",
+          "beden": ["40", "41", "42", "43", "44"],
+          "marka": "HomeComfort"
+        },
+        {
+          "id": 62,
+          "ad": "Plaj Terliği",
+          "fiyat": 49.99,
+          "renk": "Mavi",
+          "malzeme": "Plastik",
+          "beden": ["40", "41", "42", "43", "44", "45"],
+          "marka": "BeachWear"
+        }
+      ]
+    }
+  },
+  "kadin_giyim": {
+    "ust_giyim": {
+      "tisort": [
+        {
+          "id": 63,
+          "ad": "V Yaka Tişört",
+          "fiyat": 79.99,
+          "renk": "Beyaz",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "FemininStyle"
+        },
+        {
+          "id": 64,
+          "ad": "Crop Tişört",
+          "fiyat": 89.99,
+          "renk": "Pembe",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "TrendyWear"
+        }
+      ],
+      "bluz": [
+        {
+          "id": 65,
+          "ad": "Şifon Bluz",
+          "fiyat": 149.99,
+          "renk": "Krem",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "ElegantLady"
+        },
+        {
+          "id": 66,
+          "ad": "Desenli Bluz",
+          "fiyat": 129.99,
+          "renk": "Çiçekli",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "FloralStyle"
+        }
+      ],
+      "gomlek": [
+        {
+          "id": 67,
+          "ad": "Beyaz Gömlek",
+          "fiyat": 179.99,
+          "renk": "Beyaz",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "ClassicShirt"
+        },
+        {
+          "id": 68,
+          "ad": "Çizgili Gömlek",
+          "fiyat": 159.99,
+          "renk": "Mavi-Beyaz",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "StripedStyle"
+        }
+      ],
+      "sweatshirt": [
+        {
+          "id": 69,
+          "ad": "Kapüşonlu Sweatshirt",
+          "fiyat": 169.99,
+          "renk": "Bej",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "CozyWear"
+        },
+        {
+          "id": 70,
+          "ad": "Crop Sweatshirt",
+          "fiyat": 149.99,
+          "renk": "Gri",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "ModernFit"
+        }
+      ],
+      "kazak": [
+        {
+          "id": 71,
+          "ad": "Balıkçı Yaka Kazak",
+          "fiyat": 199.99,
+          "renk": "Camel",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "WarmKnit"
+        },
+        {
+          "id": 72,
+          "ad": "V Yaka Kazak",
+          "fiyat": 179.99,
+          "renk": "Bordo",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "SoftWool"
+        }
+      ],
+      "hirka": [
+        {
+          "id": 73,
+          "ad": "Uzun Hırka",
+          "fiyat": 219.99,
+          "renk": "Gri",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "LongCardigan"
+        },
+        {
+          "id": 74,
+          "ad": "Düğmeli Hırka",
+          "fiyat": 189.99,
+          "renk": "Bej",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "ButtonUp"
+        }
+      ],
+      "ceket": [
+        {
+          "id": 75,
+          "ad": "Blazer Ceket",
+          "fiyat": 399.99,
+          "renk": "Siyah",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "BusinessStyle"
+        },
+        {
+          "id": 76,
+          "ad": "Denim Ceket",
+          "fiyat": 249.99,
+          "renk": "Açık Mavi",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "JeanJacket"
+        }
+      ],
+      "mont": [
+        {
+          "id": 77,
+          "ad": "Puffer Mont",
+          "fiyat": 549.99,
+          "renk": "Siyah",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "WinterWarm"
+        },
+        {
+          "id": 78,
+          "ad": "Trençkot",
+          "fiyat": 699.99,
+          "renk": "Bej",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "ClassicCoat"
+        }
+      ],
+      "kaban": [
+        {
+          "id": 79,
+          "ad": "Yünlü Kaban",
+          "fiyat": 799.99,
+          "renk": "Camel",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "WoolCoat"
+        },
+        {
+          "id": 80,
+          "ad": "Uzun Kaban",
+          "fiyat": 899.99,
+          "renk": "Siyah",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "LongCoat"
+        }
+      ]
+    },
+    "alt_giyim": {
+      "pantolon": [
+        {
+          "id": 81,
+          "ad": "Kumaş Pantolon",
+          "fiyat": 199.99,
+          "renk": "Siyah",
+          "beden": ["34", "36", "38", "40", "42"],
+          "marka": "FormalPant"
+        },
+        {
+          "id": 82,
+          "ad": "Wide Leg Pantolon",
+          "fiyat": 179.99,
+          "renk": "Bej",
+          "beden": ["34", "36", "38", "40", "42"],
+          "marka": "TrendyPant"
+        }
+      ],
+      "tayt": [
+        {
+          "id": 83,
+          "ad": "Spor Tayt",
+          "fiyat": 129.99,
+          "renk": "Siyah",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "ActiveFit"
+        },
+        {
+          "id": 84,
+          "ad": "Yoga Taytı",
+          "fiyat": 149.99,
+          "renk": "Mor",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "YogaWear"
+        }
+      ],
+      "etek": [
+        {
+          "id": 85,
+          "ad": "Kalem Etek",
+          "fiyat": 159.99,
+          "renk": "Lacivert",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "OfficeWear"
+        },
+        {
+          "id": 86,
+          "ad": "Pileli Etek",
+          "fiyat": 139.99,
+          "renk": "Bordo",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "FemininSkirt"
+        }
+      ],
+      "kot_pantolon": [
+        {
+          "id": 87,
+          "ad": "Skinny Kot",
+          "fiyat": 179.99,
+          "renk": "Koyu Mavi",
+          "beden": ["34", "36", "38", "40", "42"],
+          "marka": "SlimJeans"
+        },
+        {
+          "id": 88,
+          "ad": "Mom Jeans",
+          "fiyat": 199.99,
+          "renk": "Açık Mavi",
+          "beden": ["34", "36", "38", "40", "42"],
+          "marka": "VintageStyle"
+        }
+      ],
+      "sort": [
+        {
+          "id": 89,
+          "ad": "Denim Şort",
+          "fiyat": 119.99,
+          "renk": "Mavi",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "SummerDenim"
+        },
+        {
+          "id": 90,
+          "ad": "Kumaş Şort",
+          "fiyat": 99.99,
+          "renk": "Beyaz",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "CasualShort"
+        }
+      ]
+    },
+    "elbise_tulum": {
+      "elbise": [
+        {
+          "id": 91,
+          "ad": "Günlük Elbise",
+          "fiyat": 199.99,
+          "renk": "Çiçekli",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "FloralDress"
+        },
+        {
+          "id": 92,
+          "ad": "Maxi Elbise",
+          "fiyat": 249.99,
+          "renk": "Lacivert",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "LongDress"
+        }
+      ],
+      "abiye_elbise": [
+        {
+          "id": 93,
+          "ad": "Saten Abiye",
+          "fiyat": 599.99,
+          "renk": "Bordo",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "EveningGown"
+        },
+        {
+          "id": 94,
+          "ad": "Payetli Abiye",
+          "fiyat": 799.99,
+          "renk": "Siyah",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "GlamourDress"
+        }
+      ],
+      "tulum": [
+        {
+          "id": 95,
+          "ad": "Casual Tulum",
+          "fiyat": 279.99,
+          "renk": "Haki",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "JumpsuitStyle"
+        },
+        {
+          "id": 96,
+          "ad": "Şık Tulum",
+          "fiyat": 349.99,
+          "renk": "Siyah",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "ElegantJump"
+        }
+      ],
+      "gecelik": [
+        {
+          "id": 97,
+          "ad": "Saten Gecelik",
+          "fiyat": 189.99,
+          "renk": "Pembe",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "SilkNight"
+        },
+        {
+          "id": 98,
+          "ad": "Pamuklu Gecelik",
+          "fiyat": 129.99,
+          "renk": "Beyaz",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "ComfortNight"
+        }
+      ]
+    },
+    "spor_giyim": {
+      "esofman_takimi": [
+        {
+          "id": 99,
+          "ad": "Kadın Eşofman Takımı",
+          "fiyat": 279.99,
+          "renk": "Pembe",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "SportSet"
+        },
+        {
+          "id": 100,
+          "ad": "Yoga Takımı",
+          "fiyat": 249.99,
+          "renk": "Gri",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "YogaSet"
+        }
+      ],
+      "spor_sutyeni": [
+        {
+          "id": 101,
+          "ad": "Yüksek Destekli Spor Sütyeni",
+          "fiyat": 119.99,
+          "renk": "Siyah",
+          "beden": ["S", "M", "L", "XL"],
+          "marka": "SupportBra"
+        },
+        {
+          "id": 102,
+          "ad": "Orta Destekli Spor Sütyeni",
+          "fiyat": 89.99,
+          "renk": "Beyaz",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "ComfortBra"
+        }
+      ],
+      "spor_tisort": [
+        {
+          "id": 103,
+          "ad": "Nefes Alan Spor Tişört",
+          "fiyat": 89.99,
+          "renk": "Mor",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "BreatheTech"
+        },
+        {
+          "id": 104,
+          "ad": "Tank Top",
+          "fiyat": 69.99,
+          "renk": "Turuncu",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "ActiveTank"
+        }
+      ],
+      "spor_tayt": [
+        {
+          "id": 105,
+          "ad": "Yüksek Belli Spor Tayt",
+          "fiyat": 149.99,
+          "renk": "Siyah",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "HighWaist"
+        },
+        {
+          "id": 106,
+          "ad": "Desenli Spor Tayt",
+          "fiyat": 129.99,
+          "renk": "Çok Renkli",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "PatternFit"
+        }
+      ],
+      "sort_spor": [
+        {
+          "id": 107,
+          "ad": "Koşu Şortu",
+          "fiyat": 79.99,
+          "renk": "Siyah",
+          "beden": ["XS", "S", "M", "L", "XL"],
+          "marka": "RunShort"
+        },
+        {
+          "id": 108,
+          "ad": "Yoga Şortu",
+          "fiyat": 89.99,
+          "renk": "Lacivert",
+          "beden": ["XS", "S", "M", "L"],
+          "marka": "YogaShort"
+        }
+      ]
+    },
+    "aksesuar": {
+      "sapka": [
+        {
+          "id": 109,
+          "ad": "Fötr Şapka",
+          "fiyat": 149.99,
+          "renk": "Siyah",
+          "marka": "ElegantHat"
+        },
+        {
+          "id": 110,
+          "ad": "Bere",
+          "fiyat": 69.99,
+          "renk": "Bej",
+          "marka": "WinterBeanie"
+        }
+      ],
+      "atki": [
+        {
+          "id": 111,
+          "ad": "İpek Atkı",
+          "fiyat": 199.99,
+          "renk": "Desenli",
+          "malzeme": "İpek",
+          "marka": "SilkScarf"
+        },
+        {
+          "id": 112,
+          "ad": "Kaşmir Atkı",
+          "fiyat": 349.99,
+          "renk": "Pembe",
+          "malzeme": "Kaşmir",
+          "marka": "LuxScarf"
+        }
+      ],
+      "eldiven": [
+        {
+          "id": 113,
+          "ad": "Deri Eldiven",
+          "fiyat": 189.99,
+          "renk": "Siyah",
+          "malzeme": "Hakiki Deri",
+          "beden": ["S", "M", "L"],
+          "marka": "LeatherGlove"
+        },
+        {
+          "id": 114,
+          "ad": "Örgü Eldiven",
+          "fiyat": 59.99,
+          "renk": "Gri",
+          "malzeme": "Yün",
+          "beden": ["Tek Beden"],
+          "marka": "KnitGlove"
+        }
+      ],
+      "kemer": [
+        {
+          "id": 115,
+          "ad": "İnce Deri Kemer",
+          "fiyat": 129.99,
+          "renk": "Kahverengi",
+          "malzeme": "Hakiki Deri",
+          "beden": ["75", "80", "85", "90"],
+          "marka": "SlimBelt"
+        },
+        {
+          "id": 116,
+          "ad": "Zincir Kemer",
+          "fiyat": 89.99,
+          "renk": "Altın",
+          "malzeme": "Metal",
+          "beden": ["Tek Beden"],
+          "marka": "ChainBelt"
+        }
+      ],
+      "canta": [
+        {
+          "id": 117,
+          "ad": "El Çantası",
+          "fiyat": 299.99,
+          "renk": "Siyah",
+          "malzeme": "Hakiki Deri",
+          "marka": "HandBag"
+        },
+        {
+          "id": 118,
+          "ad": "Sırt Çantası",
+          "fiyat": 249.99,
+          "renk": "Bej",
+          "malzeme": "Kanvas",
+          "marka": "BackPack"
+        }
+      ],
+      "taki": [
+        {
+          "id": 119,
+          "ad": "Altın Kolye",
+          "fiyat": 899.99,
+          "renk": "Altın",
+          "malzeme": "14 Ayar Altın",
+          "marka": "GoldJewel"
+        },
+        {
+          "id": 120,
+          "ad": "Gümüş Küpe",
+          "fiyat": 199.99,
+          "renk": "Gümüş",
+          "malzeme": "925 Ayar Gümüş",
+          "marka": "SilverEar"
+        }
+      ]
+    },
+    "ayakkabi": {
+      "topuklu_ayakkabi": [
+        {
+          "id": 121,
+          "ad": "Stiletto Ayakkabı",
+          "fiyat": 349.99,
+          "renk": "Siyah",
+          "topuk_yuksekligi": "10 cm",
+          "beden": ["36", "37", "38", "39", "40"],
+          "marka": "HeelStyle"
+        },
+        {
+          "id": 122,
+          "ad": "Kalın Topuklu",
+          "fiyat": 299.99,
+          "renk": "Bej",
+          "topuk_yuksekligi": "7 cm",
+          "beden": ["36", "37", "38", "39", "40", "41"],
+          "marka": "ChunkHeel"
+        }
+      ],
+      "spor_ayakkabi": [
+        {
+          "id": 123,
+          "ad": "Kadın Koşu Ayakkabısı",
+          "fiyat": 399.99,
+          "renk": "Beyaz-Pembe",
+          "beden": ["36", "37", "38", "39", "40", "41"],
+          "marka": "RunLady"
+        },
+        {
+          "id": 124,
+          "ad": "Fitness Ayakkabısı",
+          "fiyat": 349.99,
+          "renk": "Siyah",
+          "beden": ["36", "37", "38", "39", "40"],
+          "marka": "FitWoman"
+        }
+      ],
+      "gunluk_ayakkabi": [
+        {
+          "id": 125,
+          "ad": "Canvas Ayakkabı",
+          "fiyat": 179.99,
+          "renk": "Beyaz",
+          "beden": ["36", "37", "38", "39", "40", "41"],
+          "marka": "CasualStep"
+        },
+        {
+          "id": 126,
+          "ad": "Slip-on Ayakkabı",
+          "fiyat": 229.99,
+          "renk": "Lacivert",
+          "beden": ["36", "37", "38", "39", "40"],
+          "marka": "EasyWear"
+        }
+      ],
+      "babet": [
+        {
+          "id": 127,
+          "ad": "Deri Babet",
+          "fiyat": 249.99,
+          "renk": "Siyah",
+          "malzeme": "Hakiki Deri",
+          "beden": ["36", "37", "38", "39", "40"],
+          "marka": "ComfortFlat"
+        },
+        {
+          "id": 128,
+          "ad": "Süet Babet",
+          "fiyat": 199.99,
+          "renk": "Bej",
+          "malzeme": "Süet",
+          "beden": ["36", "37", "38", "39", "40", "41"],
+          "marka": "SoftFlat"
+        }
+      ],
+      "bot": [
+        {
+          "id": 129,
+          "ad": "Chelsea Bot",
+          "fiyat": 399.99,
+          "renk": "Siyah",
+          "malzeme": "Hakiki Deri",
+          "beden": ["36", "37", "38", "39", "40", "41"],
+          "marka": "AnkleBoot"
+        },
+        {
+          "id": 130,
+          "ad": "Kış Botu",
+          "fiyat": 449.99,
+          "renk": "Kahverengi",
+          "malzeme": "Su Geçirmez",
+          "beden": ["36", "37", "38", "39", "40"],
+          "marka": "WinterBoot"
+        }
+      ],
+      "sandalet": [
+        {
+          "id": 131,
+          "ad": "Düz Sandalet",
+          "fiyat": 149.99,
+          "renk": "Altın",
+          "beden": ["36", "37", "38", "39", "40", "41"],
+          "marka": "SummerFlat"
+        },
+        {
+          "id": 132,
+          "ad": "Topuklu Sandalet",
+          "fiyat": 199.99,
+          "renk": "Siyah",
+          "topuk_yuksekligi": "5 cm",
+          "beden": ["36", "37", "38", "39", "40"],
+          "marka": "HeelSandal"
+        }
+      ],
+      "terlik": [
+        {
+          "id": 133,
+          "ad": "Ev Terliği",
+          "fiyat": 79.99,
+          "renk": "Pembe",
+          "malzeme": "Peluş",
+          "beden": ["36", "37", "38", "39", "40"],
+          "marka": "HomeComfort"
+        },
+        {
+          "id": 134,
+          "ad": "Plaj Terliği",
+          "fiyat": 59.99,
+          "renk": "Mor",
+          "malzeme": "Plastik",
+          "beden": ["36", "37", "38", "39", "40", "41"],
+          "marka": "BeachWear"
+        }
+      ]
+    }
+  }
+}
