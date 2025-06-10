@@ -1,26 +1,41 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Search, Filter, ShoppingCart, Loader2, Heart } from "lucide-react";
-import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Star,
+  Grid3X3,
+  List,
+  Filter,
+  X,
+  ChevronDown,
+  ChevronRight,
+  Heart,
+  ShoppingCart,
+  Package,
+} from "lucide-react";
 import Link from "next/link";
-import { useFavoritesStore } from "@/store/favoritesStore";
 
 interface Product {
   id: string;
   title: string;
   slug: string;
-  description: string;
   price: number;
   comparePrice?: number;
-  stock: number;
   images: string[];
   tags: string[];
-  isActive: boolean;
   isFeatured: boolean;
   category: {
     id: string;
@@ -31,74 +46,127 @@ interface Product {
   salesCount: number;
 }
 
-interface Pagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-  hasNext: boolean;
-  hasPrev: boolean;
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  productCount: number;
 }
 
 export default function ProductsPage() {
+  const searchParams = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [search, setSearch] = useState("");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [sortBy, setSortBy] = useState("featured");
+  const [showFilters, setShowFilters] = useState(false);
+  const [priceRange, setPriceRange] = useState([0, 5000]);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedRatings, setSelectedRatings] = useState<number[]>([]);
+  const [totalProducts, setTotalProducts] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pagination, setPagination] = useState<Pagination | null>(null);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-
-  const { toggleFavorite, isFavorite } = useFavoritesStore();
-
-  const ITEMS_PER_PAGE = 30;
+  const itemsPerPage = 12;
 
   useEffect(() => {
-    fetchProducts(1, true);
-  }, []);
+    fetchProducts();
+    fetchCategories();
+  }, [
+    searchParams,
+    sortBy,
+    selectedCategories,
+    selectedRatings,
+    priceRange,
+    currentPage,
+  ]);
 
-  const fetchProducts = async (page: number = 1, reset: boolean = false) => {
+  const fetchProducts = async () => {
     try {
-      if (reset) {
-        setLoading(true);
-      } else {
-        setLoadingMore(true);
+      setLoading(true);
+      const params = new URLSearchParams();
+
+      params.set("page", currentPage.toString());
+      params.set("limit", itemsPerPage.toString());
+      params.set("sort", sortBy);
+      params.set("minPrice", priceRange[0].toString());
+      params.set("maxPrice", priceRange[1].toString());
+
+      if (selectedCategories.length > 0) {
+        params.set("categories", selectedCategories.join(","));
       }
 
-      const params = new URLSearchParams();
-      params.set("page", page.toString());
-      params.set("limit", ITEMS_PER_PAGE.toString());
-      params.set("sortBy", "createdAt");
-      params.set("sortOrder", "desc");
+      if (selectedRatings.length > 0) {
+        params.set("ratings", selectedRatings.join(","));
+      }
 
-      const res = await fetch(`/api/products?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
+      // Search params from URL
+      const search = searchParams.get("search");
+      const category = searchParams.get("category");
+      if (search) params.set("search", search);
+      if (category) params.set("category", category);
 
-        if (reset) {
-          setProducts(data.products || []);
-          setAllProducts(data.products || []);
-        } else {
-          const newProducts = data.products || [];
-          setProducts((prev) => [...prev, ...newProducts]);
-          setAllProducts((prev) => [...prev, ...newProducts]);
-        }
-
-        setPagination(data.pagination);
-        setCurrentPage(page);
+      const response = await fetch(`/api/products?${params.toString()}`);
+      if (response.ok) {
+        const data = await response.json();
+        setProducts(data.products || []);
+        setTotalProducts(data.total || 0);
       }
     } catch (error) {
       console.error("Failed to fetch products:", error);
     } finally {
       setLoading(false);
-      setLoadingMore(false);
     }
   };
 
-  const loadMoreProducts = () => {
-    if (pagination?.hasNext && !loadingMore) {
-      fetchProducts(currentPage + 1, false);
+  const fetchCategories = async () => {
+    try {
+      const response = await fetch("/api/categories");
+      if (response.ok) {
+        const data = await response.json();
+        // Kıyafet kategorilerine özel filtreleme
+        const clothingCategories =
+          data.categories?.filter((cat: Category) =>
+            [
+              "kadin-giyim",
+              "erkek-giyim",
+              "elbise",
+              "t-shirt",
+              "pantolon",
+              "gomlek",
+              "ayakkabi",
+              "aksesuar",
+            ].includes(cat.slug)
+          ) || [];
+        setCategories(clothingCategories);
+      }
+    } catch (error) {
+      console.error("Failed to fetch categories:", error);
     }
+  };
+
+  const handleCategoryChange = (categoryId: string, checked: boolean) => {
+    if (checked) {
+      setSelectedCategories((prev) => [...prev, categoryId]);
+    } else {
+      setSelectedCategories((prev) => prev.filter((id) => id !== categoryId));
+    }
+    setCurrentPage(1); // Reset to first page
+  };
+
+  const handleRatingChange = (rating: number, checked: boolean) => {
+    if (checked) {
+      setSelectedRatings((prev) => [...prev, rating]);
+    } else {
+      setSelectedRatings((prev) => prev.filter((r) => r !== rating));
+    }
+    setCurrentPage(1); // Reset to first page
+  };
+
+  const clearFilters = () => {
+    setSelectedCategories([]);
+    setSelectedRatings([]);
+    setPriceRange([0, 5000]);
+    setCurrentPage(1);
   };
 
   const formatCurrency = (amount: number) => {
@@ -125,245 +193,474 @@ export default function ProductsPage() {
     }
   };
 
-  // Arama filtreleme (sadece yüklenmiş ürünler içinde)
-  const filteredProducts = allProducts.filter((product) =>
-    product.title.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const handleToggleFavorite = (product: Product) => {
-    toggleFavorite({
-      id: product.id,
-      title: product.title,
-      slug: product.slug,
-      price: product.price,
-      comparePrice: product.comparePrice,
-      image: product.images?.[0],
-      category: product.category.name,
-      stock: product.stock,
-      addedAt: new Date(),
-    });
+  const getTagColor = (tag: string) => {
+    switch (tag) {
+      case "NEW":
+        return "bg-green-500";
+      case "SALE":
+        return "bg-red-500";
+      case "FEATURED":
+        return "bg-blue-600";
+      case "LIMITED":
+        return "bg-purple-500";
+      case "BESTSELLER":
+        return "bg-blue-500";
+      default:
+        return "bg-gray-500";
+    }
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Ürünlerimiz</h1>
-          <p className="text-lg text-gray-600">En kaliteli ürünleri keşfedin</p>
-          {pagination && (
-            <p className="text-sm text-gray-500 mt-2">
-              Toplam {pagination.total} ürün • {products.length} ürün yüklendi
-            </p>
-          )}
-        </div>
+  const totalPages = Math.ceil(totalProducts / itemsPerPage);
 
-        {/* Search & Filters */}
-        <div className="mb-8">
-          <div className="flex gap-4 items-center">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <Input
-                placeholder="Ürün ara..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-10"
-              />
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      {/* Breadcrumb */}
+      <div className="bg-white dark:bg-gray-800 border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <nav className="flex items-center text-sm text-gray-600 dark:text-gray-400">
+            <Link
+              href="/"
+              className="hover:text-blue-600 dark:hover:text-blue-400"
+            >
+              Ana Sayfa
+            </Link>
+            <ChevronRight className="h-4 w-4 mx-2" />
+            <span className="text-gray-900 dark:text-white">Ürünler</span>
+          </nav>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              Kıyafet & Aksesuar
+            </h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">
+              {totalProducts} ürün bulundu
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {/* View Mode Toggle */}
+            <div className="flex items-center border border-gray-300 dark:border-gray-600 rounded-lg">
+              <Button
+                variant={viewMode === "grid" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setViewMode("grid")}
+                className={
+                  viewMode === "grid" ? "bg-blue-600 hover:bg-blue-700" : ""
+                }
+              >
+                <Grid3X3 className="h-4 w-4" />
+              </Button>
+              <Button
+                variant={viewMode === "list" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setViewMode("list")}
+                className={
+                  viewMode === "list" ? "bg-blue-600 hover:bg-blue-700" : ""
+                }
+              >
+                <List className="h-4 w-4" />
+              </Button>
             </div>
-            <Button variant="outline">
-              <Filter className="mr-2 h-4 w-4" />
+
+            {/* Sort */}
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="Sıralama" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="featured">Öne Çıkanlar</SelectItem>
+                <SelectItem value="price_asc">
+                  Fiyat (Düşük → Yüksek)
+                </SelectItem>
+                <SelectItem value="price_desc">
+                  Fiyat (Yüksek → Düşük)
+                </SelectItem>
+                <SelectItem value="name_asc">İsim (A → Z)</SelectItem>
+                <SelectItem value="name_desc">İsim (Z → A)</SelectItem>
+                <SelectItem value="newest">En Yeniler</SelectItem>
+                <SelectItem value="bestseller">En Çok Satanlar</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {/* Mobile Filter Toggle */}
+            <Button
+              variant="outline"
+              onClick={() => setShowFilters(!showFilters)}
+              className="md:hidden"
+            >
+              <Filter className="h-4 w-4 mr-2" />
               Filtreler
             </Button>
           </div>
         </div>
 
-        {/* Products Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {[...Array(8)].map((_, i) => (
-              <Card key={i} className="animate-pulse">
-                <div className="aspect-square bg-gray-200 rounded-t-lg"></div>
-                <CardContent className="p-4">
-                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                  <div className="h-3 bg-gray-200 rounded mb-4"></div>
-                  <div className="h-6 bg-gray-200 rounded"></div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-              {filteredProducts.map((product) => (
-                <Card
-                  key={product.id}
-                  className="group hover:shadow-lg transition-shadow duration-200"
-                >
-                  <Link href={`/products/${product.slug}`}>
-                    <div className="aspect-square relative bg-gray-100 rounded-t-lg overflow-hidden">
-                      {product.images.length > 0 ? (
-                        <Image
-                          src={product.images[0]}
-                          alt={product.title}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-200"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-400">
-                          <ShoppingCart className="h-12 w-12" />
-                        </div>
-                      )}
-
-                      {/* Tags */}
-                      {product.tags.length > 0 && (
-                        <div className="absolute top-2 left-2 flex flex-wrap gap-1">
-                          {product.tags.slice(0, 2).map((tag) => (
-                            <Badge
-                              key={tag}
-                              variant="secondary"
-                              className="text-xs"
-                            >
-                              {getTagText(tag)}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Favorite Button */}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="absolute top-2 right-2 h-8 w-8 p-0 bg-white/90 hover:bg-white"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          handleToggleFavorite(product);
-                        }}
-                      >
-                        <Heart
-                          className={`h-4 w-4 ${
-                            isFavorite(product.id)
-                              ? "fill-red-500 text-red-500"
-                              : ""
-                          }`}
-                        />
-                      </Button>
-                    </div>
-                  </Link>
-
-                  <CardContent className="p-4">
-                    <Link href={`/products/${product.slug}`}>
-                      <h3 className="font-semibold text-gray-900 mb-1 line-clamp-2 hover:text-blue-600 transition-colors">
-                        {product.title}
-                      </h3>
-                    </Link>
-
-                    <p className="text-sm text-gray-600 mb-2">
-                      {product.category.name}
-                    </p>
-
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <span className="text-lg font-bold text-gray-900">
-                          {formatCurrency(product.price)}
-                        </span>
-                        {product.comparePrice &&
-                          product.comparePrice > product.price && (
-                            <span className="text-sm text-gray-500 line-through ml-2">
-                              {formatCurrency(product.comparePrice)}
-                            </span>
-                          )}
-                      </div>
-                    </div>
-
-                    <div className="mt-3 flex items-center justify-between">
-                      <span className="text-sm text-gray-500">
-                        {product.stock > 0
-                          ? `${product.stock} adet`
-                          : "Stokta yok"}
-                      </span>
-                      <span className="text-sm text-gray-500">
-                        {product.viewCount} görüntüleme
-                      </span>
-                    </div>
-
-                    <Button
-                      className="w-full mt-3"
-                      disabled={product.stock === 0}
-                      asChild
-                    >
-                      <Link href={`/products/${product.slug}`}>
-                        {product.stock === 0 ? "Stokta Yok" : "İncele"}
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
+        <div className="flex gap-6">
+          {/* Sidebar Filters */}
+          <div
+            className={`md:w-64 md:block ${
+              showFilters ? "block" : "hidden"
+            } md:relative absolute top-0 left-0 right-0 z-10 bg-white dark:bg-gray-800 md:bg-transparent md:dark:bg-transparent p-4 md:p-0 border-r md:border-0 border-gray-200 dark:border-gray-700`}
+          >
+            <div className="flex items-center justify-between mb-4 md:hidden">
+              <h3 className="font-semibold">Filtreler</h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowFilters(false)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
             </div>
 
-            {/* Load More Button */}
-            {!search && pagination?.hasNext && (
-              <div className="flex justify-center mt-12">
+            <div className="space-y-6">
+              {/* Price Range */}
+              <div>
+                <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">
+                  Fiyat Aralığı
+                </h3>
+                <div className="space-y-3">
+                  <Slider
+                    value={priceRange}
+                    onValueChange={setPriceRange}
+                    max={5000}
+                    step={50}
+                    className="w-full"
+                  />
+                  <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400">
+                    <span>{formatCurrency(priceRange[0])}</span>
+                    <span>{formatCurrency(priceRange[1])}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Categories */}
+              <div>
+                <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">
+                  Kategori
+                </h3>
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {categories.map((category) => (
+                    <div
+                      key={category.id}
+                      className="flex items-center space-x-2"
+                    >
+                      <Checkbox
+                        id={category.id}
+                        checked={selectedCategories.includes(category.id)}
+                        onCheckedChange={(checked) =>
+                          handleCategoryChange(category.id, checked as boolean)
+                        }
+                      />
+                      <label
+                        htmlFor={category.id}
+                        className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer flex-1"
+                      >
+                        {category.name} ({category.productCount})
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Ratings */}
+              <div>
+                <h3 className="font-semibold mb-3 text-gray-900 dark:text-white">
+                  Değerlendirme
+                </h3>
+                <div className="space-y-2">
+                  {[5, 4, 3, 2, 1].map((rating) => (
+                    <div key={rating} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`rating-${rating}`}
+                        checked={selectedRatings.includes(rating)}
+                        onCheckedChange={(checked) =>
+                          handleRatingChange(rating, checked as boolean)
+                        }
+                      />
+                      <label
+                        htmlFor={`rating-${rating}`}
+                        className="flex items-center cursor-pointer"
+                      >
+                        <div className="flex items-center">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`h-3 w-3 ${
+                                i < rating
+                                  ? "text-yellow-400 fill-current"
+                                  : "text-gray-300"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">
+                          ve üzeri
+                        </span>
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Clear Filters */}
+              {(selectedCategories.length > 0 ||
+                selectedRatings.length > 0 ||
+                priceRange[0] > 0 ||
+                priceRange[1] < 5000) && (
                 <Button
-                  onClick={loadMoreProducts}
-                  disabled={loadingMore}
-                  size="lg"
-                  className="min-w-48"
+                  variant="outline"
+                  onClick={clearFilters}
+                  className="w-full text-blue-600 border-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-400 dark:hover:bg-blue-900/10"
                 >
-                  {loadingMore ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Yükleniyor...
-                    </>
-                  ) : (
-                    `Daha Fazla Ürün (${
-                      pagination.total - products.length
-                    } kaldı)`
-                  )}
+                  <X className="h-4 w-4 mr-2" />
+                  Filtreleri Temizle
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Products Grid/List */}
+          <div className="flex-1">
+            {loading ? (
+              <div
+                className={`grid gap-6 ${
+                  viewMode === "grid"
+                    ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                    : "grid-cols-1"
+                }`}
+              >
+                {[...Array(8)].map((_, i) => (
+                  <Card key={i} className="animate-pulse">
+                    <div className="aspect-square bg-gray-200 dark:bg-gray-700 rounded-t-lg"></div>
+                    <CardContent className="p-4">
+                      <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                      <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
+                      <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : products.length === 0 ? (
+              <div className="text-center py-12">
+                <div className="text-gray-400 dark:text-gray-600 mb-4">
+                  <Package className="h-12 w-12 mx-auto" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                  Ürün bulunamadı
+                </h3>
+                <p className="text-gray-600 dark:text-gray-400 mb-4">
+                  Arama kriterlerinize uygun ürün bulunamadı. Filtreleri
+                  değiştirmeyi deneyin.
+                </p>
+                <Button
+                  onClick={clearFilters}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  Filtreleri Temizle
                 </Button>
               </div>
-            )}
+            ) : (
+              <>
+                <div
+                  className={`grid gap-6 ${
+                    viewMode === "grid"
+                      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                      : "grid-cols-1"
+                  }`}
+                >
+                  {products.map((product) => (
+                    <Card
+                      key={product.id}
+                      className={`group hover:shadow-lg transition-shadow relative ${
+                        viewMode === "list" ? "flex" : ""
+                      }`}
+                    >
+                      <div
+                        className={`relative ${
+                          viewMode === "list" ? "w-48" : ""
+                        }`}
+                      >
+                        <Link href={`/products/${product.slug}`}>
+                          <img
+                            src={
+                              product.images?.[0] || "/placeholder-image.jpg"
+                            }
+                            alt={product.title}
+                            className={`object-cover rounded-t-lg ${
+                              viewMode === "list"
+                                ? "w-full h-48 rounded-l-lg rounded-tr-none"
+                                : "w-full h-48"
+                            }`}
+                          />
+                        </Link>
 
-            {/* When searching, show load more info */}
-            {search && (
-              <div className="text-center mt-8">
-                <p className="text-sm text-gray-500">
-                  Arama sonuçları yüklenmiş {products.length} ürün içinden
-                  gösteriliyor.
-                  {pagination?.hasNext && (
-                    <>
-                      {" "}
-                      Daha fazla ürün görmek için aramayı temizleyin ve "Daha
-                      Fazla Ürün" butonunu kullanın.
-                    </>
-                  )}
-                </p>
-              </div>
-            )}
-          </>
-        )}
+                        {product.tags.length > 0 && (
+                          <Badge
+                            className={`absolute top-2 left-2 ${getTagColor(
+                              product.tags[0]
+                            )} text-white`}
+                          >
+                            {getTagText(product.tags[0])}
+                          </Badge>
+                        )}
 
-        {!loading && filteredProducts.length === 0 && (
-          <div className="text-center py-12">
-            <ShoppingCart className="mx-auto h-24 w-24 text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              {search ? "Arama sonucu bulunamadı" : "Ürün bulunamadı"}
-            </h3>
-            <p className="text-gray-600">
-              {search
-                ? "Arama kriterlerinize uygun ürün bulunmuyor."
-                : "Henüz hiç ürün eklenmemiş."}
-            </p>
-            {search && (
-              <Button
-                variant="outline"
-                onClick={() => setSearch("")}
-                className="mt-4"
-              >
-                Aramayı Temizle
-              </Button>
+                        {product.comparePrice &&
+                          product.comparePrice > product.price && (
+                            <Badge className="absolute top-2 right-2 bg-red-500 text-white">
+                              %
+                              {Math.round(
+                                ((product.comparePrice - product.price) /
+                                  product.comparePrice) *
+                                  100
+                              )}{" "}
+                              İndirim
+                            </Badge>
+                          )}
+
+                        {/* Hover Actions - Sağ üst köşede */}
+                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="w-8 h-8 p-0 bg-white/90 hover:bg-white"
+                          >
+                            <Heart className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="w-8 h-8 p-0 bg-white/90 hover:bg-white"
+                          >
+                            <ShoppingCart className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      <CardContent
+                        className={`p-4 ${viewMode === "list" ? "flex-1" : ""}`}
+                      >
+                        <Link href={`/products/${product.slug}`}>
+                          <h3 className="font-medium text-sm mb-2 line-clamp-2 text-gray-900 dark:text-white hover:text-blue-600">
+                            {product.title}
+                          </h3>
+                        </Link>
+
+                        <div className="flex items-center gap-1 mb-2">
+                          <div className="flex items-center">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`h-3 w-3 ${
+                                  i < 4
+                                    ? "text-yellow-400 fill-current"
+                                    : "text-gray-300"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-xs text-gray-600 dark:text-gray-400">
+                            ({Math.floor(Math.random() * 1000) + 100})
+                          </span>
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="text-lg font-bold text-gray-900 dark:text-white">
+                              {formatCurrency(product.price)}
+                            </span>
+                            {product.comparePrice &&
+                              product.comparePrice > product.price && (
+                                <span className="text-sm text-gray-500 line-through">
+                                  {formatCurrency(product.comparePrice)}
+                                </span>
+                              )}
+                          </div>
+                          <div className="text-xs text-green-600">
+                            Ücretsiz Kargo
+                          </div>
+                        </div>
+
+                        {viewMode === "list" && (
+                          <div className="mt-4">
+                            <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-3">
+                              {product.category.name} kategorisindeki bu ürün en
+                              çok tercih edilen ürünler arasında yer alıyor.
+                            </p>
+                            <div className="flex gap-2 mt-3">
+                              <Button
+                                size="sm"
+                                className="bg-blue-600 hover:bg-blue-700"
+                              >
+                                <ShoppingCart className="h-4 w-4 mr-1" />
+                                Sepete Ekle
+                              </Button>
+                              <Button size="sm" variant="outline">
+                                <Heart className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="flex justify-center items-center gap-2 mt-8">
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        setCurrentPage((prev) => Math.max(prev - 1, 1))
+                      }
+                      disabled={currentPage === 1}
+                    >
+                      Önceki
+                    </Button>
+
+                    {[...Array(Math.min(5, totalPages))].map((_, i) => {
+                      const pageNum = Math.max(
+                        1,
+                        Math.min(currentPage - 2 + i, totalPages - 4 + i)
+                      );
+                      return (
+                        <Button
+                          key={pageNum}
+                          variant={
+                            currentPage === pageNum ? "default" : "outline"
+                          }
+                          onClick={() => setCurrentPage(pageNum)}
+                          className={
+                            currentPage === pageNum
+                              ? "bg-blue-600 hover:bg-blue-700"
+                              : ""
+                          }
+                        >
+                          {pageNum}
+                        </Button>
+                      );
+                    })}
+
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                      }
+                      disabled={currentPage === totalPages}
+                    >
+                      Sonraki
+                    </Button>
+                  </div>
+                )}
+              </>
             )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

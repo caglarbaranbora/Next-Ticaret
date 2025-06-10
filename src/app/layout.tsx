@@ -5,7 +5,7 @@ import { Toaster } from "sonner";
 import AuthProvider from "@/components/auth/AuthProvider";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { ThemeProvider } from "next-themes";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -22,7 +22,7 @@ export default function RootLayout({
   return (
     <html lang="tr" suppressHydrationWarning>
       <body className={`${inter.className} antialiased`}>
-        <ThemeProvider defaultTheme="system">
+        <ThemeProvider defaultTheme="system" attribute="class" enableSystem>
           <AuthProvider>
             <Header />
             <main>{children}</main>

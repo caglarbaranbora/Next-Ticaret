@@ -123,3 +123,102 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  /* Grid Pattern */
+  .bg-grid-black\/\[0\.02\] {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke-width='1'%3e%3cpath d='m0 .5h32m-32 32v-32'/%3e%3c/svg%3e");
+    opacity: 0.02;
+  }
+
+  .bg-grid-white\/\[0\.02\] {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke='white' stroke-width='1'%3e%3cpath d='m0 .5h32m-32 32v-32'/%3e%3c/svg%3e");
+    opacity: 0.02;
+  }
+
+  /* Line Clamp Utility */
+  .line-clamp-1 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  /* Smooth Animations */
+  .transition-transform {
+    transition-property: transform;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 300ms;
+  }
+
+  .transition-all {
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 300ms;
+  }
+
+  .hover\:scale-105:hover {
+    transform: scale(1.05);
+  }
+
+  .hover\:scale-110:hover {
+    transform: scale(1.1);
+  }
+
+  .hover\:-translate-y-1:hover {
+    transform: translateY(-0.25rem);
+  }
+
+  .hover\:-translate-y-2:hover {
+    transform: translateY(-0.5rem);
+  }
+
+  .group-hover\:translate-x-1 {
+    transform: translateX(0.25rem);
+  }
+
+  .group-hover\:scale-105 {
+    transform: scale(1.05);
+  }
+
+  .group-hover\:scale-110 {
+    transform: scale(1.1);
+  }
+
+  .group-hover\:opacity-100 {
+    opacity: 1;
+  }
+
+  .group-hover\:translate-y-0 {
+    transform: translateY(0);
+  }
+
+  /* Custom Gradient Shadows */
+  .shadow-2xl {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+
+  .shadow-xl {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  .shadow-lg {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+      0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+}

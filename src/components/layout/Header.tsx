@@ -29,6 +29,10 @@ import {
   Moon,
   Sun,
   Shield,
+  Menu,
+  X,
+  ChevronDown,
+  Globe,
 } from "lucide-react";
 
 interface Category {
@@ -44,6 +48,8 @@ export default function Header() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [currentLanguage, setCurrentLanguage] = useState("TR");
   const pathname = usePathname();
 
   // Sayfalar listesi - header'ın gizleneceği sayfalar
@@ -88,16 +94,16 @@ export default function Header() {
   // Prevent hydration mismatch
   if (!mounted) {
     return (
-      <header className="bg-white shadow-sm border-b">
+      <header className="bg-blue-600 dark:bg-blue-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-blue-600">
+              <Link href="/" className="text-2xl font-bold text-white">
                 NextTicaret
               </Link>
             </div>
             <div className="flex items-center space-x-4">
-              <div className="w-8 h-8 bg-gray-200 rounded animate-pulse"></div>
+              <div className="w-8 h-8 bg-blue-500 rounded animate-pulse"></div>
             </div>
           </div>
         </div>
@@ -122,308 +128,413 @@ export default function Header() {
       .slice(0, 2);
   };
 
+  const toggleTheme = () => {
+    if (!mounted) return;
+    setTheme(theme === "light" ? "dark" : "light");
+  };
+
+  const languages = [
+    { code: "TR", name: "Türkçe", flag: "🇹🇷" },
+    { code: "EN", name: "English", flag: "🇺🇸" },
+    { code: "DE", name: "Deutsch", flag: "🇩🇪" },
+    { code: "FR", name: "Français", flag: "🇫🇷" },
+  ];
+
   return (
-    <header className="bg-white shadow-sm border-b sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div className="flex items-center">
+    <div>
+      {/* Main Header */}
+      <header className="bg-blue-600 dark:bg-blue-700 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center h-16 gap-4">
+            {/* Logo */}
             <Link
               href="/"
-              className="text-2xl font-bold text-blue-600 hover:text-blue-700 transition-colors"
+              className="text-xl font-bold text-white hover:text-blue-100 transition-colors min-w-fit"
             >
               NextTicaret
             </Link>
+
+            {/* Language Selector */}
+            <div className="hidden lg:flex">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800 px-2"
+                  >
+                    <Globe className="h-4 w-4 mr-1" />
+                    <div className="flex items-center gap-1">
+                      <span className="text-sm">
+                        {
+                          languages.find((l) => l.code === currentLanguage)
+                            ?.flag
+                        }
+                      </span>
+                      <span className="text-sm font-medium">
+                        {currentLanguage}
+                      </span>
+                      <ChevronDown className="h-3 w-3" />
+                    </div>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="start"
+                  className="bg-white dark:bg-gray-800"
+                >
+                  {languages.map((lang) => (
+                    <DropdownMenuItem
+                      key={lang.code}
+                      onClick={() => setCurrentLanguage(lang.code)}
+                      className="flex items-center gap-2 cursor-pointer"
+                    >
+                      <span>{lang.flag}</span>
+                      <span>{lang.name}</span>
+                      {currentLanguage === lang.code && (
+                        <span className="ml-auto text-blue-600">✓</span>
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            {/* Search Bar - Center */}
+            <div className="flex-1 max-w-2xl mx-4">
+              <SearchBar />
+            </div>
+
+            {/* Right side actions */}
+            <div className="flex items-center space-x-2">
+              {/* Theme Toggle */}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={toggleTheme}
+                className="w-9 h-9 px-0 text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800"
+                suppressHydrationWarning
+              >
+                {mounted && theme === "dark" ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+                <span className="sr-only">Temayı değiştir</span>
+              </Button>
+
+              {/* User Account */}
+              {isLoading ? (
+                <div className="w-8 h-8 bg-blue-500 rounded-full animate-pulse"></div>
+              ) : user ? (
+                <div className="flex items-center space-x-2">
+                  {/* Wishlist */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="relative text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800 px-2"
+                    asChild
+                  >
+                    <Link
+                      href="/favorites"
+                      className="flex flex-col items-center"
+                    >
+                      <Heart className="h-4 w-4" />
+                      <span className="text-xs">Favoriler</span>
+                      {getTotalItems() > 0 && (
+                        <Badge
+                          variant="destructive"
+                          className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center text-xs p-0"
+                        >
+                          {getTotalItems()}
+                        </Badge>
+                      )}
+                    </Link>
+                  </Button>
+
+                  {/* Orders */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800 px-2"
+                    asChild
+                  >
+                    <Link href="/orders" className="flex flex-col items-center">
+                      <Package className="h-4 w-4" />
+                      <span className="text-xs">Siparişler</span>
+                    </Link>
+                  </Button>
+
+                  {/* User Menu */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        className="text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800 px-2 h-12"
+                      >
+                        <div className="flex flex-col items-start">
+                          <span className="text-xs">
+                            Merhaba, {user.name.split(" ")[0]}
+                          </span>
+                          <div className="flex items-center">
+                            <span className="text-sm font-semibold">
+                              Hesap & Listeler
+                            </span>
+                            <ChevronDown className="h-3 w-3 ml-1" />
+                          </div>
+                        </div>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      className="w-56 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                      align="end"
+                      forceMount
+                    >
+                      <DropdownMenuLabel className="font-normal">
+                        <div className="flex flex-col space-y-1">
+                          <p className="text-sm font-medium leading-none text-gray-900 dark:text-gray-100">
+                            {user.name}
+                          </p>
+                          <p className="text-xs leading-none text-gray-600 dark:text-gray-400">
+                            {user.email}
+                          </p>
+                        </div>
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href="/profile"
+                          className="flex items-center text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+                        >
+                          <User className="mr-2 h-4 w-4" />
+                          <span>Hesabım</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href="/orders"
+                          className="flex items-center text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+                        >
+                          <Package className="mr-2 h-4 w-4" />
+                          <span>Siparişlerim</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href="/favorites"
+                          className="flex items-center text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+                        >
+                          <Heart className="mr-2 h-4 w-4" />
+                          <span>Favorilerim</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href="/profile/settings"
+                          className="flex items-center text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+                        >
+                          <Settings className="mr-2 h-4 w-4" />
+                          <span>Ayarlar</span>
+                        </Link>
+                      </DropdownMenuItem>
+                      {/* Admin Panel Link - Sadece admin kullanıcılar için */}
+                      {user.role === "ADMIN" && (
+                        <>
+                          <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
+                          <DropdownMenuItem asChild>
+                            <Link
+                              href="/admin"
+                              className="flex items-center text-blue-600 dark:text-blue-400"
+                            >
+                              <Shield className="mr-2 h-4 w-4" />
+                              <span>Admin Panel</span>
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                      <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
+                      <DropdownMenuItem
+                        onClick={handleLogout}
+                        className="text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
+                      >
+                        <LogOut className="mr-2 h-4 w-4" />
+                        <span>Çıkış Yap</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800"
+                    asChild
+                  >
+                    <Link href="/login" className="flex flex-col items-center">
+                      <User className="h-4 w-4" />
+                      <span className="text-xs">Giriş</span>
+                    </Link>
+                  </Button>
+                </div>
+              )}
+
+              {/* Cart */}
+              <CartIcon />
+
+              {/* Mobile Menu Button */}
+              <Button
+                variant="ghost"
+                size="sm"
+                className="lg:hidden w-9 h-9 px-0 text-white hover:text-blue-100 hover:bg-blue-700"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              >
+                {mobileMenuOpen ? (
+                  <X className="h-5 w-5" />
+                ) : (
+                  <Menu className="h-5 w-5" />
+                )}
+              </Button>
+            </div>
           </div>
+        </div>
+      </header>
 
-          {/* Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="text-gray-700 hover:text-blue-600 transition-colors font-medium">
-                  Erkek Giyim
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-48">
-                <DropdownMenuLabel>Erkek Giyim</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/erkek-ust-giyim"
-                    className="cursor-pointer"
-                  >
-                    Üst Giyim
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/erkek-alt-giyim"
-                    className="cursor-pointer"
-                  >
-                    Alt Giyim
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/erkek-takim-giyim"
-                    className="cursor-pointer"
-                  >
-                    Takım Giyim
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/erkek-spor-giyim"
-                    className="cursor-pointer"
-                  >
-                    Spor Giyim
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/erkek-aksesuar"
-                    className="cursor-pointer"
-                  >
-                    Aksesuar
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/erkek-ayakkabi"
-                    className="cursor-pointer"
-                  >
-                    Ayakkabı
-                  </Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+      {/* Secondary Navigation - Categories */}
+      <nav className="bg-blue-700 dark:bg-blue-800 border-t border-blue-500 dark:border-blue-600">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center h-10 space-x-6 overflow-x-auto">
+            <Link
+              href="/products"
+              className="text-white hover:text-blue-100 text-sm font-medium whitespace-nowrap"
+            >
+              Tüm Kategoriler
+            </Link>
+            <Link
+              href="/products/category/kadin-giyim"
+              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+            >
+              Kadın Giyim
+            </Link>
+            <Link
+              href="/products/category/erkek-giyim"
+              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+            >
+              Erkek Giyim
+            </Link>
+            <Link
+              href="/products/category/elbise"
+              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+            >
+              Elbise
+            </Link>
+            <Link
+              href="/products/category/t-shirt"
+              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+            >
+              T-Shirt
+            </Link>
+            <Link
+              href="/products/category/pantolon"
+              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+            >
+              Pantolon
+            </Link>
+            <Link
+              href="/products/category/ayakkabi"
+              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+            >
+              Ayakkabı
+            </Link>
+            <Link
+              href="/deals"
+              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+            >
+              Günün Fırsatları
+            </Link>
+          </div>
+        </div>
+      </nav>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="text-gray-700 hover:text-blue-600 transition-colors font-medium">
-                  Kadın Giyim
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-48">
-                <DropdownMenuLabel>Kadın Giyim</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/kadin-ust-giyim"
-                    className="cursor-pointer"
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden bg-white dark:bg-gray-900 border-t">
+          <div className="px-4 py-4 space-y-3">
+            {/* Language Selector for Mobile */}
+            <div className="border-b border-gray-200 dark:border-gray-700 pb-3">
+              <div className="flex items-center gap-2 mb-2">
+                <Globe className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                <span className="text-sm font-medium text-gray-900 dark:text-white">
+                  Dil Seçimi
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {languages.map((lang) => (
+                  <button
+                    key={lang.code}
+                    onClick={() => setCurrentLanguage(lang.code)}
+                    className={`flex items-center gap-2 p-2 rounded text-sm ${
+                      currentLanguage === lang.code
+                        ? "bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400"
+                        : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    }`}
                   >
-                    Üst Giyim
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/kadin-alt-giyim"
-                    className="cursor-pointer"
-                  >
-                    Alt Giyim
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/kadin-elbise-tulum"
-                    className="cursor-pointer"
-                  >
-                    Elbise & Tulum
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/kadin-spor-giyim"
-                    className="cursor-pointer"
-                  >
-                    Spor Giyim
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/kadin-aksesuar"
-                    className="cursor-pointer"
-                  >
-                    Aksesuar
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link
-                    href="/products/category/kadin-ayakkabi"
-                    className="cursor-pointer"
-                  >
-                    Ayakkabı
-                  </Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                    <span>{lang.flag}</span>
+                    <span>{lang.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <Link
               href="/products"
-              className="text-gray-700 hover:text-blue-600 transition-colors"
+              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 font-medium"
+              onClick={() => setMobileMenuOpen(false)}
             >
-              Tüm Ürünler
+              Tüm Kategoriler
             </Link>
             <Link
-              href="/about"
-              className="text-gray-700 hover:text-blue-600 transition-colors"
+              href="/products/category/kadin-giyim"
+              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+              onClick={() => setMobileMenuOpen(false)}
             >
-              Hakkımızda
+              Kadın Giyim
             </Link>
             <Link
-              href="/contact"
-              className="text-gray-700 hover:text-blue-600 transition-colors"
+              href="/products/category/erkek-giyim"
+              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+              onClick={() => setMobileMenuOpen(false)}
             >
-              İletişim
+              Erkek Giyim
             </Link>
-          </nav>
-
-          {/* Search Bar */}
-          <SearchBar />
-
-          {/* Right side */}
-          <div className="flex items-center space-x-4">
-            {/* Theme Toggle */}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-              className="w-9 px-0"
-              suppressHydrationWarning
+            <Link
+              href="/products/category/elbise"
+              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+              onClick={() => setMobileMenuOpen(false)}
             >
-              {mounted ? (
-                theme === "dark" ? (
-                  <Sun className="h-5 w-5" />
-                ) : (
-                  <Moon className="h-5 w-5" />
-                )
-              ) : (
-                <Moon className="h-5 w-5" />
-              )}
-              <span className="sr-only">Temayı değiştir</span>
-            </Button>
+              Elbise
+            </Link>
+            <Link
+              href="/deals"
+              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Günün Fırsatları
+            </Link>
 
-            {/* Cart */}
-            <CartIcon />
-
-            {/* Authentication */}
-            {isLoading ? (
-              <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
-            ) : user ? (
-              <div className="flex items-center space-x-3">
-                {/* Notifications */}
-                <Button variant="ghost" size="sm" className="relative">
-                  <Bell className="h-5 w-5" />
-                  <Badge
-                    variant="destructive"
-                    className="absolute -top-2 -right-2 h-4 w-4 flex items-center justify-center text-xs p-0"
-                  >
-                    3
-                  </Badge>
-                </Button>
-
-                {/* Wishlist */}
-                <Button variant="ghost" size="sm" className="relative" asChild>
-                  <Link href="/favorites">
-                    <Heart className="h-5 w-5" />
-                    {getTotalItems() > 0 && (
-                      <Badge
-                        variant="destructive"
-                        className="absolute -top-2 -right-2 h-4 w-4 flex items-center justify-center text-xs p-0"
-                      >
-                        {getTotalItems()}
-                      </Badge>
-                    )}
-                  </Link>
-                </Button>
-
-                {/* User Menu */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      className="relative h-10 w-10 rounded-full"
-                    >
-                      <Avatar className="h-10 w-10">
-                        <AvatarImage src={user.avatar} alt={user.name} />
-                        <AvatarFallback className="bg-blue-600 text-white">
-                          {getUserInitials(user.name)}
-                        </AvatarFallback>
-                      </Avatar>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-56" align="end" forceMount>
-                    <DropdownMenuLabel className="font-normal">
-                      <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium leading-none">
-                          {user.name}
-                        </p>
-                        <p className="text-xs leading-none text-muted-foreground">
-                          {user.email}
-                        </p>
-                      </div>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href="/profile" className="flex items-center">
-                        <User className="mr-2 h-4 w-4" />
-                        <span>Profil</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/orders" className="flex items-center">
-                        <Package className="mr-2 h-4 w-4" />
-                        <span>Siparişlerim</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link
-                        href="/profile/settings"
-                        className="flex items-center"
-                      >
-                        <Settings className="mr-2 h-4 w-4" />
-                        <span>Ayarlar</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    {/* Admin Panel Link - Sadece admin kullanıcılar için */}
-                    {user.role === "ADMIN" && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem asChild>
-                          <Link
-                            href="/admin"
-                            className="flex items-center text-blue-600"
-                          >
-                            <Shield className="mr-2 h-4 w-4" />
-                            <span>Admin Panel</span>
-                          </Link>
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={handleLogout}
-                      className="text-red-600 focus:text-red-600"
-                    >
-                      <LogOut className="mr-2 h-4 w-4" />
-                      <span>Çıkış Yap</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            ) : (
-              <div className="flex items-center space-x-2">
-                <Button variant="ghost" asChild>
-                  <Link href="/login">Giriş Yap</Link>
-                </Button>
-                <Button asChild>
-                  <Link href="/register">Kayıt Ol</Link>
-                </Button>
+            {!user && (
+              <div className="pt-3 border-t border-gray-200 dark:border-gray-700 space-y-2">
+                <Link
+                  href="/login"
+                  className="block text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Giriş Yap / Kayıt Ol
+                </Link>
               </div>
             )}
           </div>
         </div>
-      </div>
-    </header>
+      )}
+    </div>
   );
 }
