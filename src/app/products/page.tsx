@@ -5,9 +5,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Filter, ShoppingCart, Loader2 } from "lucide-react";
+import { Search, Filter, ShoppingCart, Loader2, Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useFavoritesStore } from "@/store/favoritesStore";
 
 interface Product {
   id: string;
@@ -48,6 +49,8 @@ export default function ProductsPage() {
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
 
+  const { toggleFavorite, isFavorite } = useFavoritesStore();
+
   const ITEMS_PER_PAGE = 30;
 
   useEffect(() => {
@@ -71,16 +74,16 @@ export default function ProductsPage() {
       const res = await fetch(`/api/products?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
-        
+
         if (reset) {
           setProducts(data.products || []);
           setAllProducts(data.products || []);
         } else {
           const newProducts = data.products || [];
-          setProducts(prev => [...prev, ...newProducts]);
-          setAllProducts(prev => [...prev, ...newProducts]);
+          setProducts((prev) => [...prev, ...newProducts]);
+          setAllProducts((prev) => [...prev, ...newProducts]);
         }
-        
+
         setPagination(data.pagination);
         setCurrentPage(page);
       }
@@ -126,6 +129,20 @@ export default function ProductsPage() {
   const filteredProducts = allProducts.filter((product) =>
     product.title.toLowerCase().includes(search.toLowerCase())
   );
+
+  const handleToggleFavorite = (product: Product) => {
+    toggleFavorite({
+      id: product.id,
+      title: product.title,
+      slug: product.slug,
+      price: product.price,
+      comparePrice: product.comparePrice,
+      image: product.images?.[0],
+      category: product.category.name,
+      stock: product.stock,
+      addedAt: new Date(),
+    });
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -211,6 +228,25 @@ export default function ProductsPage() {
                           ))}
                         </div>
                       )}
+
+                      {/* Favorite Button */}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="absolute top-2 right-2 h-8 w-8 p-0 bg-white/90 hover:bg-white"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleToggleFavorite(product);
+                        }}
+                      >
+                        <Heart
+                          className={`h-4 w-4 ${
+                            isFavorite(product.id)
+                              ? "fill-red-500 text-red-500"
+                              : ""
+                          }`}
+                        />
+                      </Button>
                     </div>
                   </Link>
 
@@ -279,7 +315,9 @@ export default function ProductsPage() {
                       Yükleniyor...
                     </>
                   ) : (
-                    `Daha Fazla Ürün (${pagination.total - products.length} kaldı)`
+                    `Daha Fazla Ürün (${
+                      pagination.total - products.length
+                    } kaldı)`
                   )}
                 </Button>
               </div>
@@ -289,9 +327,14 @@ export default function ProductsPage() {
             {search && (
               <div className="text-center mt-8">
                 <p className="text-sm text-gray-500">
-                  Arama sonuçları yüklenmiş {products.length} ürün içinden gösteriliyor.
+                  Arama sonuçları yüklenmiş {products.length} ürün içinden
+                  gösteriliyor.
                   {pagination?.hasNext && (
-                    <> Daha fazla ürün görmek için aramayı temizleyin ve "Daha Fazla Ürün" butonunu kullanın.</>
+                    <>
+                      {" "}
+                      Daha fazla ürün görmek için aramayı temizleyin ve "Daha
+                      Fazla Ürün" butonunu kullanın.
+                    </>
                   )}
                 </p>
               </div>
@@ -306,14 +349,13 @@ export default function ProductsPage() {
               {search ? "Arama sonucu bulunamadı" : "Ürün bulunamadı"}
             </h3>
             <p className="text-gray-600">
-              {search 
+              {search
                 ? "Arama kriterlerinize uygun ürün bulunmuyor."
-                : "Henüz hiç ürün eklenmemiş."
-              }
+                : "Henüz hiç ürün eklenmemiş."}
             </p>
             {search && (
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setSearch("")}
                 className="mt-4"
               >

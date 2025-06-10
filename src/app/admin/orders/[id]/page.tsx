@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -77,8 +78,7 @@ interface Order {
 
 const statusColors = {
   PENDING: "bg-yellow-100 text-yellow-800",
-  CONFIRMED: "bg-blue-100 text-blue-800",
-  PREPARING: "bg-purple-100 text-purple-800",
+  PROCESSING: "bg-blue-100 text-blue-800",
   SHIPPED: "bg-orange-100 text-orange-800",
   DELIVERED: "bg-green-100 text-green-800",
   CANCELLED: "bg-red-100 text-red-800",
@@ -86,8 +86,7 @@ const statusColors = {
 
 const statusTexts = {
   PENDING: "Beklemede",
-  CONFIRMED: "Onaylandı",
-  PREPARING: "Hazırlanıyor",
+  PROCESSING: "İşleniyor",
   SHIPPED: "Kargoda",
   DELIVERED: "Teslim Edildi",
   CANCELLED: "İptal Edildi",
@@ -145,6 +144,15 @@ export default function AdminOrderDetailsPage() {
         const data = await res.json();
         setOrder((prev) => (prev ? { ...prev, status: newStatus } : null));
         toast.success("Sipariş durumu güncellendi");
+
+        // Otomatik e-posta gönderimi
+        try {
+          await sendEmailToCustomer("status_update");
+        } catch (emailError) {
+          console.error("Failed to send status update email:", emailError);
+          // E-posta hatası durumu bildirimi ancak ana işlem başarılı
+          toast.error("Durum güncellendi ancak e-posta gönderilemedi");
+        }
       } else {
         const error = await res.json();
         toast.error(error.error || "Durum güncellenirken hata oluştu");
@@ -186,7 +194,9 @@ export default function AdminOrderDetailsPage() {
     }
   };
 
-  const sendEmailToCustomer = async () => {
+  const sendEmailToCustomer = async (
+    type: "status_update" | "invoice" | "tracking"
+  ) => {
     if (!order) return;
 
     try {
@@ -196,23 +206,42 @@ export default function AdminOrderDetailsPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          type: "status_update",
-          message: `Siparişiniz (#${order.orderNumber}) durumu güncellendi: ${
-            statusTexts[order.status as keyof typeof statusTexts]
-          }`,
+          type,
+          orderId: order.id,
         }),
       });
 
       if (res.ok) {
-        toast.success("Müşteriye e-posta gönderildi");
+        const emailType =
+          type === "invoice"
+            ? "fatura"
+            : type === "tracking"
+            ? "takip bilgisi"
+            : "durum güncelleme";
+        toast.success(
+          `${
+            emailType.charAt(0).toUpperCase() + emailType.slice(1)
+          } e-postası gönderildi`
+        );
       } else {
-        const error = await res.json();
-        toast.error(error.error || "E-posta gönderilirken hata oluştu");
+        toast.error("E-posta gönderilirken hata oluştu");
       }
     } catch (error) {
       console.error("Failed to send email:", error);
       toast.error("E-posta gönderilirken hata oluştu");
     }
+  };
+
+  const sendInvoiceEmail = async () => {
+    await sendEmailToCustomer("invoice");
+  };
+
+  const sendTrackingEmail = async () => {
+    if (!order?.trackingNumber) {
+      toast.error("Takip numarası bulunmuyor");
+      return;
+    }
+    await sendEmailToCustomer("tracking");
   };
 
   const formatCurrency = (amount: number) => {
@@ -297,8 +326,7 @@ export default function AdminOrderDetailsPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="PENDING">Beklemede</SelectItem>
-              <SelectItem value="CONFIRMED">Onaylandı</SelectItem>
-              <SelectItem value="PREPARING">Hazırlanıyor</SelectItem>
+              <SelectItem value="PROCESSING">İşleniyor</SelectItem>
               <SelectItem value="SHIPPED">Kargoda</SelectItem>
               <SelectItem value="DELIVERED">Teslim Edildi</SelectItem>
               <SelectItem value="CANCELLED">İptal Edildi</SelectItem>
@@ -507,14 +535,26 @@ export default function AdminOrderDetailsPage() {
             </CardContent>
           </Card>
 
-          {/* Hızlı İşlemler */}
+          {/* Sipariş İşlemleri */}
           <Card>
             <CardHeader>
-              <CardTitle>Hızlı İşlemler</CardTitle>
+              <CardTitle>Sipariş İşlemleri</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-3">
+              {/* Fatura Gönder */}
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={sendInvoiceEmail}
+              >
+                <Mail className="h-4 w-4 mr-2" />
+                Fatura Gönder
+              </Button>
+
               {/* Takip Numarası Ekleme */}
               <div className="space-y-2">
+                <Label className="text-sm font-medium">Takip Numarası</Label>
                 <div className="flex gap-2">
                   <Input
                     placeholder="Takip numarası girin"
@@ -537,16 +577,20 @@ export default function AdminOrderDetailsPage() {
                 )}
               </div>
 
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-full"
-                onClick={sendEmailToCustomer}
-              >
-                <Mail className="h-4 w-4 mr-2" />
-                Müşteriye E-posta Gönder
-              </Button>
+              {/* Takip Bilgisi Gönder */}
+              {order.trackingNumber && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={sendTrackingEmail}
+                >
+                  <Truck className="h-4 w-4 mr-2" />
+                  Takip Bilgisi Gönder
+                </Button>
+              )}
 
+              {/* Kargo Takip Linki */}
               {order.trackingNumber && (
                 <Button variant="outline" size="sm" className="w-full" asChild>
                   <a
@@ -555,7 +599,7 @@ export default function AdminOrderDetailsPage() {
                     rel="noopener noreferrer"
                   >
                     <Truck className="h-4 w-4 mr-2" />
-                    Kargo Takip
+                    Kargo Sitesinde Takip Et
                   </a>
                 </Button>
               )}

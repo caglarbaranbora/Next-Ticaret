@@ -12,9 +12,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ShoppingCart, Star, Grid, List } from "lucide-react";
+import { ShoppingCart, Star, Grid, List, Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useFavoritesStore } from "@/store/favoritesStore";
+import { useCartStore } from "@/store/cartStore";
+import { toast } from "sonner";
 
 interface Product {
   id: string;
@@ -50,6 +53,9 @@ export default function CategoryPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState("newest");
 
+  const { toggleFavorite, isFavorite } = useFavoritesStore();
+  const { addItem } = useCartStore();
+
   const fetchCategoryProducts = useCallback(async () => {
     try {
       setLoading(true);
@@ -68,7 +74,9 @@ export default function CategoryPage() {
         } else {
           // Kategori bilgisini ayrıca çek
           try {
-            const categoryResponse = await fetch(`/api/categories/by-slug/${categorySlug}`);
+            const categoryResponse = await fetch(
+              `/api/categories/by-slug/${categorySlug}`
+            );
             if (categoryResponse.ok) {
               const categoryData = await categoryResponse.json();
               setCategory(categoryData.category);
@@ -112,6 +120,43 @@ export default function CategoryPage() {
         return "Çok Satan";
       default:
         return tag;
+    }
+  };
+
+  const handleToggleFavorite = (product: Product) => {
+    toggleFavorite({
+      id: product.id,
+      title: product.title,
+      slug: product.slug,
+      price: product.price,
+      comparePrice: product.comparePrice,
+      image: product.images?.[0],
+      category: product.category.name,
+      stock: product.stock,
+      addedAt: new Date(),
+    });
+  };
+
+  const addToCart = (product: Product) => {
+    try {
+      addItem(
+        {
+          id: `${product.id}-default`,
+          productId: product.id,
+          title: product.title,
+          slug: product.slug,
+          price: product.price,
+          comparePrice: product.comparePrice,
+          image: product.images?.[0],
+          stock: product.stock,
+          sku: undefined,
+        },
+        1
+      );
+
+      toast.success("Ürün sepete eklendi!");
+    } catch (error) {
+      console.error("Add to cart error:", error);
     }
   };
 
@@ -262,6 +307,39 @@ export default function CategoryPage() {
                           ))}
                         </div>
                       )}
+
+                      {/* Quick Actions - hover durumunda görünecek */}
+                      <div className="absolute top-2 right-2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="h-8 w-8 p-0 bg-white/90 hover:bg-white"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            addToCart(product);
+                          }}
+                          disabled={product.stock === 0}
+                        >
+                          <ShoppingCart className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="h-8 w-8 p-0 bg-white/90 hover:bg-white"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleToggleFavorite(product);
+                          }}
+                        >
+                          <Heart
+                            className={`h-4 w-4 ${
+                              isFavorite(product.id)
+                                ? "fill-red-500 text-red-500"
+                                : ""
+                            }`}
+                          />
+                        </Button>
+                      </div>
                     </div>
 
                     {/* Product Info */}

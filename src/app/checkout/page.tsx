@@ -17,9 +17,11 @@ import {
   ShoppingCart,
   Lock,
   AlertCircle,
+  Plus,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import AddAddressModal from "@/components/modals/AddAddressModal";
 
 interface Address {
   id: string;
@@ -56,6 +58,7 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState("credit-card");
   const [isLoading, setIsLoading] = useState(false);
   const [orderNotes, setOrderNotes] = useState("");
+  const [showAddAddressModal, setShowAddAddressModal] = useState(false);
 
   // Credit card form
   const [cardForm, setCardForm] = useState({
@@ -79,19 +82,25 @@ export default function CheckoutPage() {
     fetchAddresses();
   }, [user, items, router]);
 
-  const fetchAddresses = async () => {
+  const fetchAddresses = async (selectNewest = false) => {
     try {
       const response = await fetch("/api/addresses");
       if (response.ok) {
         const data = await response.json();
         setAddresses(data.addresses);
 
-        // Select default address
-        const defaultAddress = data.addresses.find(
-          (addr: Address) => addr.isDefault
-        );
-        if (defaultAddress) {
-          setSelectedAddress(defaultAddress.id);
+        if (selectNewest && data.addresses.length > 0) {
+          // Yeni eklenen adresi seç (en son eklenen)
+          const newestAddress = data.addresses[data.addresses.length - 1];
+          setSelectedAddress(newestAddress.id);
+        } else if (!selectedAddress) {
+          // Select default address if no address is selected
+          const defaultAddress = data.addresses.find(
+            (addr: Address) => addr.isDefault
+          );
+          if (defaultAddress) {
+            setSelectedAddress(defaultAddress.id);
+          }
         }
       }
     } catch (error) {
@@ -307,8 +316,23 @@ export default function CheckoutPage() {
                     <p className="text-gray-600 mb-4">
                       Kayıtlı adresiniz bulunmuyor
                     </p>
-                    <Button asChild>
-                      <Link href="/profile/addresses">Adres Ekle</Link>
+                    <Button onClick={() => setShowAddAddressModal(true)}>
+                      <Plus className="mr-2 h-4 w-4" />
+                      Adres Ekle
+                    </Button>
+                  </div>
+                )}
+
+                {/* Adres ekle butonu - varolan adresler varsa da göster */}
+                {addresses.length > 0 && (
+                  <div className="mt-4 pt-4 border-t">
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowAddAddressModal(true)}
+                      className="w-full"
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      Yeni Adres Ekle
                     </Button>
                   </div>
                 )}
@@ -559,6 +583,15 @@ export default function CheckoutPage() {
             </Card>
           </div>
         </div>
+
+        {/* Add Address Modal */}
+        <AddAddressModal
+          open={showAddAddressModal}
+          onClose={() => setShowAddAddressModal(false)}
+          onAddressAdded={() => {
+            fetchAddresses(true); // Yeni eklenen adresi seç
+          }}
+        />
       </div>
     </div>
   );

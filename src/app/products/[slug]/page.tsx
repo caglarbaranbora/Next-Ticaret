@@ -14,6 +14,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
+import { useFavoritesStore } from "@/store/favoritesStore";
 import { toast } from "sonner";
 import Image from "next/image";
 import Link from "next/link";
@@ -52,10 +53,14 @@ export default function ProductPage() {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
-  const [selectedCombination, setSelectedCombination] = useState<ProductVariantCombination | null>(null);
+  const [selectedVariants, setSelectedVariants] = useState<
+    Record<string, string>
+  >({});
+  const [selectedCombination, setSelectedCombination] =
+    useState<ProductVariantCombination | null>(null);
 
   const { addItem } = useCartStore();
+  const { toggleFavorite, isFavorite } = useFavoritesStore();
 
   const fetchProduct = useCallback(async () => {
     try {
@@ -106,13 +111,19 @@ export default function ProductPage() {
     if (!product) return;
 
     // Varyantlı ürün için varyant seçimi kontrolü
-    if (product.variants && product.variants.length > 0 && !selectedCombination) {
+    if (
+      product.variants &&
+      product.variants.length > 0 &&
+      !selectedCombination
+    ) {
       toast.error("Lütfen ürün varyantlarını seçin!");
       return;
     }
 
     // Stok kontrolü
-    const availableStock = selectedCombination ? selectedCombination.stock : product.stock;
+    const availableStock = selectedCombination
+      ? selectedCombination.stock
+      : product.stock;
     if (availableStock < quantity) {
       toast.error("Yeterli stok bulunmuyor!");
       return;
@@ -120,13 +131,16 @@ export default function ProductPage() {
 
     try {
       const currentPrice = selectedCombination?.price || product.price;
-      const currentComparePrice = selectedCombination?.comparePrice || product.comparePrice;
+      const currentComparePrice =
+        selectedCombination?.comparePrice || product.comparePrice;
       const currentSku = selectedCombination?.sku || product.sku;
-      
+
       // Add to local cart store (with selected quantity and variant)
       addItem(
         {
-          id: selectedCombination ? `${product.id}-${selectedCombination.id}` : `${product.id}-default`,
+          id: selectedCombination
+            ? `${product.id}-${selectedCombination.id}`
+            : `${product.id}-default`,
           productId: product.id,
           title: product.title,
           slug: product.slug,
@@ -157,6 +171,22 @@ export default function ProductPage() {
     } catch (error) {
       console.error("Add to cart error:", error);
     }
+  };
+
+  const handleToggleFavorite = () => {
+    if (!product) return;
+
+    toggleFavorite({
+      id: product.id,
+      title: product.title,
+      slug: product.slug,
+      price: product.price,
+      comparePrice: product.comparePrice,
+      image: product.images?.[0],
+      category: product.category.name,
+      stock: product.stock,
+      addedAt: new Date(),
+    });
   };
 
   if (loading) {
@@ -294,39 +324,49 @@ export default function ProductPage() {
                   {formatCurrency(selectedCombination?.price || product.price)}
                 </span>
                 {(selectedCombination?.comparePrice || product.comparePrice) &&
-                  (selectedCombination?.comparePrice || product.comparePrice)! > (selectedCombination?.price || product.price) && (
+                  (selectedCombination?.comparePrice || product.comparePrice)! >
+                    (selectedCombination?.price || product.price) && (
                     <span className="text-lg text-gray-500 line-through">
-                      {formatCurrency(selectedCombination?.comparePrice || product.comparePrice!)}
+                      {formatCurrency(
+                        selectedCombination?.comparePrice ||
+                          product.comparePrice!
+                      )}
                     </span>
                   )}
               </div>
-              {(selectedCombination?.comparePrice || product.comparePrice) && 
-               (selectedCombination?.comparePrice || product.comparePrice)! > (selectedCombination?.price || product.price) && (
-                <div className="text-green-600 font-medium">
-                  %
-                  {Math.round(
-                    (((selectedCombination?.comparePrice || product.comparePrice)! - (selectedCombination?.price || product.price)) /
-                      (selectedCombination?.comparePrice || product.comparePrice)!) *
-                      100
-                  )}{" "}
-                  İndirim
-                </div>
-              )}
+              {(selectedCombination?.comparePrice || product.comparePrice) &&
+                (selectedCombination?.comparePrice || product.comparePrice)! >
+                  (selectedCombination?.price || product.price) && (
+                  <div className="text-green-600 font-medium">
+                    %
+                    {Math.round(
+                      (((selectedCombination?.comparePrice ||
+                        product.comparePrice)! -
+                        (selectedCombination?.price || product.price)) /
+                        (selectedCombination?.comparePrice ||
+                          product.comparePrice)!) *
+                        100
+                    )}{" "}
+                    İndirim
+                  </div>
+                )}
             </div>
 
             {/* Varyant Seçici */}
-            {product.variants && product.variants.length > 0 && product.variantCombinations && (
-              <div className="border-t border-b py-6">
-                <VariantSelector
-                  variants={product.variants}
-                  variantCombinations={product.variantCombinations}
-                  onVariantChange={(variants, combination) => {
-                    setSelectedVariants(variants);
-                    setSelectedCombination(combination);
-                  }}
-                />
-              </div>
-            )}
+            {product.variants &&
+              product.variants.length > 0 &&
+              product.variantCombinations && (
+                <div className="border-t border-b py-6">
+                  <VariantSelector
+                    variants={product.variants}
+                    variantCombinations={product.variantCombinations}
+                    onVariantChange={(variants, combination) => {
+                      setSelectedVariants(variants);
+                      setSelectedCombination(combination);
+                    }}
+                  />
+                </div>
+              )}
 
             <div className="space-y-4">
               <div className="flex items-center space-x-4">
@@ -351,7 +391,11 @@ export default function ProductPage() {
                   </Button>
                 </div>
                 <span className="text-sm text-gray-600">
-                  ({selectedCombination ? selectedCombination.stock : product.stock} adet stokta)
+                  (
+                  {selectedCombination
+                    ? selectedCombination.stock
+                    : product.stock}{" "}
+                  adet stokta)
                 </span>
               </div>
 
@@ -361,19 +405,39 @@ export default function ProductPage() {
                   className="flex-1"
                   onClick={addToCart}
                   disabled={
-                    (selectedCombination ? selectedCombination.stock : product.stock) === 0 ||
-                    (product.variants && product.variants.length > 0 && !selectedCombination)
+                    (selectedCombination
+                      ? selectedCombination.stock
+                      : product.stock) === 0 ||
+                    (product.variants &&
+                      product.variants.length > 0 &&
+                      !selectedCombination)
                   }
                 >
                   <ShoppingCart className="mr-2 h-5 w-5" />
-                  {(selectedCombination ? selectedCombination.stock : product.stock) === 0 
-                    ? "Stokta Yok" 
-                    : (product.variants && product.variants.length > 0 && !selectedCombination)
+                  {(selectedCombination
+                    ? selectedCombination.stock
+                    : product.stock) === 0
+                    ? "Stokta Yok"
+                    : product.variants &&
+                      product.variants.length > 0 &&
+                      !selectedCombination
                     ? "Varyant Seçin"
                     : "Sepete Ekle"}
                 </Button>
-                <Button variant="outline" size="lg">
-                  <Heart className="h-5 w-5" />
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={handleToggleFavorite}
+                  className="min-w-fit"
+                >
+                  <Heart
+                    className={`mr-2 h-5 w-5 ${
+                      isFavorite(product.id) ? "fill-red-500 text-red-500" : ""
+                    }`}
+                  />
+                  {isFavorite(product.id)
+                    ? "Favorilerden Çıkar"
+                    : "Favorilere Ekle"}
                 </Button>
               </div>
             </div>
