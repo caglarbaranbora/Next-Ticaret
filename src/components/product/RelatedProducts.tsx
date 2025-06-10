@@ -8,6 +8,7 @@ import { ShoppingCart, Heart } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCartStore } from "@/store/cartStore";
+import { useFavoritesStore } from "@/store/favoritesStore";
 import { toast } from "sonner";
 
 interface RelatedProduct {
@@ -35,6 +36,7 @@ export default function RelatedProducts({ productSlug }: RelatedProductsProps) {
   const [products, setProducts] = useState<RelatedProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const { addItem } = useCartStore();
+  const { toggleFavorite, isFavorite } = useFavoritesStore();
 
   useEffect(() => {
     fetchRelatedProducts();
@@ -114,6 +116,20 @@ export default function RelatedProducts({ productSlug }: RelatedProductsProps) {
     }
   };
 
+  const handleToggleFavorite = (product: RelatedProduct) => {
+    toggleFavorite({
+      id: product.id,
+      title: product.title,
+      slug: product.slug,
+      price: product.price,
+      comparePrice: product.comparePrice,
+      image: product.images?.[0],
+      category: product.category.name,
+      stock: 999, // Default stock for related products
+      addedAt: new Date(),
+    });
+  };
+
   if (loading) {
     return (
       <div className="mt-12">
@@ -186,8 +202,20 @@ export default function RelatedProducts({ productSlug }: RelatedProductsProps) {
                 >
                   <ShoppingCart className="h-4 w-4" />
                 </Button>
-                <Button size="sm" variant="secondary" className="h-8 w-8 p-0">
-                  <Heart className="h-4 w-4" />
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="h-8 w-8 p-0"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleToggleFavorite(product);
+                  }}
+                >
+                  <Heart
+                    className={`h-4 w-4 ${
+                      isFavorite(product.id) ? "fill-red-500 text-red-500" : ""
+                    }`}
+                  />
                 </Button>
               </div>
             </div>
