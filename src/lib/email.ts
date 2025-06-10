@@ -109,6 +109,43 @@ export const emailTemplates = {
       </div>
     `,
   }),
+
+  orderConfirmation: (name: string, orderNumber: string, orderUrl: string) => ({
+    subject: `Siparişiniz Alındı - ${orderNumber}`,
+    html: `
+      <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif;">
+        <div style="text-align: center; border-bottom: 2px solid #007bff; padding-bottom: 20px; margin-bottom: 30px;">
+          <h1 style="color: #007bff; margin: 0;">NextTicaret</h1>
+          <h2 style="color: #333; margin: 10px 0 0 0;">Sipariş Onayı</h2>
+        </div>
+
+        <div style="margin-bottom: 30px;">
+          <h3 style="color: #333;">Sayın ${name},</h3>
+          <p>Siparişiniz başarıyla alınmıştır! Sipariş numaranız: <strong>${orderNumber}</strong></p>
+        </div>
+
+        <div style="background-color: #d4edda; border: 1px solid #c3e6cb; padding: 20px; border-radius: 8px; text-align: center; margin-bottom: 30px;">
+          <h3 style="margin: 0 0 15px 0; color: #155724;">✅ Siparişiniz Onaylandı</h3>
+          <p style="margin: 0; color: #155724;">
+            Siparişiniz işleme alınmıştır ve en kısa sürede hazırlanacaktır.
+          </p>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 30px;">
+          <a href="${orderUrl}" 
+             style="background-color: #007bff; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block;">
+            Siparişimi Görüntüle
+          </a>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd;">
+          <p style="color: #666; margin: 0;">
+            Teşekkür ederiz! Siparişinizle ilgili güncellemeler e-posta ile bildirilecektir.
+          </p>
+        </div>
+      </div>
+    `,
+  }),
 };
 
 // Send email function

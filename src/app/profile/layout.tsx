@@ -2,15 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { useAuthStore } from "@/store/authStore";
+import { useFavoritesStore } from "@/store/favoritesStore";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { User, MapPin, ShoppingBag, Settings, LogOut } from "lucide-react";
+import {
+  User,
+  MapPin,
+  ShoppingBag,
+  Settings,
+  LogOut,
+  Heart,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 
 const navigation = [
   { name: "Profil", href: "/profile", icon: User },
   { name: "Adreslerim", href: "/profile/addresses", icon: MapPin },
+  { name: "Favorilerim", href: "/favorites", icon: Heart },
   { name: "Siparişlerim", href: "/orders", icon: ShoppingBag },
   { name: "Ayarlar", href: "/profile/settings", icon: Settings },
 ];
@@ -21,6 +31,7 @@ export default function ProfileLayout({
   children: React.ReactNode;
 }) {
   const { user, logout } = useAuthStore();
+  const { getTotalItems } = useFavoritesStore();
   const router = useRouter();
   const pathname = usePathname();
   const [loading, setLoading] = useState(true);
@@ -85,6 +96,14 @@ export default function ProfileLayout({
                     >
                       <item.icon className="mr-3 h-4 w-4" />
                       {item.name}
+                      {item.href === "/favorites" && getTotalItems() > 0 && (
+                        <Badge
+                          variant="secondary"
+                          className="ml-auto h-5 w-5 flex items-center justify-center text-xs p-0"
+                        >
+                          {getTotalItems()}
+                        </Badge>
+                      )}
                     </Link>
                   );
                 })}

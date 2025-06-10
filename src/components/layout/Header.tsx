@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useAuthStore } from "@/store/authStore";
+import { useFavoritesStore } from "@/store/favoritesStore";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { CartIcon } from "@/components/cart/CartIcon";
@@ -39,6 +40,7 @@ interface Category {
 
 export default function Header() {
   const { user, logout, checkAuth, isLoading } = useAuthStore();
+  const { getTotalItems } = useFavoritesStore();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -68,13 +70,13 @@ export default function Header() {
 
   const fetchCategories = async () => {
     try {
-      const response = await fetch('/api/categories/hierarchy');
+      const response = await fetch("/api/categories/hierarchy");
       if (response.ok) {
         const data = await response.json();
         setCategories(data.categories || []);
       }
     } catch (error) {
-      console.error('Failed to fetch categories:', error);
+      console.error("Failed to fetch categories:", error);
     }
   };
 
@@ -146,32 +148,50 @@ export default function Header() {
                 <DropdownMenuLabel>Erkek Giyim</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/erkek-ust-giyim" className="cursor-pointer">
+                  <Link
+                    href="/products/category/erkek-ust-giyim"
+                    className="cursor-pointer"
+                  >
                     Üst Giyim
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/erkek-alt-giyim" className="cursor-pointer">
+                  <Link
+                    href="/products/category/erkek-alt-giyim"
+                    className="cursor-pointer"
+                  >
                     Alt Giyim
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/erkek-takim-giyim" className="cursor-pointer">
+                  <Link
+                    href="/products/category/erkek-takim-giyim"
+                    className="cursor-pointer"
+                  >
                     Takım Giyim
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/erkek-spor-giyim" className="cursor-pointer">
+                  <Link
+                    href="/products/category/erkek-spor-giyim"
+                    className="cursor-pointer"
+                  >
                     Spor Giyim
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/erkek-aksesuar" className="cursor-pointer">
+                  <Link
+                    href="/products/category/erkek-aksesuar"
+                    className="cursor-pointer"
+                  >
                     Aksesuar
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/erkek-ayakkabi" className="cursor-pointer">
+                  <Link
+                    href="/products/category/erkek-ayakkabi"
+                    className="cursor-pointer"
+                  >
                     Ayakkabı
                   </Link>
                 </DropdownMenuItem>
@@ -188,32 +208,50 @@ export default function Header() {
                 <DropdownMenuLabel>Kadın Giyim</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/kadin-ust-giyim" className="cursor-pointer">
+                  <Link
+                    href="/products/category/kadin-ust-giyim"
+                    className="cursor-pointer"
+                  >
                     Üst Giyim
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/kadin-alt-giyim" className="cursor-pointer">
+                  <Link
+                    href="/products/category/kadin-alt-giyim"
+                    className="cursor-pointer"
+                  >
                     Alt Giyim
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/kadin-elbise-tulum" className="cursor-pointer">
+                  <Link
+                    href="/products/category/kadin-elbise-tulum"
+                    className="cursor-pointer"
+                  >
                     Elbise & Tulum
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/kadin-spor-giyim" className="cursor-pointer">
+                  <Link
+                    href="/products/category/kadin-spor-giyim"
+                    className="cursor-pointer"
+                  >
                     Spor Giyim
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/kadin-aksesuar" className="cursor-pointer">
+                  <Link
+                    href="/products/category/kadin-aksesuar"
+                    className="cursor-pointer"
+                  >
                     Aksesuar
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/products/category/kadin-ayakkabi" className="cursor-pointer">
+                  <Link
+                    href="/products/category/kadin-ayakkabi"
+                    className="cursor-pointer"
+                  >
                     Ayakkabı
                   </Link>
                 </DropdownMenuItem>
@@ -285,8 +323,18 @@ export default function Header() {
                 </Button>
 
                 {/* Wishlist */}
-                <Button variant="ghost" size="sm" className="relative">
-                  <Heart className="h-5 w-5" />
+                <Button variant="ghost" size="sm" className="relative" asChild>
+                  <Link href="/favorites">
+                    <Heart className="h-5 w-5" />
+                    {getTotalItems() > 0 && (
+                      <Badge
+                        variant="destructive"
+                        className="absolute -top-2 -right-2 h-4 w-4 flex items-center justify-center text-xs p-0"
+                      >
+                        {getTotalItems()}
+                      </Badge>
+                    )}
+                  </Link>
                 </Button>
 
                 {/* User Menu */}

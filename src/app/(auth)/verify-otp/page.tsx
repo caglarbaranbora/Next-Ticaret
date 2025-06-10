@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, ArrowLeft, RefreshCw } from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
 
 export default function VerifyOTPPage() {
   const [otp, setOTP] = useState(["", "", "", "", "", ""]);
@@ -27,6 +28,7 @@ export default function VerifyOTPPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const { checkAuth } = useAuthStore();
 
   useEffect(() => {
     const emailFromUrl = searchParams.get("email");
@@ -96,6 +98,9 @@ export default function VerifyOTPPage() {
 
       if (response.ok) {
         setMessage(data.message);
+        console.log("OTP verified successfully:", data);
+        // Auth state'i güncellemek için checkAuth çağır
+        await checkAuth();
         setTimeout(() => {
           router.push("/"); // Ana sayfaya yönlendir
         }, 2000);
