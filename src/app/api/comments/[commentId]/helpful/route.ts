@@ -7,11 +7,11 @@ const helpfulVotes: Record<string, { helpful: number; notHelpful: number }> =
 // POST - Yorumu faydalı/faydalı değil olarak işaretle
 export async function POST(
   request: NextRequest,
-  { params }: { params: { commentId: string } }
+  { params }: { params: Promise<{ commentId: string }> }
 ) {
   try {
     const { helpful } = await request.json();
-    const { commentId } = params;
+    const { commentId } = await params;
 
     // Validation
     if (typeof helpful !== "boolean") {
