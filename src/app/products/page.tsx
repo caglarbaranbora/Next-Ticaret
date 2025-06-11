@@ -44,6 +44,8 @@ interface Product {
   };
   viewCount: number;
   salesCount: number;
+  averageRating: number;
+  reviewCount: number;
 }
 
 interface Category {
@@ -556,7 +558,7 @@ export default function ProductsPage() {
                               <Star
                                 key={i}
                                 className={`h-3 w-3 ${
-                                  i < 4
+                                  i < Math.round(product.averageRating)
                                     ? "text-yellow-400 fill-current"
                                     : "text-gray-300"
                                 }`}
@@ -564,7 +566,7 @@ export default function ProductsPage() {
                             ))}
                           </div>
                           <span className="text-xs text-gray-600 dark:text-gray-400">
-                            ({Math.floor(Math.random() * 1000) + 100})
+                            ({product.reviewCount})
                           </span>
                         </div>
 

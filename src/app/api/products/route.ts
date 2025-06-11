@@ -9,6 +9,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
     const category = searchParams.get("category") || "";
+    const featured = searchParams.get("featured") === "true";
+    const random = searchParams.get("random") === "true";
     const sortBy = searchParams.get("sortBy") || "createdAt";
     const sortOrder = searchParams.get("sortOrder") || "desc";
     const page = parseInt(searchParams.get("page") || "1");
@@ -29,6 +31,9 @@ export async function GET(request: NextRequest) {
           slug: category,
         },
       }),
+      ...(featured && {
+        isFeatured: true,
+      }),
     };
 
     const [products, total] = await Promise.all([
@@ -42,6 +47,14 @@ export async function GET(request: NextRequest) {
               slug: true,
             },
           },
+          reviews: {
+            where: {
+              isApproved: true,
+            },
+            select: {
+              rating: true,
+            },
+          },
         },
         orderBy: {
           [sortBy]: sortOrder as "asc" | "desc",
@@ -52,12 +65,37 @@ export async function GET(request: NextRequest) {
       prisma.product.count({ where }),
     ]);
 
+    // Rating bilgilerini hesapla
+    let productsWithRatings = products.map((product: any) => {
+      const reviews = product.reviews || [];
+      const reviewCount = reviews.length;
+      const averageRating =
+        reviewCount > 0
+          ? reviews.reduce(
+              (sum: number, review: any) => sum + review.rating,
+              0
+            ) / reviewCount
+          : 0;
+
+      return {
+        ...product,
+        reviewCount,
+        averageRating: Math.round(averageRating * 10) / 10, // 1 ondalık basamak
+        reviews: undefined, // Response'da reviews array'ini kaldır
+      };
+    });
+
+    // Random parametresi varsa karıştır
+    if (random) {
+      productsWithRatings = productsWithRatings.sort(() => Math.random() - 0.5);
+    }
+
     const totalPages = Math.ceil(total / limit);
     const hasNext = page < totalPages;
     const hasPrev = page > 1;
 
     return NextResponse.json({
-      products,
+      products: productsWithRatings,
       pagination: {
         page,
         limit,

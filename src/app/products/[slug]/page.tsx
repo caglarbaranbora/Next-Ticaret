@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import Image from "next/image";
 import Link from "next/link";
 import RelatedProducts from "@/components/product/RelatedProducts";
+import ProductComments from "@/components/product/ProductComments";
 import VariantSelector from "@/components/product/variant-selector";
 import { ProductVariant, ProductVariantCombination } from "@/types/product";
 
@@ -73,9 +74,27 @@ export default function ProductPage() {
   >({});
   const [selectedCombination, setSelectedCombination] =
     useState<ProductVariantCombination | null>(null);
+  const [averageRating, setAverageRating] = useState(0);
+  const [reviewCount, setReviewCount] = useState(0);
 
   const { addItem } = useCartStore();
   const { toggleFavorite, isFavorite } = useFavoritesStore();
+
+  // Yorumlar kısmına scroll etmek için ref
+  const commentsRef = useRef<HTMLDivElement>(null);
+
+  const scrollToComments = () => {
+    commentsRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
+  // Yorumlardan ortalama rating bilgisini almak için callback
+  const handleRatingUpdate = useCallback((average: number, count: number) => {
+    setAverageRating(average);
+    setReviewCount(count);
+  }, []);
 
   const fetchProduct = useCallback(async () => {
     try {
@@ -407,14 +426,22 @@ export default function ProductPage() {
                     <Star
                       key={i}
                       className={`h-4 w-4 ${
-                        i < 4 ? "text-yellow-400 fill-current" : "text-gray-300"
+                        i < Math.round(averageRating)
+                          ? "text-yellow-400 fill-current"
+                          : "text-gray-300"
                       }`}
                     />
                   ))}
                 </div>
-                <span className="text-sm text-blue-600 hover:underline cursor-pointer">
-                  1,234 değerlendirme
+                <span className="text-sm text-gray-600 dark:text-gray-400 mr-2">
+                  {averageRating > 0 ? averageRating.toFixed(1) : "0.0"}
                 </span>
+                <button
+                  onClick={scrollToComments}
+                  className="text-sm text-blue-600 hover:underline cursor-pointer"
+                >
+                  {reviewCount} değerlendirme
+                </button>
               </div>
               <p className="text-sm text-gray-600 dark:text-gray-400">
                 Marka:{" "}
@@ -602,8 +629,8 @@ export default function ProductPage() {
         </div>
 
         {/* Product Description */}
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
+        <div className="mt-12">
+          <div>
             <Card className="bg-white dark:bg-gray-800">
               <CardContent className="p-6">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">
@@ -661,55 +688,19 @@ export default function ProductPage() {
               </CardContent>
             </Card>
           </div>
-
-          {/* Seller Info */}
-          <div>
-            <Card className="bg-white dark:bg-gray-800">
-              <CardContent className="p-6">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
-                  Satıcı Bilgileri
-                </h3>
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold">
-                      NT
-                    </div>
-                    <div>
-                      <div className="font-medium text-gray-900 dark:text-white">
-                        NextTicaret
-                      </div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">
-                        Resmi Satıcı
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <div className="flex">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className="h-3 w-3 text-yellow-400 fill-current"
-                        />
-                      ))}
-                    </div>
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      (98% olumlu)
-                    </span>
-                  </div>
-
-                  <Button variant="outline" className="w-full">
-                    Satıcı Sayfası
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
         </div>
 
         {/* Related Products */}
         <div className="mt-12">
           <RelatedProducts productSlug={product.slug} />
+        </div>
+
+        {/* Product Comments */}
+        <div ref={commentsRef}>
+          <ProductComments
+            productId={product.id}
+            onRatingUpdate={handleRatingUpdate}
+          />
         </div>
       </div>
     </div>

@@ -41,6 +41,8 @@ interface Product {
   };
   viewCount: number;
   salesCount: number;
+  averageRating: number;
+  reviewCount: number;
 }
 
 export default function Home() {
@@ -397,7 +399,7 @@ export default function Home() {
                           <Star
                             key={i}
                             className={`h-3 w-3 ${
-                              i < 4
+                              i < Math.round(product.averageRating)
                                 ? "text-yellow-400 fill-current"
                                 : "text-gray-300"
                             }`}
@@ -405,7 +407,7 @@ export default function Home() {
                         ))}
                       </div>
                       <span className="text-xs text-gray-600 dark:text-gray-400">
-                        ({Math.floor(Math.random() * 1000) + 100})
+                        ({product.reviewCount})
                       </span>
                     </div>
 
@@ -459,81 +461,89 @@ export default function Home() {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {featuredProducts.map((product) => (
-                <Card
-                  key={product.id}
-                  className="group hover:shadow-lg transition-shadow border-0 shadow-sm relative"
-                >
-                  <Link href={`/products/${product.slug}`}>
-                    <div className="relative">
-                      <img
-                        src={product.images?.[0] || "/placeholder-image.jpg"}
-                        alt={product.title}
-                        className="w-full h-48 object-cover rounded-t-lg"
-                      />
-                      <Badge className="absolute top-2 left-2 bg-blue-600 text-white">
-                        Öne Çıkan
-                      </Badge>
-                    </div>
-                  </Link>
-
-                  {/* Hover Actions - Sağ üst köşede */}
-                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="w-8 h-8 p-0 bg-white/90 hover:bg-white"
-                    >
-                      <Heart className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="w-8 h-8 p-0 bg-white/90 hover:bg-white"
-                    >
-                      <ShoppingCart className="h-4 w-4" />
-                    </Button>
-                  </div>
-
-                  <CardContent className="p-4">
-                    <Link href={`/products/${product.slug}`}>
-                      <h3 className="font-medium text-sm mb-2 line-clamp-2 text-gray-900 dark:text-white hover:text-blue-600">
-                        {product.title}
-                      </h3>
-                    </Link>
-
-                    <div className="flex items-center gap-1 mb-2">
-                      <div className="flex items-center">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`h-3 w-3 ${
-                              i < 4
-                                ? "text-yellow-400 fill-current"
-                                : "text-gray-300"
-                            }`}
+            <Carousel className="w-full">
+              <CarouselContent className="-ml-2 md:-ml-4">
+                {featuredProducts.map((product) => (
+                  <CarouselItem
+                    key={product.id}
+                    className="pl-2 md:pl-4 basis-1/2 md:basis-1/4"
+                  >
+                    <Card className="group hover:shadow-lg transition-shadow border-0 shadow-sm relative">
+                      <Link href={`/products/${product.slug}`}>
+                        <div className="relative">
+                          <img
+                            src={
+                              product.images?.[0] || "/placeholder-image.jpg"
+                            }
+                            alt={product.title}
+                            className="w-full h-48 object-cover rounded-t-lg"
                           />
-                        ))}
-                      </div>
-                      <span className="text-xs text-gray-600 dark:text-gray-400">
-                        ({Math.floor(Math.random() * 1000) + 100})
-                      </span>
-                    </div>
+                          <Badge className="absolute top-2 left-2 bg-blue-600 text-white">
+                            Öne Çıkan
+                          </Badge>
+                        </div>
+                      </Link>
 
-                    <div className="space-y-1">
-                      <span className="text-lg font-bold text-gray-900 dark:text-white">
-                        {formatCurrency(product.price)}
-                      </span>
-                      <div className="flex items-center gap-1 text-xs text-green-600">
-                        <Truck className="h-3 w-3" />
-                        <span>Ücretsiz Kargo</span>
+                      {/* Hover Actions - Sağ üst köşede */}
+                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col gap-2">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="w-8 h-8 p-0 bg-white/90 hover:bg-white"
+                        >
+                          <Heart className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="w-8 h-8 p-0 bg-white/90 hover:bg-white"
+                        >
+                          <ShoppingCart className="h-4 w-4" />
+                        </Button>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+
+                      <CardContent className="p-4">
+                        <Link href={`/products/${product.slug}`}>
+                          <h3 className="font-medium text-sm mb-2 line-clamp-2 text-gray-900 dark:text-white hover:text-blue-600">
+                            {product.title}
+                          </h3>
+                        </Link>
+
+                        <div className="flex items-center gap-1 mb-2">
+                          <div className="flex items-center">
+                            {[...Array(5)].map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`h-3 w-3 ${
+                                  i < Math.round(product.averageRating)
+                                    ? "text-yellow-400 fill-current"
+                                    : "text-gray-300"
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-xs text-gray-600 dark:text-gray-400">
+                            ({product.reviewCount})
+                          </span>
+                        </div>
+
+                        <div className="space-y-1">
+                          <span className="text-lg font-bold text-gray-900 dark:text-white">
+                            {formatCurrency(product.price)}
+                          </span>
+                          <div className="flex items-center gap-1 text-xs text-green-600">
+                            <Truck className="h-3 w-3" />
+                            <span>Ücretsiz Kargo</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="left-2" />
+              <CarouselNext className="right-2" />
+            </Carousel>
           )}
         </div>
       </section>

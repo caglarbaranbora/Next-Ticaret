@@ -145,7 +145,7 @@ export async function POST(request: NextRequest) {
       .replace(/_{2,}/g, "_")
       .toLowerCase();
 
-    const fileName = `products/${timestamp}-${randomSuffix}-${safeName}`;
+    const fileName = `reviews/${timestamp}-${randomSuffix}-${safeName}`;
 
     // S3 upload command
     const command = new PutObjectCommand({

@@ -34,6 +34,8 @@ interface Product {
     name: string;
     slug: string;
   };
+  averageRating: number;
+  reviewCount: number;
 }
 
 interface Category {
