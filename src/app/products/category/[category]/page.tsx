@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ShoppingCart, Star, Grid, List, Heart } from "lucide-react";
+import { ShoppingCart, Star, Grid, List, Heart, Filter, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useFavoritesStore } from "@/store/favoritesStore";
@@ -55,8 +55,91 @@ export default function CategoryPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState("newest");
 
+  // Filtreleme state'leri
+  const [filters, setFilters] = useState({
+    gender: "all", // all, erkek, kadin
+    priceRange: "all", // all, 0-100, 100-300, 300-500, 500+
+    brand: "all", // all, specific brand
+  });
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
+  const [availableBrands, setAvailableBrands] = useState<string[]>([]);
+  const [showFilters, setShowFilters] = useState(false);
+
   const { toggleFavorite, isFavorite } = useFavoritesStore();
   const { addItem } = useCartStore();
+
+  // Markaları çıkarma fonksiyonu
+  const extractBrands = useCallback((products: Product[]) => {
+    const brands = new Set<string>();
+    products.forEach((product) => {
+      // Ürün açıklamasından marka çıkarma (basit regex)
+      const description = product.description;
+      const brandMatch = description.match(/(\w+)\s+markalı/);
+      if (brandMatch) {
+        brands.add(brandMatch[1]);
+      }
+    });
+    setAvailableBrands(Array.from(brands).sort());
+  }, []);
+
+  // Filtreleme fonksiyonu
+  const applyFilters = useCallback(() => {
+    let filtered = [...products];
+
+    // Cinsiyet filtresi
+    if (filters.gender !== "all") {
+      filtered = filtered.filter((product) => {
+        const categoryName = product.category.name.toLowerCase();
+        if (filters.gender === "erkek") {
+          return categoryName.includes("erkek");
+        } else if (filters.gender === "kadin") {
+          return categoryName.includes("kadın");
+        }
+        return true;
+      });
+    }
+
+    // Fiyat aralığı filtresi
+    if (filters.priceRange !== "all") {
+      filtered = filtered.filter((product) => {
+        const price = product.price;
+        switch (filters.priceRange) {
+          case "0-100":
+            return price <= 100;
+          case "100-300":
+            return price > 100 && price <= 300;
+          case "300-500":
+            return price > 300 && price <= 500;
+          case "500+":
+            return price > 500;
+          default:
+            return true;
+        }
+      });
+    }
+
+    // Marka filtresi
+    if (filters.brand !== "all") {
+      filtered = filtered.filter((product) => {
+        // Ürün açıklamasından marka çıkarma (basit yaklaşım)
+        const description = product.description.toLowerCase();
+        return description.includes(filters.brand.toLowerCase());
+      });
+    }
+
+    setFilteredProducts(filtered);
+  }, [products, filters]);
+
+  // Karışık kategori kontrolü (hem erkek hem kadın ürünleri var mı?)
+  const hasMixedGenderProducts = useCallback(() => {
+    const hasErkek = products.some((product) =>
+      product.category.name.toLowerCase().includes("erkek")
+    );
+    const hasKadin = products.some((product) =>
+      product.category.name.toLowerCase().includes("kadın")
+    );
+    return hasErkek && hasKadin;
+  }, [products]);
 
   const fetchCategoryProducts = useCallback(async () => {
     try {
@@ -69,22 +152,95 @@ export default function CategoryPage() {
       if (response.ok) {
         const data = await response.json();
         setProducts(data.products || []);
+        extractBrands(data.products || []);
 
-        // Get category info from first product or fetch separately
-        if (data.products && data.products.length > 0) {
-          setCategory(data.products[0].category);
+        // Özel kategoriler için başlık belirleme
+        const specialCategories: {
+          [key: string]: { name: string; description: string };
+        } = {
+          tisort: {
+            name: "T-Shirt",
+            description: "Kadın ve erkek tişört koleksiyonu",
+          },
+          "t-shirt": {
+            name: "T-Shirt",
+            description: "Kadın ve erkek tişört koleksiyonu",
+          },
+          pantolon: {
+            name: "Pantolon",
+            description: "Kadın ve erkek pantolon koleksiyonu",
+          },
+          ayakkabi: {
+            name: "Ayakkabı",
+            description: "Kadın ve erkek ayakkabı koleksiyonu",
+          },
+          gomlek: {
+            name: "Gömlek",
+            description: "Kadın ve erkek gömlek koleksiyonu",
+          },
+          elbise: {
+            name: "Elbise",
+            description: "Kadın elbise koleksiyonu",
+          },
+          aksesuar: {
+            name: "Aksesuar",
+            description: "Kadın ve erkek aksesuar koleksiyonu",
+          },
+        };
+
+        // Özel kategori mi kontrol et
+        if (specialCategories[categorySlug]) {
+          setCategory({
+            id: categorySlug,
+            name: specialCategories[categorySlug].name,
+            slug: categorySlug,
+            description: specialCategories[categorySlug].description,
+          });
         } else {
-          // Kategori bilgisini ayrıca çek
-          try {
-            const categoryResponse = await fetch(
-              `/api/categories/by-slug/${categorySlug}`
-            );
-            if (categoryResponse.ok) {
-              const categoryData = await categoryResponse.json();
-              setCategory(categoryData.category);
+          // Normal kategori işlemi
+          if (data.products && data.products.length > 0) {
+            // Ana kategori için ürünlerin kategorisinden çıkarım yap
+            if (
+              categorySlug === "kadin-giyim" ||
+              categorySlug === "erkek-giyim"
+            ) {
+              setCategory({
+                id: categorySlug,
+                name:
+                  categorySlug === "kadin-giyim"
+                    ? "Kadın Giyim"
+                    : "Erkek Giyim",
+                slug: categorySlug,
+                description: `${
+                  categorySlug === "kadin-giyim" ? "Kadın" : "Erkek"
+                } giyim ürünleri`,
+              });
+            } else {
+              // İlk ürünün kategorisini kullan (alt kategoriler için)
+              setCategory(data.products[0].category);
             }
-          } catch (err) {
-            console.log("Could not fetch category info:", err);
+          } else {
+            // Kategori bilgisini ayrıca çek
+            try {
+              const categoryResponse = await fetch(
+                `/api/categories/by-slug/${categorySlug}`
+              );
+              if (categoryResponse.ok) {
+                const categoryData = await categoryResponse.json();
+                setCategory(categoryData.category);
+              }
+            } catch (err) {
+              console.log("Could not fetch category info:", err);
+              // Fallback: slug'dan başlık oluştur
+              setCategory({
+                id: categorySlug,
+                name: categorySlug
+                  .split("-")
+                  .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                  .join(" "),
+                slug: categorySlug,
+              });
+            }
           }
         }
       }
@@ -93,13 +249,45 @@ export default function CategoryPage() {
     } finally {
       setLoading(false);
     }
-  }, [categorySlug, sortBy]);
+  }, [categorySlug, sortBy, extractBrands]);
 
   useEffect(() => {
     if (categorySlug) {
       fetchCategoryProducts();
     }
   }, [categorySlug, fetchCategoryProducts]);
+
+  // Filtreleri uygula
+  useEffect(() => {
+    applyFilters();
+  }, [applyFilters]);
+
+  // Karışık kategori değilse cinsiyet filtresini otomatik ayarla
+  useEffect(() => {
+    if (products.length > 0 && !hasMixedGenderProducts()) {
+      const hasErkek = products.some((product) =>
+        product.category.name.toLowerCase().includes("erkek")
+      );
+      const hasKadin = products.some((product) =>
+        product.category.name.toLowerCase().includes("kadın")
+      );
+
+      if (hasErkek && filters.gender === "all") {
+        setFilters((prev) => ({ ...prev, gender: "erkek" }));
+      } else if (hasKadin && filters.gender === "all") {
+        setFilters((prev) => ({ ...prev, gender: "kadin" }));
+      }
+    }
+  }, [products, hasMixedGenderProducts, filters.gender]);
+
+  // Filtreleri sıfırlama fonksiyonu
+  const resetFilters = () => {
+    setFilters({
+      gender: hasMixedGenderProducts() ? "all" : filters.gender, // Karışık kategori değilse cinsiyet filtresini korur
+      priceRange: "all",
+      brand: "all",
+    });
+  };
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("tr-TR", {
@@ -162,6 +350,14 @@ export default function CategoryPage() {
     }
   };
 
+  // Aktif filtre sayısını hesapla (cinsiyet filtresi karışık kategorilerde sayılır)
+  const activeFiltersCount = Object.entries(filters).filter(([key, value]) => {
+    if (key === "gender" && !hasMixedGenderProducts()) {
+      return false; // Karışık kategori değilse cinsiyet filtresini sayma
+    }
+    return value !== "all";
+  }).length;
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -206,7 +402,128 @@ export default function CategoryPage() {
           {category?.description && (
             <p className="text-gray-600 mt-2">{category.description}</p>
           )}
-          <p className="text-gray-600 mt-1">{products.length} ürün bulundu</p>
+          <p className="text-gray-600 mt-1">
+            {filteredProducts.length} / {products.length} ürün gösteriliyor
+          </p>
+        </div>
+
+        {/* Filters */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <Button
+              variant="outline"
+              onClick={() => setShowFilters(!showFilters)}
+              className="flex items-center gap-2"
+            >
+              <Filter className="h-4 w-4" />
+              Filtreler
+              {activeFiltersCount > 0 && (
+                <Badge variant="secondary" className="ml-1">
+                  {activeFiltersCount}
+                </Badge>
+              )}
+            </Button>
+
+            {activeFiltersCount > 0 && (
+              <Button
+                variant="ghost"
+                onClick={resetFilters}
+                className="text-sm"
+              >
+                <X className="h-4 w-4 mr-1" />
+                Filtreleri Temizle
+              </Button>
+            )}
+          </div>
+
+          {showFilters && (
+            <Card className="p-4 mb-6">
+              <div
+                className={`grid grid-cols-1 gap-4 ${
+                  hasMixedGenderProducts() && availableBrands.length > 0
+                    ? "md:grid-cols-3"
+                    : hasMixedGenderProducts() || availableBrands.length > 0
+                    ? "md:grid-cols-2"
+                    : "md:grid-cols-1"
+                }`}
+              >
+                {/* Cinsiyet Filtresi - Sadece karışık kategorilerde göster */}
+                {hasMixedGenderProducts() && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Cinsiyet
+                    </label>
+                    <Select
+                      value={filters.gender}
+                      onValueChange={(value) =>
+                        setFilters({ ...filters, gender: value })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tümü</SelectItem>
+                        <SelectItem value="erkek">Erkek</SelectItem>
+                        <SelectItem value="kadin">Kadın</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                {/* Fiyat Aralığı Filtresi */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Fiyat Aralığı
+                  </label>
+                  <Select
+                    value={filters.priceRange}
+                    onValueChange={(value) =>
+                      setFilters({ ...filters, priceRange: value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tüm Fiyatlar</SelectItem>
+                      <SelectItem value="0-100">0₺ - 100₺</SelectItem>
+                      <SelectItem value="100-300">100₺ - 300₺</SelectItem>
+                      <SelectItem value="300-500">300₺ - 500₺</SelectItem>
+                      <SelectItem value="500+">500₺+</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Marka Filtresi */}
+                {availableBrands.length > 0 && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Marka
+                    </label>
+                    <Select
+                      value={filters.brand}
+                      onValueChange={(value) =>
+                        setFilters({ ...filters, brand: value })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tüm Markalar</SelectItem>
+                        {availableBrands.map((brand) => (
+                          <SelectItem key={brand} value={brand}>
+                            {brand}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+              </div>
+            </Card>
+          )}
         </div>
 
         {/* Controls */}
@@ -244,18 +561,26 @@ export default function CategoryPage() {
         </div>
 
         {/* Products */}
-        {products.length === 0 ? (
+        {filteredProducts.length === 0 ? (
           <div className="text-center py-12">
             <ShoppingCart className="mx-auto h-24 w-24 text-gray-400 mb-4" />
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              Bu kategoride ürün bulunamadı
+              {products.length === 0
+                ? "Bu kategoride ürün bulunamadı"
+                : "Filtrelere uygun ürün bulunamadı"}
             </h2>
             <p className="text-gray-600 mb-8">
-              Diğer kategorilere göz atabilirsiniz
+              {products.length === 0
+                ? "Diğer kategorilere göz atabilirsiniz"
+                : "Filtreleri değiştirerek tekrar deneyin"}
             </p>
-            <Button asChild>
-              <Link href="/products">Tüm Ürünler</Link>
-            </Button>
+            {products.length === 0 ? (
+              <Button asChild>
+                <Link href="/products">Tüm Ürünler</Link>
+              </Button>
+            ) : (
+              <Button onClick={resetFilters}>Filtreleri Temizle</Button>
+            )}
           </div>
         ) : (
           <div
@@ -265,7 +590,7 @@ export default function CategoryPage() {
                 : "space-y-4"
             }
           >
-            {products.map((product) => (
+            {filteredProducts.map((product) => (
               <Card
                 key={product.id}
                 className="group hover:shadow-lg transition-shadow"
@@ -310,7 +635,7 @@ export default function CategoryPage() {
                         </div>
                       )}
 
-                      {/* Quick Actions - hover durumunda görünecek */}
+                      {/* Quick Actions */}
                       <div className="absolute top-2 right-2 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Button
                           size="sm"
@@ -346,49 +671,68 @@ export default function CategoryPage() {
 
                     {/* Product Info */}
                     <div className={viewMode === "grid" ? "p-4" : "flex-1"}>
-                      <div className="mb-2">
-                        <Link
-                          href={`/products/${product.slug}`}
-                          className="font-semibold text-gray-900 hover:text-blue-600 transition-colors"
-                        >
+                      <Link href={`/products/${product.slug}`}>
+                        <h3 className="font-semibold text-gray-900 hover:text-blue-600 transition-colors line-clamp-2">
                           {product.title}
-                        </Link>
-                        <p className="text-sm text-gray-600">
-                          {product.category.name}
-                        </p>
-                      </div>
+                        </h3>
+                      </Link>
 
-                      {viewMode === "list" && (
-                        <p className="text-sm text-gray-600 mb-2 line-clamp-2">
-                          {product.description}
-                        </p>
-                      )}
+                      <p className="text-sm text-gray-600 mt-1">
+                        {product.category.name}
+                      </p>
 
-                      <div className="flex items-center space-x-2 mb-2">
-                        <div className="flex text-yellow-400">
+                      {/* Rating */}
+                      <div className="flex items-center mt-2">
+                        <div className="flex items-center">
                           {[...Array(5)].map((_, i) => (
-                            <Star key={i} className="h-4 w-4 fill-current" />
+                            <Star
+                              key={i}
+                              className={`h-4 w-4 ${
+                                i < Math.floor(product.averageRating)
+                                  ? "text-yellow-400 fill-current"
+                                  : "text-gray-300"
+                              }`}
+                            />
                           ))}
                         </div>
-                        <span className="text-sm text-gray-600">(4.8)</span>
+                        <span className="text-sm text-gray-600 ml-1">
+                          ({product.reviewCount})
+                        </span>
                       </div>
 
-                      <div className="flex items-center justify-between">
-                        <div>
+                      {/* Price */}
+                      <div className="flex items-center justify-between mt-3">
+                        <div className="flex items-center space-x-2">
                           <span className="text-lg font-bold text-gray-900">
                             {formatCurrency(product.price)}
                           </span>
-                          {product.comparePrice &&
-                            product.comparePrice > product.price && (
-                              <span className="text-sm text-gray-500 line-through ml-2">
-                                {formatCurrency(product.comparePrice)}
-                              </span>
-                            )}
+                          {product.comparePrice && (
+                            <span className="text-sm text-gray-500 line-through">
+                              {formatCurrency(product.comparePrice)}
+                            </span>
+                          )}
                         </div>
-                        <div className="text-sm text-gray-600">
-                          Stok: {product.stock}
-                        </div>
+
+                        {viewMode === "list" && (
+                          <div className="flex items-center space-x-2">
+                            <Button
+                              size="sm"
+                              onClick={() => addToCart(product)}
+                              disabled={product.stock === 0}
+                            >
+                              <ShoppingCart className="h-4 w-4 mr-1" />
+                              Sepete Ekle
+                            </Button>
+                          </div>
+                        )}
                       </div>
+
+                      {/* Stock Status */}
+                      {product.stock === 0 && (
+                        <Badge variant="destructive" className="mt-2">
+                          Stokta Yok
+                        </Badge>
+                      )}
                     </div>
                   </div>
                 </CardContent>

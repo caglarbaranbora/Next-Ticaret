@@ -1,7 +1,7 @@
 const { PrismaClient } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
 const prisma = new PrismaClient();
 
@@ -50,14 +50,16 @@ async function main() {
         name: "Erkek Giyim",
         slug: "erkek-giyim",
         description: "Erkekler için giyim ürünleri",
-        image: "https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?w=500",
+        image:
+          "https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?w=500",
         sortOrder: 1,
       },
       {
         name: "Kadın Giyim",
-        slug: "kadin-giyim", 
+        slug: "kadin-giyim",
         description: "Kadınlar için giyim ürünleri",
-        image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500",
+        image:
+          "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500",
         sortOrder: 2,
       },
     ];
@@ -80,42 +82,48 @@ async function main() {
         name: "Erkek Üst Giyim",
         slug: "erkek-ust-giyim",
         description: "Erkek üst giyim ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "erkek-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "erkek-giyim")
+          .id,
         sortOrder: 1,
       },
       {
-        name: "Erkek Alt Giyim", 
+        name: "Erkek Alt Giyim",
         slug: "erkek-alt-giyim",
         description: "Erkek alt giyim ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "erkek-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "erkek-giyim")
+          .id,
         sortOrder: 2,
       },
       {
         name: "Erkek Takım Giyim",
-        slug: "erkek-takim-giyim", 
+        slug: "erkek-takim-giyim",
         description: "Erkek takım giyim ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "erkek-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "erkek-giyim")
+          .id,
         sortOrder: 3,
       },
       {
         name: "Erkek Spor Giyim",
         slug: "erkek-spor-giyim",
-        description: "Erkek spor giyim ürünleri", 
-        parentId: createdMainCategories.find(c => c.slug === "erkek-giyim").id,
+        description: "Erkek spor giyim ürünleri",
+        parentId: createdMainCategories.find((c) => c.slug === "erkek-giyim")
+          .id,
         sortOrder: 4,
       },
       {
         name: "Erkek Aksesuar",
         slug: "erkek-aksesuar",
         description: "Erkek aksesuar ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "erkek-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "erkek-giyim")
+          .id,
         sortOrder: 5,
       },
       {
         name: "Erkek Ayakkabı",
         slug: "erkek-ayakkabi",
         description: "Erkek ayakkabı ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "erkek-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "erkek-giyim")
+          .id,
         sortOrder: 6,
       },
       // Kadın Giyim Alt Kategorileri
@@ -123,42 +131,48 @@ async function main() {
         name: "Kadın Üst Giyim",
         slug: "kadin-ust-giyim",
         description: "Kadın üst giyim ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "kadin-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "kadin-giyim")
+          .id,
         sortOrder: 1,
       },
       {
         name: "Kadın Alt Giyim",
-        slug: "kadin-alt-giyim", 
+        slug: "kadin-alt-giyim",
         description: "Kadın alt giyim ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "kadin-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "kadin-giyim")
+          .id,
         sortOrder: 2,
       },
       {
         name: "Kadın Elbise & Tulum",
         slug: "kadin-elbise-tulum",
         description: "Kadın elbise ve tulum ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "kadin-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "kadin-giyim")
+          .id,
         sortOrder: 3,
       },
       {
         name: "Kadın Spor Giyim",
         slug: "kadin-spor-giyim",
         description: "Kadın spor giyim ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "kadin-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "kadin-giyim")
+          .id,
         sortOrder: 4,
       },
       {
-        name: "Kadın Aksesuar", 
+        name: "Kadın Aksesuar",
         slug: "kadin-aksesuar",
         description: "Kadın aksesuar ürünleri",
-        parentId: createdMainCategories.find(c => c.slug === "kadin-giyim").id,
+        parentId: createdMainCategories.find((c) => c.slug === "kadin-giyim")
+          .id,
         sortOrder: 5,
       },
       {
         name: "Kadın Ayakkabı",
         slug: "kadin-ayakkabi",
-        description: "Kadın ayakkabı ürünleri", 
-        parentId: createdMainCategories.find(c => c.slug === "kadin-giyim").id,
+        description: "Kadın ayakkabı ürünleri",
+        parentId: createdMainCategories.find((c) => c.slug === "kadin-giyim")
+          .id,
         sortOrder: 6,
       },
     ];
@@ -177,95 +191,513 @@ async function main() {
     // Detay kategoriler oluştur
     const detailCategories = [
       // Erkek Üst Giyim Detayları
-      { name: "Erkek Tişört", slug: "erkek-tisort", parentId: createdSubCategories.find(c => c.slug === "erkek-ust-giyim").id, sortOrder: 1 },
-      { name: "Erkek Gömlek", slug: "erkek-gomlek", parentId: createdSubCategories.find(c => c.slug === "erkek-ust-giyim").id, sortOrder: 2 },
-      { name: "Erkek Sweatshirt", slug: "erkek-sweatshirt", parentId: createdSubCategories.find(c => c.slug === "erkek-ust-giyim").id, sortOrder: 3 },
-      { name: "Erkek Ceket", slug: "erkek-ceket", parentId: createdSubCategories.find(c => c.slug === "erkek-ust-giyim").id, sortOrder: 4 },
-      { name: "Erkek Mont", slug: "erkek-mont", parentId: createdSubCategories.find(c => c.slug === "erkek-ust-giyim").id, sortOrder: 5 },
-      { name: "Erkek Kaban", slug: "erkek-kaban", parentId: createdSubCategories.find(c => c.slug === "erkek-ust-giyim").id, sortOrder: 6 },
-      { name: "Erkek Yelek", slug: "erkek-yelek", parentId: createdSubCategories.find(c => c.slug === "erkek-ust-giyim").id, sortOrder: 7 },
-      { name: "Erkek Kazak", slug: "erkek-kazak", parentId: createdSubCategories.find(c => c.slug === "erkek-ust-giyim").id, sortOrder: 8 },
-      { name: "Erkek Hırka", slug: "erkek-hirka", parentId: createdSubCategories.find(c => c.slug === "erkek-ust-giyim").id, sortOrder: 9 },
-      
+      {
+        name: "Erkek Tişört",
+        slug: "erkek-tisort",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ust-giyim")
+          .id,
+        sortOrder: 1,
+      },
+      {
+        name: "Erkek Gömlek",
+        slug: "erkek-gomlek",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ust-giyim")
+          .id,
+        sortOrder: 2,
+      },
+      {
+        name: "Erkek Sweatshirt",
+        slug: "erkek-sweatshirt",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ust-giyim")
+          .id,
+        sortOrder: 3,
+      },
+      {
+        name: "Erkek Ceket",
+        slug: "erkek-ceket",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ust-giyim")
+          .id,
+        sortOrder: 4,
+      },
+      {
+        name: "Erkek Mont",
+        slug: "erkek-mont",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ust-giyim")
+          .id,
+        sortOrder: 5,
+      },
+      {
+        name: "Erkek Kaban",
+        slug: "erkek-kaban",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ust-giyim")
+          .id,
+        sortOrder: 6,
+      },
+      {
+        name: "Erkek Yelek",
+        slug: "erkek-yelek",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ust-giyim")
+          .id,
+        sortOrder: 7,
+      },
+      {
+        name: "Erkek Kazak",
+        slug: "erkek-kazak",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ust-giyim")
+          .id,
+        sortOrder: 8,
+      },
+      {
+        name: "Erkek Hırka",
+        slug: "erkek-hirka",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ust-giyim")
+          .id,
+        sortOrder: 9,
+      },
+
       // Erkek Alt Giyim Detayları
-      { name: "Erkek Pantolon", slug: "erkek-pantolon", parentId: createdSubCategories.find(c => c.slug === "erkek-alt-giyim").id, sortOrder: 1 },
-      { name: "Erkek Kot Pantolon", slug: "erkek-kot-pantolon", parentId: createdSubCategories.find(c => c.slug === "erkek-alt-giyim").id, sortOrder: 2 },
-      { name: "Erkek Şort", slug: "erkek-sort", parentId: createdSubCategories.find(c => c.slug === "erkek-alt-giyim").id, sortOrder: 3 },
-      { name: "Erkek Eşofman Altı", slug: "erkek-esofman-alti", parentId: createdSubCategories.find(c => c.slug === "erkek-alt-giyim").id, sortOrder: 4 },
-      
+      {
+        name: "Erkek Pantolon",
+        slug: "erkek-pantolon",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-alt-giyim")
+          .id,
+        sortOrder: 1,
+      },
+      {
+        name: "Erkek Kot Pantolon",
+        slug: "erkek-kot-pantolon",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-alt-giyim")
+          .id,
+        sortOrder: 2,
+      },
+      {
+        name: "Erkek Şort",
+        slug: "erkek-sort",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-alt-giyim")
+          .id,
+        sortOrder: 3,
+      },
+      {
+        name: "Erkek Eşofman Altı",
+        slug: "erkek-esofman-alti",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-alt-giyim")
+          .id,
+        sortOrder: 4,
+      },
+
       // Erkek Takım Giyim Detayları
-      { name: "Erkek Takım Elbise", slug: "erkek-takim-elbise", parentId: createdSubCategories.find(c => c.slug === "erkek-takim-giyim").id, sortOrder: 1 },
-      { name: "Erkek Smokin", slug: "erkek-smokin", parentId: createdSubCategories.find(c => c.slug === "erkek-takim-giyim").id, sortOrder: 2 },
-      { name: "Erkek Takım Yelek", slug: "erkek-takim-yelek", parentId: createdSubCategories.find(c => c.slug === "erkek-takim-giyim").id, sortOrder: 3 },
-      
+      {
+        name: "Erkek Takım Elbise",
+        slug: "erkek-takim-elbise",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "erkek-takim-giyim"
+        ).id,
+        sortOrder: 1,
+      },
+      {
+        name: "Erkek Smokin",
+        slug: "erkek-smokin",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "erkek-takim-giyim"
+        ).id,
+        sortOrder: 2,
+      },
+      {
+        name: "Erkek Takım Yelek",
+        slug: "erkek-takim-yelek",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "erkek-takim-giyim"
+        ).id,
+        sortOrder: 3,
+      },
+
       // Erkek Spor Giyim Detayları
-      { name: "Erkek Eşofman Takımı", slug: "erkek-esofman-takimi", parentId: createdSubCategories.find(c => c.slug === "erkek-spor-giyim").id, sortOrder: 1 },
-      { name: "Erkek Antrenman Tişörtü", slug: "erkek-antrenman-tisorti", parentId: createdSubCategories.find(c => c.slug === "erkek-spor-giyim").id, sortOrder: 2 },
-      { name: "Erkek Spor Şort", slug: "erkek-spor-sort", parentId: createdSubCategories.find(c => c.slug === "erkek-spor-giyim").id, sortOrder: 3 },
-      { name: "Erkek Spor Tayt", slug: "erkek-spor-tayt", parentId: createdSubCategories.find(c => c.slug === "erkek-spor-giyim").id, sortOrder: 4 },
-      
+      {
+        name: "Erkek Eşofman Takımı",
+        slug: "erkek-esofman-takimi",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "erkek-spor-giyim"
+        ).id,
+        sortOrder: 1,
+      },
+      {
+        name: "Erkek Antrenman Tişörtü",
+        slug: "erkek-antrenman-tisorti",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "erkek-spor-giyim"
+        ).id,
+        sortOrder: 2,
+      },
+      {
+        name: "Erkek Spor Şort",
+        slug: "erkek-spor-sort",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "erkek-spor-giyim"
+        ).id,
+        sortOrder: 3,
+      },
+      {
+        name: "Erkek Spor Tayt",
+        slug: "erkek-spor-tayt",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "erkek-spor-giyim"
+        ).id,
+        sortOrder: 4,
+      },
+
       // Erkek Aksesuar Detayları
-      { name: "Erkek Kravat", slug: "erkek-kravat", parentId: createdSubCategories.find(c => c.slug === "erkek-aksesuar").id, sortOrder: 1 },
-      { name: "Erkek Papyon", slug: "erkek-papyon", parentId: createdSubCategories.find(c => c.slug === "erkek-aksesuar").id, sortOrder: 2 },
-      { name: "Erkek Kemer", slug: "erkek-kemer", parentId: createdSubCategories.find(c => c.slug === "erkek-aksesuar").id, sortOrder: 3 },
-      { name: "Erkek Şapka", slug: "erkek-sapka", parentId: createdSubCategories.find(c => c.slug === "erkek-aksesuar").id, sortOrder: 4 },
-      { name: "Erkek Eldiven", slug: "erkek-eldiven", parentId: createdSubCategories.find(c => c.slug === "erkek-aksesuar").id, sortOrder: 5 },
-      { name: "Erkek Atkı", slug: "erkek-atki", parentId: createdSubCategories.find(c => c.slug === "erkek-aksesuar").id, sortOrder: 6 },
-      
+      {
+        name: "Erkek Kravat",
+        slug: "erkek-kravat",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-aksesuar")
+          .id,
+        sortOrder: 1,
+      },
+      {
+        name: "Erkek Papyon",
+        slug: "erkek-papyon",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-aksesuar")
+          .id,
+        sortOrder: 2,
+      },
+      {
+        name: "Erkek Kemer",
+        slug: "erkek-kemer",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-aksesuar")
+          .id,
+        sortOrder: 3,
+      },
+      {
+        name: "Erkek Şapka",
+        slug: "erkek-sapka",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-aksesuar")
+          .id,
+        sortOrder: 4,
+      },
+      {
+        name: "Erkek Eldiven",
+        slug: "erkek-eldiven",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-aksesuar")
+          .id,
+        sortOrder: 5,
+      },
+      {
+        name: "Erkek Atkı",
+        slug: "erkek-atki",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-aksesuar")
+          .id,
+        sortOrder: 6,
+      },
+
       // Erkek Ayakkabı Detayları
-      { name: "Erkek Günlük Ayakkabı", slug: "erkek-gunluk-ayakkabi", parentId: createdSubCategories.find(c => c.slug === "erkek-ayakkabi").id, sortOrder: 1 },
-      { name: "Erkek Spor Ayakkabı", slug: "erkek-spor-ayakkabi", parentId: createdSubCategories.find(c => c.slug === "erkek-ayakkabi").id, sortOrder: 2 },
-      { name: "Erkek Klasik Ayakkabı", slug: "erkek-klasik-ayakkabi", parentId: createdSubCategories.find(c => c.slug === "erkek-ayakkabi").id, sortOrder: 3 },
-      { name: "Erkek Bot", slug: "erkek-bot", parentId: createdSubCategories.find(c => c.slug === "erkek-ayakkabi").id, sortOrder: 4 },
-      { name: "Erkek Terlik", slug: "erkek-terlik", parentId: createdSubCategories.find(c => c.slug === "erkek-ayakkabi").id, sortOrder: 5 },
-      
+      {
+        name: "Erkek Günlük Ayakkabı",
+        slug: "erkek-gunluk-ayakkabi",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ayakkabi")
+          .id,
+        sortOrder: 1,
+      },
+      {
+        name: "Erkek Spor Ayakkabı",
+        slug: "erkek-spor-ayakkabi",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ayakkabi")
+          .id,
+        sortOrder: 2,
+      },
+      {
+        name: "Erkek Klasik Ayakkabı",
+        slug: "erkek-klasik-ayakkabi",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ayakkabi")
+          .id,
+        sortOrder: 3,
+      },
+      {
+        name: "Erkek Bot",
+        slug: "erkek-bot",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ayakkabi")
+          .id,
+        sortOrder: 4,
+      },
+      {
+        name: "Erkek Terlik",
+        slug: "erkek-terlik",
+        parentId: createdSubCategories.find((c) => c.slug === "erkek-ayakkabi")
+          .id,
+        sortOrder: 5,
+      },
+
       // Kadın Üst Giyim Detayları
-      { name: "Kadın Tişört", slug: "kadin-tisort", parentId: createdSubCategories.find(c => c.slug === "kadin-ust-giyim").id, sortOrder: 1 },
-      { name: "Kadın Bluz", slug: "kadin-bluz", parentId: createdSubCategories.find(c => c.slug === "kadin-ust-giyim").id, sortOrder: 2 },
-      { name: "Kadın Gömlek", slug: "kadin-gomlek", parentId: createdSubCategories.find(c => c.slug === "kadin-ust-giyim").id, sortOrder: 3 },
-      { name: "Kadın Sweatshirt", slug: "kadin-sweatshirt", parentId: createdSubCategories.find(c => c.slug === "kadin-ust-giyim").id, sortOrder: 4 },
-      { name: "Kadın Kazak", slug: "kadin-kazak", parentId: createdSubCategories.find(c => c.slug === "kadin-ust-giyim").id, sortOrder: 5 },
-      { name: "Kadın Hırka", slug: "kadin-hirka", parentId: createdSubCategories.find(c => c.slug === "kadin-ust-giyim").id, sortOrder: 6 },
-      { name: "Kadın Ceket", slug: "kadin-ceket", parentId: createdSubCategories.find(c => c.slug === "kadin-ust-giyim").id, sortOrder: 7 },
-      { name: "Kadın Mont", slug: "kadin-mont", parentId: createdSubCategories.find(c => c.slug === "kadin-ust-giyim").id, sortOrder: 8 },
-      { name: "Kadın Kaban", slug: "kadin-kaban", parentId: createdSubCategories.find(c => c.slug === "kadin-ust-giyim").id, sortOrder: 9 },
-      
+      {
+        name: "Kadın Tişört",
+        slug: "kadin-tisort",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ust-giyim")
+          .id,
+        sortOrder: 1,
+      },
+      {
+        name: "Kadın Bluz",
+        slug: "kadin-bluz",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ust-giyim")
+          .id,
+        sortOrder: 2,
+      },
+      {
+        name: "Kadın Gömlek",
+        slug: "kadin-gomlek",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ust-giyim")
+          .id,
+        sortOrder: 3,
+      },
+      {
+        name: "Kadın Sweatshirt",
+        slug: "kadin-sweatshirt",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ust-giyim")
+          .id,
+        sortOrder: 4,
+      },
+      {
+        name: "Kadın Kazak",
+        slug: "kadin-kazak",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ust-giyim")
+          .id,
+        sortOrder: 5,
+      },
+      {
+        name: "Kadın Hırka",
+        slug: "kadin-hirka",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ust-giyim")
+          .id,
+        sortOrder: 6,
+      },
+      {
+        name: "Kadın Ceket",
+        slug: "kadin-ceket",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ust-giyim")
+          .id,
+        sortOrder: 7,
+      },
+      {
+        name: "Kadın Mont",
+        slug: "kadin-mont",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ust-giyim")
+          .id,
+        sortOrder: 8,
+      },
+      {
+        name: "Kadın Kaban",
+        slug: "kadin-kaban",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ust-giyim")
+          .id,
+        sortOrder: 9,
+      },
+
       // Kadın Alt Giyim Detayları
-      { name: "Kadın Pantolon", slug: "kadin-pantolon", parentId: createdSubCategories.find(c => c.slug === "kadin-alt-giyim").id, sortOrder: 1 },
-      { name: "Kadın Tayt", slug: "kadin-tayt", parentId: createdSubCategories.find(c => c.slug === "kadin-alt-giyim").id, sortOrder: 2 },
-      { name: "Kadın Etek", slug: "kadin-etek", parentId: createdSubCategories.find(c => c.slug === "kadin-alt-giyim").id, sortOrder: 3 },
-      { name: "Kadın Kot Pantolon", slug: "kadin-kot-pantolon", parentId: createdSubCategories.find(c => c.slug === "kadin-alt-giyim").id, sortOrder: 4 },
-      { name: "Kadın Şort", slug: "kadin-sort", parentId: createdSubCategories.find(c => c.slug === "kadin-alt-giyim").id, sortOrder: 5 },
-      
+      {
+        name: "Kadın Pantolon",
+        slug: "kadin-pantolon",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-alt-giyim")
+          .id,
+        sortOrder: 1,
+      },
+      {
+        name: "Kadın Tayt",
+        slug: "kadin-tayt",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-alt-giyim")
+          .id,
+        sortOrder: 2,
+      },
+      {
+        name: "Kadın Etek",
+        slug: "kadin-etek",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-alt-giyim")
+          .id,
+        sortOrder: 3,
+      },
+      {
+        name: "Kadın Kot Pantolon",
+        slug: "kadin-kot-pantolon",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-alt-giyim")
+          .id,
+        sortOrder: 4,
+      },
+      {
+        name: "Kadın Şort",
+        slug: "kadin-sort",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-alt-giyim")
+          .id,
+        sortOrder: 5,
+      },
+
       // Kadın Elbise & Tulum Detayları
-      { name: "Kadın Elbise", slug: "kadin-elbise", parentId: createdSubCategories.find(c => c.slug === "kadin-elbise-tulum").id, sortOrder: 1 },
-      { name: "Kadın Abiye Elbise", slug: "kadin-abiye-elbise", parentId: createdSubCategories.find(c => c.slug === "kadin-elbise-tulum").id, sortOrder: 2 },
-      { name: "Kadın Tulum", slug: "kadin-tulum", parentId: createdSubCategories.find(c => c.slug === "kadin-elbise-tulum").id, sortOrder: 3 },
-      { name: "Kadın Gecelik", slug: "kadin-gecelik", parentId: createdSubCategories.find(c => c.slug === "kadin-elbise-tulum").id, sortOrder: 4 },
-      
+      {
+        name: "Kadın Elbise",
+        slug: "kadin-elbise",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "kadin-elbise-tulum"
+        ).id,
+        sortOrder: 1,
+      },
+      {
+        name: "Kadın Abiye Elbise",
+        slug: "kadin-abiye-elbise",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "kadin-elbise-tulum"
+        ).id,
+        sortOrder: 2,
+      },
+      {
+        name: "Kadın Tulum",
+        slug: "kadin-tulum",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "kadin-elbise-tulum"
+        ).id,
+        sortOrder: 3,
+      },
+      {
+        name: "Kadın Gecelik",
+        slug: "kadin-gecelik",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "kadin-elbise-tulum"
+        ).id,
+        sortOrder: 4,
+      },
+
       // Kadın Spor Giyim Detayları
-      { name: "Kadın Eşofman Takımı", slug: "kadin-esofman-takimi", parentId: createdSubCategories.find(c => c.slug === "kadin-spor-giyim").id, sortOrder: 1 },
-      { name: "Kadın Spor Sütyeni", slug: "kadin-spor-sutyeni", parentId: createdSubCategories.find(c => c.slug === "kadin-spor-giyim").id, sortOrder: 2 },
-      { name: "Kadın Spor Tişört", slug: "kadin-spor-tisort", parentId: createdSubCategories.find(c => c.slug === "kadin-spor-giyim").id, sortOrder: 3 },
-      { name: "Kadın Spor Tayt", slug: "kadin-spor-tayt", parentId: createdSubCategories.find(c => c.slug === "kadin-spor-giyim").id, sortOrder: 4 },
-      { name: "Kadın Spor Şort", slug: "kadin-spor-sort", parentId: createdSubCategories.find(c => c.slug === "kadin-spor-giyim").id, sortOrder: 5 },
-      
+      {
+        name: "Kadın Eşofman Takımı",
+        slug: "kadin-esofman-takimi",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "kadin-spor-giyim"
+        ).id,
+        sortOrder: 1,
+      },
+      {
+        name: "Kadın Spor Sütyeni",
+        slug: "kadin-spor-sutyeni",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "kadin-spor-giyim"
+        ).id,
+        sortOrder: 2,
+      },
+      {
+        name: "Kadın Spor Tişört",
+        slug: "kadin-spor-tisort",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "kadin-spor-giyim"
+        ).id,
+        sortOrder: 3,
+      },
+      {
+        name: "Kadın Spor Tayt",
+        slug: "kadin-spor-tayt",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "kadin-spor-giyim"
+        ).id,
+        sortOrder: 4,
+      },
+      {
+        name: "Kadın Spor Şort",
+        slug: "kadin-spor-sort",
+        parentId: createdSubCategories.find(
+          (c) => c.slug === "kadin-spor-giyim"
+        ).id,
+        sortOrder: 5,
+      },
+
       // Kadın Aksesuar Detayları
-      { name: "Kadın Şapka", slug: "kadin-sapka", parentId: createdSubCategories.find(c => c.slug === "kadin-aksesuar").id, sortOrder: 1 },
-      { name: "Kadın Atkı", slug: "kadin-atki", parentId: createdSubCategories.find(c => c.slug === "kadin-aksesuar").id, sortOrder: 2 },
-      { name: "Kadın Eldiven", slug: "kadin-eldiven", parentId: createdSubCategories.find(c => c.slug === "kadin-aksesuar").id, sortOrder: 3 },
-      { name: "Kadın Kemer", slug: "kadin-kemer", parentId: createdSubCategories.find(c => c.slug === "kadin-aksesuar").id, sortOrder: 4 },
-      { name: "Kadın Çanta", slug: "kadin-canta", parentId: createdSubCategories.find(c => c.slug === "kadin-aksesuar").id, sortOrder: 5 },
-      { name: "Kadın Takı", slug: "kadin-taki", parentId: createdSubCategories.find(c => c.slug === "kadin-aksesuar").id, sortOrder: 6 },
-      
+      {
+        name: "Kadın Şapka",
+        slug: "kadin-sapka",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-aksesuar")
+          .id,
+        sortOrder: 1,
+      },
+      {
+        name: "Kadın Atkı",
+        slug: "kadin-atki",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-aksesuar")
+          .id,
+        sortOrder: 2,
+      },
+      {
+        name: "Kadın Eldiven",
+        slug: "kadin-eldiven",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-aksesuar")
+          .id,
+        sortOrder: 3,
+      },
+      {
+        name: "Kadın Kemer",
+        slug: "kadin-kemer",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-aksesuar")
+          .id,
+        sortOrder: 4,
+      },
+      {
+        name: "Kadın Çanta",
+        slug: "kadin-canta",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-aksesuar")
+          .id,
+        sortOrder: 5,
+      },
+      {
+        name: "Kadın Takı",
+        slug: "kadin-taki",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-aksesuar")
+          .id,
+        sortOrder: 6,
+      },
+
       // Kadın Ayakkabı Detayları
-      { name: "Kadın Topuklu Ayakkabı", slug: "kadin-topuklu-ayakkabi", parentId: createdSubCategories.find(c => c.slug === "kadin-ayakkabi").id, sortOrder: 1 },
-      { name: "Kadın Spor Ayakkabı", slug: "kadin-spor-ayakkabi", parentId: createdSubCategories.find(c => c.slug === "kadin-ayakkabi").id, sortOrder: 2 },
-      { name: "Kadın Günlük Ayakkabı", slug: "kadin-gunluk-ayakkabi", parentId: createdSubCategories.find(c => c.slug === "kadin-ayakkabi").id, sortOrder: 3 },
-      { name: "Kadın Babet", slug: "kadin-babet", parentId: createdSubCategories.find(c => c.slug === "kadin-ayakkabi").id, sortOrder: 4 },
-      { name: "Kadın Bot", slug: "kadin-bot", parentId: createdSubCategories.find(c => c.slug === "kadin-ayakkabi").id, sortOrder: 5 },
-      { name: "Kadın Sandalet", slug: "kadin-sandalet", parentId: createdSubCategories.find(c => c.slug === "kadin-ayakkabi").id, sortOrder: 6 },
-      { name: "Kadın Terlik", slug: "kadin-terlik", parentId: createdSubCategories.find(c => c.slug === "kadin-ayakkabi").id, sortOrder: 7 },
+      {
+        name: "Kadın Topuklu Ayakkabı",
+        slug: "kadin-topuklu-ayakkabi",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ayakkabi")
+          .id,
+        sortOrder: 1,
+      },
+      {
+        name: "Kadın Spor Ayakkabı",
+        slug: "kadin-spor-ayakkabi",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ayakkabi")
+          .id,
+        sortOrder: 2,
+      },
+      {
+        name: "Kadın Günlük Ayakkabı",
+        slug: "kadin-gunluk-ayakkabi",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ayakkabi")
+          .id,
+        sortOrder: 3,
+      },
+      {
+        name: "Kadın Babet",
+        slug: "kadin-babet",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ayakkabi")
+          .id,
+        sortOrder: 4,
+      },
+      {
+        name: "Kadın Bot",
+        slug: "kadin-bot",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ayakkabi")
+          .id,
+        sortOrder: 5,
+      },
+      {
+        name: "Kadın Sandalet",
+        slug: "kadin-sandalet",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ayakkabi")
+          .id,
+        sortOrder: 6,
+      },
+      {
+        name: "Kadın Terlik",
+        slug: "kadin-terlik",
+        parentId: createdSubCategories.find((c) => c.slug === "kadin-ayakkabi")
+          .id,
+        sortOrder: 7,
+      },
     ];
 
     const createdCategories = [];
@@ -281,138 +713,152 @@ async function main() {
 
     // JSON dosyasındaki ürünleri okuyup ekle
     console.log("JSON dosyasından ürünler okunuyor...");
-    const jsonData = JSON.parse(fs.readFileSync(path.join(__dirname, '../public/kiyafet_data.json'), 'utf8'));
-    
+    const jsonData = JSON.parse(
+      fs.readFileSync(
+        path.join(__dirname, "../public/kiyafet_data.json"),
+        "utf8"
+      )
+    );
+
     // Kategori eşleştirme fonksiyonu
     function getCategoryByPath(mainCat, subCat, detailCat) {
       const categoryMappings = {
         // Erkek kategorileri
-        'erkek_giyim': {
-          'ust_giyim': {
-            'tisort': 'erkek-tisort',
-            'gomlek': 'erkek-gomlek', 
-            'sweatshirt': 'erkek-sweatshirt',
-            'ceket': 'erkek-ceket',
-            'mont': 'erkek-mont',
-            'kaban': 'erkek-kaban',
-            'yelek': 'erkek-yelek',
-            'kazak': 'erkek-kazak',
-            'hirka': 'erkek-hirka'
+        erkek_giyim: {
+          ust_giyim: {
+            tisort: "erkek-tisort",
+            gomlek: "erkek-gomlek",
+            sweatshirt: "erkek-sweatshirt",
+            ceket: "erkek-ceket",
+            mont: "erkek-mont",
+            kaban: "erkek-kaban",
+            yelek: "erkek-yelek",
+            kazak: "erkek-kazak",
+            hirka: "erkek-hirka",
           },
-          'alt_giyim': {
-            'pantolon': 'erkek-pantolon',
-            'kot_pantolon': 'erkek-kot-pantolon',
-            'sort': 'erkek-sort',
-            'esofman_alti': 'erkek-esofman-alti'
+          alt_giyim: {
+            pantolon: "erkek-pantolon",
+            kot_pantolon: "erkek-kot-pantolon",
+            sort: "erkek-sort",
+            esofman_alti: "erkek-esofman-alti",
           },
-          'takim_giyim': {
-            'takim_elbise': 'erkek-takim-elbise',
-            'smokin': 'erkek-smokin',
-            'yelek_takim': 'erkek-takim-yelek'
+          takim_giyim: {
+            takim_elbise: "erkek-takim-elbise",
+            smokin: "erkek-smokin",
+            yelek_takim: "erkek-takim-yelek",
           },
-          'spor_giyim': {
-            'esofman_takimi': 'erkek-esofman-takimi',
-            'antrenman_tisorti': 'erkek-antrenman-tisorti',
-            'spor_sort': 'erkek-spor-sort',
-            'spor_tayt': 'erkek-spor-tayt'
+          spor_giyim: {
+            esofman_takimi: "erkek-esofman-takimi",
+            antrenman_tisorti: "erkek-antrenman-tisorti",
+            spor_sort: "erkek-spor-sort",
+            spor_tayt: "erkek-spor-tayt",
           },
-          'aksesuar': {
-            'kravat': 'erkek-kravat',
-            'papyon': 'erkek-papyon',
-            'kemer': 'erkek-kemer',
-            'sapka': 'erkek-sapka',
-            'eldiven': 'erkek-eldiven',
-            'atki': 'erkek-atki'
+          aksesuar: {
+            kravat: "erkek-kravat",
+            papyon: "erkek-papyon",
+            kemer: "erkek-kemer",
+            sapka: "erkek-sapka",
+            eldiven: "erkek-eldiven",
+            atki: "erkek-atki",
           },
-          'ayakkabi': {
-            'gunluk_ayakkabi': 'erkek-gunluk-ayakkabi',
-            'spor_ayakkabi': 'erkek-spor-ayakkabi',
-            'klasik_ayakkabi': 'erkek-klasik-ayakkabi',
-            'bot': 'erkek-bot',
-            'terlik': 'erkek-terlik'
-          }
+          ayakkabi: {
+            gunluk_ayakkabi: "erkek-gunluk-ayakkabi",
+            spor_ayakkabi: "erkek-spor-ayakkabi",
+            klasik_ayakkabi: "erkek-klasik-ayakkabi",
+            bot: "erkek-bot",
+            terlik: "erkek-terlik",
+          },
         },
         // Kadın kategorileri
-        'kadin_giyim': {
-          'ust_giyim': {
-            'tisort': 'kadin-tisort',
-            'bluz': 'kadin-bluz',
-            'gomlek': 'kadin-gomlek',
-            'sweatshirt': 'kadin-sweatshirt',
-            'kazak': 'kadin-kazak',
-            'hirka': 'kadin-hirka',
-            'ceket': 'kadin-ceket',
-            'mont': 'kadin-mont',
-            'kaban': 'kadin-kaban'
+        kadin_giyim: {
+          ust_giyim: {
+            tisort: "kadin-tisort",
+            bluz: "kadin-bluz",
+            gomlek: "kadin-gomlek",
+            sweatshirt: "kadin-sweatshirt",
+            kazak: "kadin-kazak",
+            hirka: "kadin-hirka",
+            ceket: "kadin-ceket",
+            mont: "kadin-mont",
+            kaban: "kadin-kaban",
           },
-          'alt_giyim': {
-            'pantolon': 'kadin-pantolon',
-            'tayt': 'kadin-tayt',
-            'etek': 'kadin-etek',
-            'kot_pantolon': 'kadin-kot-pantolon',
-            'sort': 'kadin-sort'
+          alt_giyim: {
+            pantolon: "kadin-pantolon",
+            tayt: "kadin-tayt",
+            etek: "kadin-etek",
+            kot_pantolon: "kadin-kot-pantolon",
+            sort: "kadin-sort",
           },
-          'elbise_tulum': {
-            'elbise': 'kadin-elbise',
-            'abiye_elbise': 'kadin-abiye-elbise',
-            'tulum': 'kadin-tulum',
-            'gecelik': 'kadin-gecelik'
+          elbise_tulum: {
+            elbise: "kadin-elbise",
+            abiye_elbise: "kadin-abiye-elbise",
+            tulum: "kadin-tulum",
+            gecelik: "kadin-gecelik",
           },
-          'spor_giyim': {
-            'esofman_takimi': 'kadin-esofman-takimi',
-            'spor_sutyeni': 'kadin-spor-sutyeni',
-            'spor_tisort': 'kadin-spor-tisort',
-            'spor_tayt': 'kadin-spor-tayt',
-            'sort_spor': 'kadin-spor-sort'
+          spor_giyim: {
+            esofman_takimi: "kadin-esofman-takimi",
+            spor_sutyeni: "kadin-spor-sutyeni",
+            spor_tisort: "kadin-spor-tisort",
+            spor_tayt: "kadin-spor-tayt",
+            sort_spor: "kadin-spor-sort",
           },
-          'aksesuar': {
-            'sapka': 'kadin-sapka',
-            'atki': 'kadin-atki',
-            'eldiven': 'kadin-eldiven',
-            'kemer': 'kadin-kemer',
-            'canta': 'kadin-canta',
-            'taki': 'kadin-taki'
+          aksesuar: {
+            sapka: "kadin-sapka",
+            atki: "kadin-atki",
+            eldiven: "kadin-eldiven",
+            kemer: "kadin-kemer",
+            canta: "kadin-canta",
+            taki: "kadin-taki",
           },
-          'ayakkabi': {
-            'topuklu_ayakkabi': 'kadin-topuklu-ayakkabi',
-            'spor_ayakkabi': 'kadin-spor-ayakkabi',
-            'gunluk_ayakkabi': 'kadin-gunluk-ayakkabi',
-            'babet': 'kadin-babet',
-            'bot': 'kadin-bot',
-            'sandalet': 'kadin-sandalet',
-            'terlik': 'kadin-terlik'
-          }
-        }
+          ayakkabi: {
+            topuklu_ayakkabi: "kadin-topuklu-ayakkabi",
+            spor_ayakkabi: "kadin-spor-ayakkabi",
+            gunluk_ayakkabi: "kadin-gunluk-ayakkabi",
+            babet: "kadin-babet",
+            bot: "kadin-bot",
+            sandalet: "kadin-sandalet",
+            terlik: "kadin-terlik",
+          },
+        },
       };
-      
+
       return categoryMappings[mainCat]?.[subCat]?.[detailCat];
     }
 
     // Slug oluşturma fonksiyonu
     function createSlug(text) {
-      return text.toLowerCase()
-        .replace(/ş/g, 's')
-        .replace(/ğ/g, 'g')
-        .replace(/ü/g, 'u')
-        .replace(/ö/g, 'o')
-        .replace(/ç/g, 'c')
-        .replace(/ı/g, 'i')
-        .replace(/[^a-z0-9\s]/g, '')
-        .replace(/\s+/g, '-')
+      return text
+        .toLowerCase()
+        .replace(/ş/g, "s")
+        .replace(/ğ/g, "g")
+        .replace(/ü/g, "u")
+        .replace(/ö/g, "o")
+        .replace(/ç/g, "c")
+        .replace(/ı/g, "i")
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, "-")
         .trim();
     }
 
     const productData = [];
     const productVariants = [];
     let skuCounter = 1000;
-    
+
     // Erkek giyim ürünlerini işle
-    for (const [subCatKey, subCatValue] of Object.entries(jsonData.erkek_giyim)) {
+    for (const [subCatKey, subCatValue] of Object.entries(
+      jsonData.erkek_giyim
+    )) {
       for (const [detailCatKey, products] of Object.entries(subCatValue)) {
         for (const product of products) {
-          const categorySlug = getCategoryByPath('erkek_giyim', subCatKey, detailCatKey);
-          const category = createdCategories.find(c => c.slug === categorySlug);
-          
+          const categorySlug = getCategoryByPath(
+            "erkek_giyim",
+            subCatKey,
+            detailCatKey
+          );
+          const category = createdCategories.find(
+            (c) => c.slug === categorySlug
+          );
+
           if (category) {
             const slug = createSlug(product.ad);
             const sku = `PRD${skuCounter++}`;
@@ -425,8 +871,15 @@ async function main() {
               stock: Math.floor(Math.random() * 50) + 10,
               sku: sku,
               categoryId: category.id,
-              images: [`https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?w=600&h=600&fit=crop`],
-              tags: Math.random() > 0.7 ? ["FEATURED"] : Math.random() > 0.5 ? ["NEW"] : ["BESTSELLER"],
+              images: [
+                `https://images.unsplash.com/photo-1617127365659-c47fa864d8bc?w=600&h=600&fit=crop`,
+              ],
+              tags:
+                Math.random() > 0.7
+                  ? ["FEATURED"]
+                  : Math.random() > 0.5
+                  ? ["NEW"]
+                  : ["BESTSELLER"],
               isActive: true,
               isFeatured: Math.random() > 0.8,
               viewCount: Math.floor(Math.random() * 500) + 50,
@@ -442,11 +895,11 @@ async function main() {
                   value: beden,
                   price: null,
                   stock: Math.floor(Math.random() * 20) + 5,
-                  sku: `${sku}-${beden.replace(/[^A-Z0-9]/g, '')}`
+                  sku: `${sku}-${beden.replace(/[^A-Z0-9]/g, "")}`,
                 });
               });
             }
-            
+
             // Renk varyantı ekle
             productVariants.push({
               productSlug: slug,
@@ -454,7 +907,7 @@ async function main() {
               value: product.renk,
               price: null,
               stock: Math.floor(Math.random() * 30) + 10,
-              sku: `${sku}-CLR`
+              sku: `${sku}-CLR`,
             });
           }
         }
@@ -462,12 +915,20 @@ async function main() {
     }
 
     // Kadın giyim ürünlerini işle
-    for (const [subCatKey, subCatValue] of Object.entries(jsonData.kadin_giyim)) {
+    for (const [subCatKey, subCatValue] of Object.entries(
+      jsonData.kadin_giyim
+    )) {
       for (const [detailCatKey, products] of Object.entries(subCatValue)) {
         for (const product of products) {
-          const categorySlug = getCategoryByPath('kadin_giyim', subCatKey, detailCatKey);
-          const category = createdCategories.find(c => c.slug === categorySlug);
-          
+          const categorySlug = getCategoryByPath(
+            "kadin_giyim",
+            subCatKey,
+            detailCatKey
+          );
+          const category = createdCategories.find(
+            (c) => c.slug === categorySlug
+          );
+
           if (category) {
             const slug = createSlug(product.ad);
             const sku = `PRD${skuCounter++}`;
@@ -480,8 +941,15 @@ async function main() {
               stock: Math.floor(Math.random() * 50) + 10,
               sku: sku,
               categoryId: category.id,
-              images: [`https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&h=600&fit=crop`],
-              tags: Math.random() > 0.7 ? ["FEATURED"] : Math.random() > 0.5 ? ["NEW"] : ["BESTSELLER"],
+              images: [
+                `https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600&h=600&fit=crop`,
+              ],
+              tags:
+                Math.random() > 0.7
+                  ? ["FEATURED"]
+                  : Math.random() > 0.5
+                  ? ["NEW"]
+                  : ["BESTSELLER"],
               isActive: true,
               isFeatured: Math.random() > 0.8,
               viewCount: Math.floor(Math.random() * 500) + 50,
@@ -497,11 +965,11 @@ async function main() {
                   value: beden,
                   price: null,
                   stock: Math.floor(Math.random() * 20) + 5,
-                  sku: `${sku}-${beden.replace(/[^A-Z0-9]/g, '')}`
+                  sku: `${sku}-${beden.replace(/[^A-Z0-9]/g, "")}`,
                 });
               });
             }
-            
+
             // Renk varyantı ekle
             productVariants.push({
               productSlug: slug,
@@ -509,7 +977,7 @@ async function main() {
               value: product.renk,
               price: null,
               stock: Math.floor(Math.random() * 30) + 10,
-              sku: `${sku}-CLR`
+              sku: `${sku}-CLR`,
             });
           }
         }
@@ -536,7 +1004,9 @@ async function main() {
     // Ürün varyantlarını ekle
     console.log("Ürün varyantları oluşturuluyor...");
     for (const variant of productVariants) {
-      const product = createdProducts.find((p) => p.slug === variant.productSlug);
+      const product = createdProducts.find(
+        (p) => p.slug === variant.productSlug
+      );
       if (product) {
         try {
           await prisma.productVariant.upsert({
@@ -545,7 +1015,7 @@ async function main() {
                 productId: product.id,
                 name: variant.name,
                 value: variant.value,
-              }
+              },
             },
             update: {
               price: variant.price,
@@ -561,9 +1031,13 @@ async function main() {
               sku: variant.sku,
             },
           });
-          console.log(`✅ Varyant oluşturuldu: ${product.title} - ${variant.name}: ${variant.value}`);
+          console.log(
+            `✅ Varyant oluşturuldu: ${product.title} - ${variant.name}: ${variant.value}`
+          );
         } catch (error) {
-          console.log(`⚠️ Varyant atlandı (zaten mevcut): ${product.title} - ${variant.name}: ${variant.value}`);
+          console.log(
+            `⚠️ Varyant atlandı (zaten mevcut): ${product.title} - ${variant.name}: ${variant.value}`
+          );
         }
       }
     }
@@ -631,7 +1105,6 @@ async function main() {
     console.log(`- ${createdProducts.length} ürün`);
     console.log(`- ${productVariants.length} ürün varyantı`);
     console.log(`- ${coupons.length} kupon`);
-
   } catch (error) {
     console.error("❌ Seeding hatası:", error);
     throw error;
@@ -643,4 +1116,4 @@ async function main() {
 main().catch((e) => {
   console.error(e);
   process.exit(1);
-}); 
+});

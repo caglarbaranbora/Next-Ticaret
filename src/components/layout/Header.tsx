@@ -17,8 +17,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+  navigationMenuTriggerStyle,
+} from "@/components/ui/navigation-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
   User,
   LogOut,
@@ -399,58 +409,229 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Secondary Navigation - Categories */}
+      {/* Secondary Navigation - Categories with Dropdown */}
       <nav className="bg-blue-700 dark:bg-blue-800 border-t border-blue-500 dark:border-blue-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center h-10 space-x-6 overflow-x-auto">
-            <Link
-              href="/products"
-              className="text-white hover:text-blue-100 text-sm font-medium whitespace-nowrap"
-            >
-              Tüm Kategoriler
-            </Link>
-            <Link
-              href="/products/category/kadin-giyim"
-              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-            >
-              Kadın Giyim
-            </Link>
-            <Link
-              href="/products/category/erkek-giyim"
-              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-            >
-              Erkek Giyim
-            </Link>
-            <Link
-              href="/products/category/elbise"
-              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-            >
-              Elbise
-            </Link>
-            <Link
-              href="/products/category/t-shirt"
-              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-            >
-              T-Shirt
-            </Link>
-            <Link
-              href="/products/category/pantolon"
-              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-            >
-              Pantolon
-            </Link>
-            <Link
-              href="/products/category/ayakkabi"
-              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-            >
-              Ayakkabı
-            </Link>
-            <Link
-              href="/deals"
-              className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-            >
-              Günün Fırsatları
-            </Link>
+          <div className="flex items-center h-12">
+            <NavigationMenu className="hidden lg:flex">
+              <NavigationMenuList className="flex items-center space-x-1">
+                <NavigationMenuItem>
+                  <Link href="/products" legacyBehavior passHref>
+                    <NavigationMenuLink
+                      className={cn(
+                        navigationMenuTriggerStyle(),
+                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
+                      )}
+                    >
+                      Tüm Kategoriler
+                    </NavigationMenuLink>
+                  </Link>
+                </NavigationMenuItem>
+
+                {/* Kadın Giyim with Dropdown */}
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger
+                    className={cn(
+                      navigationMenuTriggerStyle(),
+                      "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
+                    )}
+                  >
+                    <Link
+                      href="/products/category/kadin-giyim"
+                      className="flex items-center"
+                    >
+                      Kadın Giyim
+                    </Link>
+                  </NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <div className="w-[800px] p-4">
+                      <div className="grid grid-cols-3 gap-6">
+                        {categories
+                          .find((cat) => cat.slug === "kadin-giyim")
+                          ?.children?.map((subCategory) => (
+                            <div key={subCategory.id} className="space-y-3">
+                              <Link
+                                href={`/products/category/${subCategory.slug}`}
+                                className="block text-sm font-semibold text-gray-900 hover:text-blue-600 border-b border-gray-200 pb-2"
+                              >
+                                {subCategory.name}
+                              </Link>
+                              <div className="space-y-1">
+                                {subCategory.children?.map((detailCategory) => (
+                                  <Link
+                                    key={detailCategory.id}
+                                    href={`/products/category/${detailCategory.slug}`}
+                                    className="block text-sm text-gray-600 hover:text-blue-600 hover:bg-gray-50 rounded px-2 py-1 transition-colors"
+                                  >
+                                    {detailCategory.name}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+
+                {/* Erkek Giyim with Dropdown */}
+                <NavigationMenuItem>
+                  <NavigationMenuTrigger
+                    className={cn(
+                      navigationMenuTriggerStyle(),
+                      "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
+                    )}
+                  >
+                    <Link
+                      href="/products/category/erkek-giyim"
+                      className="flex items-center"
+                    >
+                      Erkek Giyim
+                    </Link>
+                  </NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <div className="w-[800px] p-4">
+                      <div className="grid grid-cols-3 gap-6">
+                        {categories
+                          .find((cat) => cat.slug === "erkek-giyim")
+                          ?.children?.map((subCategory) => (
+                            <div key={subCategory.id} className="space-y-3">
+                              <Link
+                                href={`/products/category/${subCategory.slug}`}
+                                className="block text-sm font-semibold text-gray-900 hover:text-blue-600 border-b border-gray-200 pb-2"
+                              >
+                                {subCategory.name}
+                              </Link>
+                              <div className="space-y-1">
+                                {subCategory.children?.map((detailCategory) => (
+                                  <Link
+                                    key={detailCategory.id}
+                                    href={`/products/category/${detailCategory.slug}`}
+                                    className="block text-sm text-gray-600 hover:text-blue-600 hover:bg-gray-50 rounded px-2 py-1 transition-colors"
+                                  >
+                                    {detailCategory.name}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+
+                {/* Direct category links */}
+                <NavigationMenuItem>
+                  <Link
+                    href="/products/category/tisort"
+                    legacyBehavior
+                    passHref
+                  >
+                    <NavigationMenuLink
+                      className={cn(
+                        navigationMenuTriggerStyle(),
+                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
+                      )}
+                    >
+                      T-Shirt
+                    </NavigationMenuLink>
+                  </Link>
+                </NavigationMenuItem>
+
+                <NavigationMenuItem>
+                  <Link
+                    href="/products/category/pantolon"
+                    legacyBehavior
+                    passHref
+                  >
+                    <NavigationMenuLink
+                      className={cn(
+                        navigationMenuTriggerStyle(),
+                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
+                      )}
+                    >
+                      Pantolon
+                    </NavigationMenuLink>
+                  </Link>
+                </NavigationMenuItem>
+
+                <NavigationMenuItem>
+                  <Link
+                    href="/products/category/ayakkabi"
+                    legacyBehavior
+                    passHref
+                  >
+                    <NavigationMenuLink
+                      className={cn(
+                        navigationMenuTriggerStyle(),
+                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
+                      )}
+                    >
+                      Ayakkabı
+                    </NavigationMenuLink>
+                  </Link>
+                </NavigationMenuItem>
+
+                <NavigationMenuItem>
+                  <Link href="/deals" legacyBehavior passHref>
+                    <NavigationMenuLink
+                      className={cn(
+                        navigationMenuTriggerStyle(),
+                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
+                      )}
+                    >
+                      Günün Fırsatları
+                    </NavigationMenuLink>
+                  </Link>
+                </NavigationMenuItem>
+              </NavigationMenuList>
+            </NavigationMenu>
+
+            {/* Mobile horizontal scroll */}
+            <div className="lg:hidden flex items-center space-x-6 overflow-x-auto">
+              <Link
+                href="/products"
+                className="text-white hover:text-blue-100 text-sm font-medium whitespace-nowrap"
+              >
+                Tüm Kategoriler
+              </Link>
+              <Link
+                href="/products/category/kadin-giyim"
+                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+              >
+                Kadın Giyim
+              </Link>
+              <Link
+                href="/products/category/erkek-giyim"
+                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+              >
+                Erkek Giyim
+              </Link>
+              <Link
+                href="/products/category/tisort"
+                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+              >
+                T-Shirt
+              </Link>
+              <Link
+                href="/products/category/pantolon"
+                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+              >
+                Pantolon
+              </Link>
+              <Link
+                href="/products/category/ayakkabi"
+                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+              >
+                Ayakkabı
+              </Link>
+              <Link
+                href="/deals"
+                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
+              >
+                Günün Fırsatları
+              </Link>
+            </div>
           </div>
         </div>
       </nav>
@@ -487,39 +668,104 @@ export default function Header() {
 
             <Link
               href="/products"
-              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 font-medium"
+              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 font-medium border-b border-gray-200 dark:border-gray-700 pb-3 mb-3"
               onClick={() => setMobileMenuOpen(false)}
             >
               Tüm Kategoriler
             </Link>
-            <Link
-              href="/products/category/kadin-giyim"
-              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Kadın Giyim
-            </Link>
-            <Link
-              href="/products/category/erkek-giyim"
-              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Erkek Giyim
-            </Link>
-            <Link
-              href="/products/category/elbise"
-              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Elbise
-            </Link>
-            <Link
-              href="/deals"
-              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Günün Fırsatları
-            </Link>
+
+            {/* Kadın Giyim kategorileri */}
+            <div className="mb-4">
+              <Link
+                href="/products/category/kadin-giyim"
+                className="block text-gray-900 dark:text-white font-semibold text-lg mb-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Kadın Giyim
+              </Link>
+              <div className="ml-4 space-y-1">
+                {categories
+                  .find((cat) => cat.slug === "kadin-giyim")
+                  ?.children?.map((subCategory) => (
+                    <div key={subCategory.id} className="mb-3">
+                      <Link
+                        href={`/products/category/${subCategory.slug}`}
+                        className="block text-gray-700 dark:text-gray-300 font-medium text-sm mb-1"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        {subCategory.name}
+                      </Link>
+                      <div className="ml-4 space-y-1">
+                        {subCategory.children?.map((detailCategory) => (
+                          <Link
+                            key={detailCategory.id}
+                            href={`/products/category/${detailCategory.slug}`}
+                            className="block text-gray-600 dark:text-gray-400 text-sm hover:text-blue-600 dark:hover:text-blue-400"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            {detailCategory.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+
+            {/* Erkek Giyim kategorileri */}
+            <div className="mb-4">
+              <Link
+                href="/products/category/erkek-giyim"
+                className="block text-gray-900 dark:text-white font-semibold text-lg mb-2"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Erkek Giyim
+              </Link>
+              <div className="ml-4 space-y-1">
+                {categories
+                  .find((cat) => cat.slug === "erkek-giyim")
+                  ?.children?.map((subCategory) => (
+                    <div key={subCategory.id} className="mb-3">
+                      <Link
+                        href={`/products/category/${subCategory.slug}`}
+                        className="block text-gray-700 dark:text-gray-300 font-medium text-sm mb-1"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        {subCategory.name}
+                      </Link>
+                      <div className="ml-4 space-y-1">
+                        {subCategory.children?.map((detailCategory) => (
+                          <Link
+                            key={detailCategory.id}
+                            href={`/products/category/${detailCategory.slug}`}
+                            className="block text-gray-600 dark:text-gray-400 text-sm hover:text-blue-600 dark:hover:text-blue-400"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            {detailCategory.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+
+            <div className="border-t border-gray-200 dark:border-gray-700 pt-3 space-y-2">
+              <Link
+                href="/products/category/tisort"
+                className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                T-Shirt
+              </Link>
+              <Link
+                href="/deals"
+                className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Günün Fırsatları
+              </Link>
+            </div>
 
             {!user && (
               <div className="pt-3 border-t border-gray-200 dark:border-gray-700 space-y-2">

@@ -135,7 +135,7 @@ export default function Home() {
       name: "T-Shirt",
       image:
         "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=150&h=150&fit=crop",
-      href: "/products/category/t-shirt",
+      href: "/products/category/tisort",
     },
     {
       name: "Pantolon",

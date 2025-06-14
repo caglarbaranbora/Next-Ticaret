@@ -33,39 +33,163 @@ export async function GET(request: NextRequest) {
 
     // Category filter - ayrıca alt kategorileri de dahil et
     if (category) {
-      // Kategoriyi ve alt kategorilerini bul
-      const categoryData = await prisma.category.findUnique({
-        where: { slug: category },
-        include: {
-          children: {
-            include: {
-              children: true // 3 seviye derinlik
-            }
-          }
-        }
-      });
-
-      if (categoryData) {
-        // Kategori ID'lerini topla
-        const categoryIds = [categoryData.id];
-        
-        // Alt kategorileri ekle
-        categoryData.children.forEach(child => {
-          categoryIds.push(child.id);
-          // Alt kategorilerin çocuklarını da ekle
-          if (child.children) {
-            child.children.forEach(grandChild => {
-              categoryIds.push(grandChild.id);
-            });
-          }
+      // Özel kategori durumları için kontrol
+      if (category === "tisort" || category === "t-shirt") {
+        // T-shirt araması için hem erkek hem kadın tişörtlerini bul
+        const tshirtCategories = await prisma.category.findMany({
+          where: {
+            OR: [{ slug: "erkek-tisort" }, { slug: "kadin-tisort" }],
+            isActive: true,
+          },
         });
 
-        where.categoryId = {
-          in: categoryIds
-        };
+        if (tshirtCategories.length > 0) {
+          where.categoryId = {
+            in: tshirtCategories.map((cat) => cat.id),
+          };
+        }
+      } else if (category === "pantolon") {
+        // Pantolon araması için hem erkek hem kadın pantolonlarını bul
+        const pantolonCategories = await prisma.category.findMany({
+          where: {
+            OR: [
+              { slug: "erkek-pantolon" },
+              { slug: "kadin-pantolon" },
+              { slug: "erkek-kot-pantolon" },
+              { slug: "kadin-kot-pantolon" },
+            ],
+            isActive: true,
+          },
+        });
+
+        if (pantolonCategories.length > 0) {
+          where.categoryId = {
+            in: pantolonCategories.map((cat) => cat.id),
+          };
+        }
+      } else if (category === "ayakkabi") {
+        // Ayakkabı araması için hem erkek hem kadın ayakkabılarını bul
+        const ayakkabiCategories = await prisma.category.findMany({
+          where: {
+            OR: [
+              { slug: "erkek-ayakkabi" },
+              { slug: "kadin-ayakkabi" },
+              { slug: "erkek-spor-ayakkabi" },
+              { slug: "kadin-spor-ayakkabi" },
+              { slug: "erkek-gunluk-ayakkabi" },
+              { slug: "kadin-gunluk-ayakkabi" },
+              { slug: "erkek-klasik-ayakkabi" },
+              { slug: "kadin-topuklu-ayakkabi" },
+            ],
+            isActive: true,
+          },
+        });
+
+        if (ayakkabiCategories.length > 0) {
+          where.categoryId = {
+            in: ayakkabiCategories.map((cat) => cat.id),
+          };
+        }
+      } else if (category === "gomlek") {
+        // Gömlek araması için hem erkek hem kadın gömleklerini bul
+        const gomlekCategories = await prisma.category.findMany({
+          where: {
+            OR: [
+              { slug: "erkek-gomlek" },
+              { slug: "kadin-gomlek" },
+              { slug: "kadin-bluz" },
+            ],
+            isActive: true,
+          },
+        });
+
+        if (gomlekCategories.length > 0) {
+          where.categoryId = {
+            in: gomlekCategories.map((cat) => cat.id),
+          };
+        }
+      } else if (category === "elbise") {
+        // Elbise araması için kadın elbise kategorilerini bul
+        const elbiseCategories = await prisma.category.findMany({
+          where: {
+            OR: [
+              { slug: "kadin-elbise" },
+              { slug: "kadin-abiye-elbise" },
+              { slug: "kadin-elbise-tulum" },
+            ],
+            isActive: true,
+          },
+        });
+
+        if (elbiseCategories.length > 0) {
+          where.categoryId = {
+            in: elbiseCategories.map((cat) => cat.id),
+          };
+        }
+      } else if (category === "aksesuar") {
+        // Aksesuar araması için hem erkek hem kadın aksesuarlarını bul
+        const aksesuarCategories = await prisma.category.findMany({
+          where: {
+            OR: [
+              { slug: "erkek-aksesuar" },
+              { slug: "kadin-aksesuar" },
+              { slug: "erkek-kravat" },
+              { slug: "erkek-papyon" },
+              { slug: "erkek-kemer" },
+              { slug: "erkek-sapka" },
+              { slug: "erkek-eldiven" },
+              { slug: "erkek-atki" },
+              { slug: "kadin-sapka" },
+              { slug: "kadin-atki" },
+              { slug: "kadin-eldiven" },
+              { slug: "kadin-kemer" },
+              { slug: "kadin-canta" },
+              { slug: "kadin-taki" },
+            ],
+            isActive: true,
+          },
+        });
+
+        if (aksesuarCategories.length > 0) {
+          where.categoryId = {
+            in: aksesuarCategories.map((cat) => cat.id),
+          };
+        }
       } else {
-        // Kategori bulunamadıysa boş sonuç döndür
-        where.categoryId = "non-existent";
+        // Normal kategori araması
+        const categoryData = await prisma.category.findUnique({
+          where: { slug: category },
+          include: {
+            children: {
+              include: {
+                children: true, // 3 seviye derinlik
+              },
+            },
+          },
+        });
+
+        if (categoryData) {
+          // Kategori ID'lerini topla
+          const categoryIds = [categoryData.id];
+
+          // Alt kategorileri ekle
+          categoryData.children.forEach((child) => {
+            categoryIds.push(child.id);
+            // Alt kategorilerin çocuklarını da ekle
+            if (child.children) {
+              child.children.forEach((grandChild) => {
+                categoryIds.push(grandChild.id);
+              });
+            }
+          });
+
+          where.categoryId = {
+            in: categoryIds,
+          };
+        } else {
+          // Kategori bulunamadıysa boş sonuç döndür
+          where.categoryId = "non-existent";
+        }
       }
     }
 
