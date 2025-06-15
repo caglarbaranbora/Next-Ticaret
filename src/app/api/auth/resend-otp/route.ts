@@ -18,7 +18,8 @@ export async function POST(request: NextRequest) {
       where: { email: email.toLowerCase() },
       select: {
         id: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         email: true,
         emailVerified: true,
         isActive: true,
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
 
     // Send OTP email
     try {
-      const emailSent = await sendOTPEmail(user.email, user.name, otpCode);
+      const emailSent = await sendOTPEmail(user.email, user.firstName, otpCode);
 
       if (!emailSent) {
         console.error("Failed to send OTP email to:", user.email);

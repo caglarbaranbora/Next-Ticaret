@@ -9,43 +9,35 @@ export async function POST(request: NextRequest) {
     const { token } = await request.json();
 
     if (!token) {
-      return apiError("Doğrulama token'ı gereklidir", 400);
+      return apiError("Doğrulama kodu gereklidir", 400);
     }
 
-    // Find user with verification token
+    // Find user by verification token
     const user = await prisma.user.findFirst({
       where: {
-        emailVerificationToken: token,
-        isActive: true,
+        otpCode: token,
       },
     });
 
     if (!user) {
-      return apiError("Geçersiz doğrulama token'ı", 400);
+      return apiError("Geçersiz veya süresi dolmuş doğrulama kodu", 400);
     }
 
-    if (user.emailVerified) {
-      return apiResponse({
-        message: "E-posta adresi zaten doğrulanmış.",
-      });
-    }
-
-    // Verify user email
+    // Update user email verification status
     await prisma.user.update({
       where: { id: user.id },
       data: {
         emailVerified: true,
-        emailVerificationToken: null,
+        otpCode: null,
       },
     });
 
     return apiResponse({
-      message:
-        "E-posta adresiniz başarıyla doğrulandı. Artık hesabınızı kullanabilirsiniz.",
+      message: "E-posta başarıyla doğrulandı",
     });
   } catch (error) {
     console.error("Email verification error:", error);
-    return apiError("Bir hata oluştu. Lütfen tekrar deneyin.", 500);
+    return apiError("E-posta doğrulama hatası", 500);
   }
 }
 
@@ -62,13 +54,13 @@ export async function GET(request: NextRequest) {
     // Find user with verification token
     const user = await prisma.user.findFirst({
       where: {
-        emailVerificationToken: token,
+        otpCode: token,
         isActive: true,
       },
     });
 
     if (!user) {
-      return apiError("Geçersiz doğrulama token'ı", 400);
+      return apiError("Geçersiz veya süresi dolmuş doğrulama kodu", 400);
     }
 
     if (user.emailVerified) {
@@ -83,7 +75,7 @@ export async function GET(request: NextRequest) {
       where: { id: user.id },
       data: {
         emailVerified: true,
-        emailVerificationToken: null,
+        otpCode: null,
       },
     });
 

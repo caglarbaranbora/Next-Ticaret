@@ -248,7 +248,8 @@ async function sendOrderInvoiceEmail(orderId: string): Promise<void> {
       include: {
         user: {
           select: {
-            name: true,
+            firstName: true,
+            lastName: true,
             email: true,
           },
         },
@@ -287,7 +288,9 @@ async function sendOrderInvoiceEmail(orderId: string): Promise<void> {
         </div>
 
         <div style="margin-bottom: 30px;">
-          <h3 style="color: #333;">Sayın ${order.user.name},</h3>
+          <h3 style="color: #333;">Sayın ${order.user.firstName} ${
+      order.user.lastName
+    },</h3>
           <p>Siparişiniz başarıyla alınmıştır. Fatura detayları aşağıdadır:</p>
         </div>
 

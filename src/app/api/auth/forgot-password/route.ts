@@ -19,7 +19,8 @@ export async function POST(request: NextRequest) {
       where: { email },
       select: {
         id: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         email: true,
         isActive: true,
       },
@@ -41,15 +42,15 @@ export async function POST(request: NextRequest) {
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        passwordResetToken: resetToken,
-        passwordResetExpires: resetExpires,
+        otpCode: resetToken,
+        otpExpires: resetExpires,
       },
     });
 
     // Send reset email
     const emailSent = await sendPasswordResetEmail(
       user.email,
-      user.name,
+      user.firstName + " " + user.lastName,
       resetToken
     );
 

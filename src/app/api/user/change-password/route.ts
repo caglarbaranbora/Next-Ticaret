@@ -65,8 +65,6 @@ export async function POST(request: NextRequest) {
       where: { id: user.id },
       data: {
         password: hashedNewPassword,
-        loginAttempts: 0, // Reset login attempts
-        lockedUntil: null,
       },
     });
 

@@ -29,7 +29,6 @@ export async function POST(
       include: {
         user: {
           select: {
-            name: true,
             email: true,
           },
         },
@@ -117,7 +116,7 @@ async function sendInvoiceEmail(order: any): Promise<void> {
       </div>
 
       <div style="margin-bottom: 30px;">
-        <h3 style="color: #333;">Sayın ${order.user.name},</h3>
+        <h3 style="color: #333;">Sayın Müşterimiz,</h3>
         <p>Siparişinizin faturası ektedir. Fatura detayları aşağıdadır:</p>
       </div>
 
@@ -199,7 +198,7 @@ async function sendTrackingEmail(order: any): Promise<void> {
       </div>
 
       <div style="margin-bottom: 30px;">
-        <h3 style="color: #333;">Sayın ${order.user.name},</h3>
+        <h3 style="color: #333;">Sayın Müşterimiz,</h3>
         <p>Sipariş numarası <strong>${
           order.orderNumber
         }</strong> olan siparişiniz kargoya verilmiştir.</p>
@@ -274,7 +273,7 @@ async function sendStatusUpdateEmail(order: any): Promise<void> {
       </div>
 
       <div style="margin-bottom: 30px;">
-        <h3 style="color: #333;">Sayın ${order.user.name},</h3>
+        <h3 style="color: #333;">Sayın Müşterimiz,</h3>
         <p>Sipariş numarası <strong>${order.orderNumber}</strong> olan siparişinizin durumu güncellendi.</p>
       </div>
 

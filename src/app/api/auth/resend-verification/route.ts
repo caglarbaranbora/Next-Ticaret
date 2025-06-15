@@ -18,7 +18,8 @@ export async function POST(request: NextRequest) {
       where: { email },
       select: {
         id: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         email: true,
         emailVerified: true,
         isActive: true,
@@ -45,14 +46,14 @@ export async function POST(request: NextRequest) {
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        emailVerificationToken: verificationToken,
+        otpCode: verificationToken,
       },
     });
 
     // Send verification email
     const emailSent = await sendVerificationEmail(
       user.email,
-      user.name,
+      user.firstName,
       verificationToken
     );
 

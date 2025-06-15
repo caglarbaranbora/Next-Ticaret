@@ -25,7 +25,6 @@ export async function GET(
         user: {
           select: {
             id: true,
-            name: true,
             email: true,
           },
         },
@@ -106,7 +105,6 @@ export async function PUT(
         user: {
           select: {
             id: true,
-            name: true,
             email: true,
           },
         },
@@ -127,7 +125,6 @@ export async function PUT(
         user: {
           select: {
             id: true,
-            name: true,
             email: true,
           },
         },
@@ -204,7 +201,7 @@ async function sendOrderStatusUpdateEmail(order: any): Promise<void> {
         </div>
 
         <div style="margin-bottom: 30px;">
-          <h3 style="color: #333;">Sayın ${order.user.name},</h3>
+          <h3 style="color: #333;">Sayın Müşterimiz,</h3>
           <p>Sipariş numarası <strong>${
             order.orderNumber
           }</strong> olan siparişinizin durumu güncellendi.</p>

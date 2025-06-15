@@ -60,7 +60,9 @@ export async function POST(request: NextRequest) {
       user: {
         id: user.id,
         email: user.email,
-        name: user.name || user.email.split("@")[0],
+        name:
+          (user.firstName + " " + user.lastName).trim() ||
+          user.email.split("@")[0],
         role: user.role,
         emailVerified: user.emailVerified,
         isActive: user.isActive,

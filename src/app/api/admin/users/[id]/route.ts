@@ -135,14 +135,12 @@ export async function PUT(
       data: {
         isActive: isActive !== undefined ? Boolean(isActive) : undefined,
         role: role || undefined,
-        // Reset login attempts if activating user
-        loginAttempts: isActive === true ? 0 : undefined,
-        lockedUntil: isActive === true ? null : undefined,
       },
       select: {
         id: true,
         email: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         role: true,
         isActive: true,
         emailVerified: true,
@@ -250,7 +248,8 @@ export async function PATCH(
       },
       select: {
         id: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         email: true,
         role: true,
         isActive: true,

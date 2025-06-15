@@ -1,9 +1,9 @@
 import { NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import {
-  hashPassword,
   apiResponse,
   apiError,
+  hashPassword,
   isValidPassword,
 } from "@/lib/utils";
 
@@ -11,25 +11,25 @@ const prisma = new PrismaClient();
 
 export async function POST(request: NextRequest) {
   try {
-    const { token, password, confirmPassword } = await request.json();
+    const { token, password } = await request.json();
 
-    if (!token || !password || !confirmPassword) {
-      return apiError("Tüm alanlar gereklidir", 400);
+    if (!token || !password) {
+      return apiError("Token ve yeni şifre gereklidir", 400);
     }
 
-    if (password !== confirmPassword) {
-      return apiError("Şifreler eşleşmiyor", 400);
-    }
-
+    // Validate password strength
     if (!isValidPassword(password)) {
-      return apiError("Şifre en az 8 karakter olmalıdır", 400);
+      return apiError(
+        "Şifre en az 8 karakter olmalı ve büyük harf, küçük harf, rakam içermelidir",
+        400
+      );
     }
 
     // Find user with valid reset token
     const user = await prisma.user.findFirst({
       where: {
-        passwordResetToken: token,
-        passwordResetExpires: {
+        otpCode: token,
+        otpExpires: {
           gte: new Date(),
         },
         isActive: true,
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (!user) {
-      return apiError("Geçersiz veya süresi dolmuş token", 400);
+      return apiError("Geçersiz veya süresi dolmuş sıfırlama kodu", 400);
     }
 
     // Hash new password
@@ -48,10 +48,8 @@ export async function POST(request: NextRequest) {
       where: { id: user.id },
       data: {
         password: hashedPassword,
-        passwordResetToken: null,
-        passwordResetExpires: null,
-        loginAttempts: 0, // Reset login attempts
-        lockedUntil: null, // Remove account lock if any
+        otpCode: null,
+        otpExpires: null,
       },
     });
 

@@ -18,7 +18,8 @@ export async function GET() {
       select: {
         id: true,
         email: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         role: true,
         emailVerified: true,
         lastLoginAt: true,
@@ -41,15 +42,16 @@ export async function PUT(request: NextRequest) {
       return apiError("Giriş yapmanız gerekiyor", 401);
     }
 
-    const { name, email } = await request.json();
+    const { firstName, lastName, email } = await request.json();
 
     // Validation
-    if (!name || !email) {
-      return apiError("Ad soyad ve e-posta zorunludur", 400);
+    if (!firstName || !lastName || !email) {
+      return apiError("Ad, soyad ve e-posta zorunludur", 400);
     }
 
     // Sanitize inputs
-    const sanitizedName = sanitizeHtml(name.trim());
+    const sanitizedFirstName = sanitizeHtml(firstName.trim());
+    const sanitizedLastName = sanitizeHtml(lastName.trim());
     const sanitizedEmail = sanitizeHtml(email.trim()).toLowerCase();
 
     // Validate email format
@@ -73,7 +75,8 @@ export async function PUT(request: NextRequest) {
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: {
-        name: sanitizedName,
+        firstName: sanitizedFirstName,
+        lastName: sanitizedLastName,
         email: sanitizedEmail,
         // If email changed, mark as unverified
         emailVerified:
@@ -82,7 +85,8 @@ export async function PUT(request: NextRequest) {
       select: {
         id: true,
         email: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         role: true,
         emailVerified: true,
         isActive: true,
