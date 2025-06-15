@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useTheme } from "next-themes";
 import { useAuthStore } from "@/store/authStore";
 import { useFavoritesStore } from "@/store/favoritesStore";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { CartIcon } from "@/components/cart/CartIcon";
 import { SearchBar } from "@/components/search/SearchBar";
 import {
   DropdownMenu,
@@ -18,14 +18,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -41,8 +39,12 @@ import {
   Shield,
   Menu,
   X,
-  ChevronDown,
+  Search,
+  ShoppingBag,
   Globe,
+  CreditCard,
+  MapPin,
+  Calendar,
 } from "lucide-react";
 
 interface Category {
@@ -50,17 +52,25 @@ interface Category {
   name: string;
   slug: string;
   children?: Category[];
+  parentId?: string;
 }
 
 export default function Header() {
   const { user, logout, checkAuth, isLoading } = useAuthStore();
   const { getTotalItems } = useFavoritesStore();
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
   const [mounted, setMounted] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [currentLanguage, setCurrentLanguage] = useState("TR");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(0);
+  const [favoriteCount, setFavoriteCount] = useState(0);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+
+  // Ana sayfa kontrolü
+  const isHomePage = pathname === "/";
 
   // Sayfalar listesi - header'ın gizleneceği sayfalar
   const hideHeaderPaths = [
@@ -82,7 +92,35 @@ export default function Header() {
     setMounted(true);
     checkAuth();
     fetchCategories();
-  }, [checkAuth]);
+
+    // Ana sayfaya gidildiğinde en üste scroll
+    if (isHomePage) {
+      window.scrollTo(0, 0);
+    }
+
+    // Sepet sayısını localStorage'dan al
+    const cart = JSON.parse(localStorage.getItem("cart") || "[]");
+    setCartCount(
+      cart.reduce((total: number, item: any) => total + item.quantity, 0)
+    );
+
+    // Favori sayısını store'dan al
+    setFavoriteCount(getTotalItems());
+
+    // Scroll event listener - sadece ana sayfa için
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY;
+      if (isHomePage) {
+        setScrolled(scrollPosition > 100);
+      } else {
+        setScrolled(true); // Diğer sayfalarda her zaman scrolled görünüm
+      }
+    };
+
+    handleScroll(); // İlk yüklemede çalıştır
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [checkAuth, getTotalItems, isHomePage]);
 
   const fetchCategories = async () => {
     try {
@@ -104,16 +142,16 @@ export default function Header() {
   // Prevent hydration mismatch
   if (!mounted) {
     return (
-      <header className="bg-blue-600 dark:bg-blue-700">
+      <header className="bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold text-white">
-                NextTicaret
+              <Link href="/" className="text-2xl font-bold text-black">
+                secrète
               </Link>
             </div>
             <div className="flex items-center space-x-4">
-              <div className="w-8 h-8 bg-blue-500 rounded animate-pulse"></div>
+              <div className="w-8 h-8 bg-gray-200 rounded animate-pulse"></div>
             </div>
           </div>
         </div>
@@ -138,649 +176,464 @@ export default function Header() {
       .slice(0, 2);
   };
 
-  const toggleTheme = () => {
-    if (!mounted) return;
-    setTheme(theme === "light" ? "dark" : "light");
+  // Ana kategorileri dinamik olarak oluştur
+  const getMainCategories = () => {
+    return [
+      {
+        name: "WOMEN",
+        href: `/products?gender=women`,
+      },
+      {
+        name: "MEN",
+        href: `/products?gender=men`,
+      },
+      {
+        name: "SHOES",
+        href: `/products?categories=erkek-ayakkabi,kadin-ayakkabi`,
+      },
+      {
+        name: "ACCESSORIES",
+        href: `/products?categories=erkek-aksesuar,kadin-aksesuar`,
+      },
+      {
+        name: "SALE",
+        href: `/products?sort=price_desc`,
+      },
+    ];
   };
 
-  const languages = [
-    { code: "TR", name: "Türkçe", flag: "🇹🇷" },
-    { code: "EN", name: "English", flag: "🇺🇸" },
-    { code: "DE", name: "Deutsch", flag: "🇩🇪" },
-    { code: "FR", name: "Français", flag: "🇫🇷" },
-  ];
+  const mainCategories = getMainCategories();
 
   return (
-    <div>
-      {/* Main Header */}
-      <header className="bg-blue-600 dark:bg-blue-700 sticky top-0 z-50">
+    <>
+      {/* Main Header*/}
+      <header
+        className={cn(
+          "sticky top-0 z-[100] transition-all duration-300",
+          scrolled || !isHomePage
+            ? "bg-white border-b border-gray-100"
+            : "bg-transparent"
+        )}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center h-16 gap-4">
-            {/* Logo */}
-            <Link
-              href="/"
-              className="text-xl font-bold text-white hover:text-blue-100 transition-colors min-w-fit"
-            >
-              NextTicaret
+          {/* Main Header Section */}
+          <div
+            className={cn(
+              "flex items-center justify-between transition-all duration-300",
+              isHomePage ? (scrolled ? "h-16 mt-0" : "h-32 mt-8") : "h-16 mt-0"
+            )}
+          >
+            {/* Left Side - Contact Us (only when scrolled or not home) */}
+            <div className="flex items-center">
+              {(scrolled || !isHomePage) && (
+                <Link
+                  href="/about"
+                  className="hidden lg:block text-xs font-medium text-black hover:text-gray-600 transition-colors tracking-[0.1em] uppercase"
+                >
+                  + About Us
+                </Link>
+              )}
+              <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="lg:hidden p-2 hover:bg-transparent"
+                  >
+                    <Menu
+                      className={cn(
+                        "h-5 w-5 transition-colors",
+                        scrolled || !isHomePage ? "text-black" : "text-white"
+                      )}
+                    />
+                  </Button>
+                </SheetTrigger>
+              </Sheet>
+            </div>
+
+            {/* Center - Logo */}
+            <Link href="/" className="flex items-center">
+              <Image
+                src={
+                  scrolled || !isHomePage
+                    ? "/assets/images/secrete.png"
+                    : "/assets/images/secreteWhite.png"
+                }
+                alt="secrète"
+                width={isHomePage && !scrolled ? 600 : 120}
+                height={isHomePage && !scrolled ? 200 : 40}
+                className="transition-all duration-300"
+                priority
+              />
             </Link>
 
-            {/* Language Selector */}
-            <div className="hidden lg:flex">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800 px-2"
-                  >
-                    <Globe className="h-4 w-4 mr-1" />
-                    <div className="flex items-center gap-1">
-                      <span className="text-sm">
-                        {
-                          languages.find((l) => l.code === currentLanguage)
-                            ?.flag
-                        }
-                      </span>
-                      <span className="text-sm font-medium">
-                        {currentLanguage}
-                      </span>
-                      <ChevronDown className="h-3 w-3" />
-                    </div>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="start"
-                  className="bg-white dark:bg-gray-800"
+            {/* Right Side - Actions */}
+            <div className="flex items-center space-x-1">
+              {/* Shopping Bag */}
+              <Link href="/cart" className="relative">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="p-2 hover:bg-transparent"
                 >
-                  {languages.map((lang) => (
-                    <DropdownMenuItem
-                      key={lang.code}
-                      onClick={() => setCurrentLanguage(lang.code)}
-                      className="flex items-center gap-2 cursor-pointer"
-                    >
-                      <span>{lang.flag}</span>
-                      <span>{lang.name}</span>
-                      {currentLanguage === lang.code && (
-                        <span className="ml-auto text-blue-600">✓</span>
+                  <ShoppingBag
+                    className={cn(
+                      "h-4 w-4 transition-colors",
+                      scrolled || !isHomePage ? "text-black" : "text-white"
+                    )}
+                  />
+                  {cartCount > 0 && (
+                    <Badge
+                      className={cn(
+                        "absolute -top-1 -right-1 h-4 w-4 rounded-full p-0 text-xs text-[10px]",
+                        scrolled || !isHomePage
+                          ? "bg-black text-white"
+                          : "bg-white text-black"
                       )}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-
-            {/* Search Bar - Center */}
-            <div className="flex-1 max-w-2xl mx-4">
-              <SearchBar />
-            </div>
-
-            {/* Right side actions */}
-            <div className="flex items-center space-x-2">
-              {/* Theme Toggle */}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={toggleTheme}
-                className="w-9 h-9 px-0 text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800"
-                suppressHydrationWarning
-              >
-                {mounted && theme === "dark" ? (
-                  <Sun className="h-4 w-4" />
-                ) : (
-                  <Moon className="h-4 w-4" />
-                )}
-                <span className="sr-only">Temayı değiştir</span>
-              </Button>
+                    >
+                      {cartCount}
+                    </Badge>
+                  )}
+                </Button>
+              </Link>
 
               {/* User Account */}
-              {isLoading ? (
-                <div className="w-8 h-8 bg-blue-500 rounded-full animate-pulse"></div>
-              ) : user ? (
-                <div className="flex items-center space-x-2">
-                  {/* Wishlist */}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="relative text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800 px-2"
-                    asChild
-                  >
-                    <Link
-                      href="/favorites"
-                      className="flex flex-col items-center"
+              {user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="p-2 hover:bg-transparent"
                     >
-                      <Heart className="h-4 w-4" />
-                      <span className="text-xs">Favoriler</span>
-                      {getTotalItems() > 0 && (
-                        <Badge
-                          variant="destructive"
-                          className="absolute -top-1 -right-1 h-4 w-4 flex items-center justify-center text-xs p-0"
-                        >
-                          {getTotalItems()}
-                        </Badge>
-                      )}
-                    </Link>
-                  </Button>
-
-                  {/* Orders */}
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800 px-2"
-                    asChild
+                      <User
+                        className={cn(
+                          "h-4 w-4 transition-colors",
+                          scrolled || !isHomePage ? "text-black" : "text-white"
+                        )}
+                      />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-64 p-0 bg-white border border-gray-200"
                   >
-                    <Link href="/orders" className="flex flex-col items-center">
-                      <Package className="h-4 w-4" />
-                      <span className="text-xs">Siparişler</span>
-                    </Link>
-                  </Button>
+                    {/* Header */}
+                    <div className="p-4 border-b border-gray-100 bg-white">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium text-black uppercase tracking-[0.05em]">
+                          {user.name}
+                        </p>
+                        <p className="text-xs text-gray-500">{user.email}</p>
+                      </div>
+                    </div>
 
-                  {/* User Menu */}
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        className="text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800 px-2 h-12"
+                    {/* Menu Items */}
+                    <div className="p-2 bg-white">
+                      <DropdownMenuItem
+                        asChild
+                        className="p-3 cursor-pointer hover:bg-gray-50"
                       >
-                        <div className="flex flex-col items-start">
-                          <span className="text-xs">
-                            Merhaba, {user.name.split(" ")[0]}
-                          </span>
-                          <div className="flex items-center">
-                            <span className="text-sm font-semibold">
-                              Hesap & Listeler
-                            </span>
-                            <ChevronDown className="h-3 w-3 ml-1" />
-                          </div>
-                        </div>
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      className="w-56 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                      align="end"
-                      forceMount
-                    >
-                      <DropdownMenuLabel className="font-normal">
-                        <div className="flex flex-col space-y-1">
-                          <p className="text-sm font-medium leading-none text-gray-900 dark:text-gray-100">
-                            {user.name}
-                          </p>
-                          <p className="text-xs leading-none text-gray-600 dark:text-gray-400">
-                            {user.email}
-                          </p>
-                        </div>
-                      </DropdownMenuLabel>
-                      <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
-                      <DropdownMenuItem asChild>
-                        <Link
-                          href="/profile"
-                          className="flex items-center text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-                        >
-                          <User className="mr-2 h-4 w-4" />
-                          <span>Hesabım</span>
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
                         <Link
                           href="/orders"
-                          className="flex items-center text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+                          className="flex items-center w-full text-black hover:text-black"
                         >
-                          <Package className="mr-2 h-4 w-4" />
-                          <span>Siparişlerim</span>
+                          <Package className="mr-3 h-4 w-4 text-black" />
+                          <span className="text-sm uppercase tracking-[0.05em] text-black">
+                            MY ORDERS
+                          </span>
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
+
+                      <DropdownMenuItem
+                        asChild
+                        className="p-3 cursor-pointer hover:bg-gray-50"
+                      >
+                        <Link
+                          href="/profile"
+                          className="flex items-center w-full text-black hover:text-black"
+                        >
+                          <Settings className="mr-3 h-4 w-4 text-black" />
+                          <span className="text-sm uppercase tracking-[0.05em] text-black">
+                            ACCOUNT SETTINGS
+                          </span>
+                        </Link>
+                      </DropdownMenuItem>
+
+                      <DropdownMenuItem
+                        asChild
+                        className="p-3 cursor-pointer hover:bg-gray-50"
+                      >
+                        <Link
+                          href="/profile/addresses"
+                          className="flex items-center w-full text-black hover:text-black"
+                        >
+                          <MapPin className="mr-3 h-4 w-4 text-black" />
+                          <span className="text-sm uppercase tracking-[0.05em] text-black">
+                            ADDRESS BOOK
+                          </span>
+                        </Link>
+                      </DropdownMenuItem>
+
+                      <DropdownMenuItem
+                        asChild
+                        className="p-3 cursor-pointer hover:bg-gray-50"
+                      >
                         <Link
                           href="/favorites"
-                          className="flex items-center text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
+                          className="flex items-center w-full text-black hover:text-black"
                         >
-                          <Heart className="mr-2 h-4 w-4" />
-                          <span>Favorilerim</span>
+                          <Heart className="mr-3 h-4 w-4 text-black" />
+                          <span className="text-sm uppercase tracking-[0.05em] text-black">
+                            SAVED ITEMS
+                          </span>
                         </Link>
                       </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <Link
-                          href="/profile/settings"
-                          className="flex items-center text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-                        >
-                          <Settings className="mr-2 h-4 w-4" />
-                          <span>Ayarlar</span>
-                        </Link>
-                      </DropdownMenuItem>
-                      {/* Admin Panel Link - Sadece admin kullanıcılar için */}
+
                       {user.role === "ADMIN" && (
                         <>
-                          <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
-                          <DropdownMenuItem asChild>
+                          <DropdownMenuSeparator className="bg-gray-100" />
+                          <DropdownMenuItem
+                            asChild
+                            className="p-3 cursor-pointer hover:bg-gray-50"
+                          >
                             <Link
                               href="/admin"
-                              className="flex items-center text-blue-600 dark:text-blue-400"
+                              className="flex items-center w-full text-red-600 hover:text-red-700"
                             >
-                              <Shield className="mr-2 h-4 w-4" />
-                              <span>Admin Panel</span>
+                              <Shield className="mr-3 h-4 w-4" />
+                              <span className="text-sm uppercase tracking-[0.05em]">
+                                GO TO ADMIN
+                              </span>
                             </Link>
                           </DropdownMenuItem>
                         </>
                       )}
-                      <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
+
+                      {/* Sign Out Button */}
                       <DropdownMenuItem
+                        className="p-3 cursor-pointer hover:bg-gray-50"
                         onClick={handleLogout}
-                        className="text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"
                       >
-                        <LogOut className="mr-2 h-4 w-4" />
-                        <span>Çıkış Yap</span>
+                        <div className="flex items-center w-full text-red-600 hover:text-red-700">
+                          <LogOut className="mr-3 h-4 w-4" />
+                          <span className="text-sm uppercase tracking-[0.05em]">
+                            SIGN OUT
+                          </span>
+                        </div>
                       </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
+                    </div>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               ) : (
-                <div className="flex items-center space-x-2">
+                <Link href="/login">
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-white hover:text-blue-100 hover:bg-blue-700 dark:hover:bg-blue-800"
-                    asChild
+                    className="p-2 hover:bg-transparent"
                   >
-                    <Link href="/login" className="flex flex-col items-center">
-                      <User className="h-4 w-4" />
-                      <span className="text-xs">Giriş</span>
-                    </Link>
+                    <User
+                      className={cn(
+                        "h-4 w-4 transition-colors",
+                        scrolled || !isHomePage ? "text-black" : "text-white"
+                      )}
+                    />
                   </Button>
-                </div>
+                </Link>
               )}
 
-              {/* Cart */}
-              <CartIcon />
-
-              {/* Mobile Menu Button */}
+              {/* Search */}
               <Button
                 variant="ghost"
                 size="sm"
-                className="lg:hidden w-9 h-9 px-0 text-white hover:text-blue-100 hover:bg-blue-700"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 hover:bg-transparent"
+                onClick={() => setSearchOpen(!searchOpen)}
               >
-                {mobileMenuOpen ? (
-                  <X className="h-5 w-5" />
-                ) : (
-                  <Menu className="h-5 w-5" />
-                )}
+                <Search
+                  className={cn(
+                    "h-4 w-4 transition-colors",
+                    scrolled || !isHomePage ? "text-black" : "text-white"
+                  )}
+                />
               </Button>
+
+              {/* Menu for larger screens */}
+              {(scrolled || !isHomePage) && (
+                <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+                  <SheetTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="hidden lg:block p-2 hover:bg-transparent"
+                    >
+                      <span className="text-xs font-medium text-black tracking-[0.1em] uppercase">
+                        MENU
+                      </span>
+                    </Button>
+                  </SheetTrigger>
+                </Sheet>
+              )}
             </div>
           </div>
         </div>
+
+        {/* Search Bar Overlay */}
+        {searchOpen && (
+          <div className="absolute top-full left-0 right-0 z-40">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+              <div className="relative max-w-2xl mx-auto">
+                <input
+                  type="text"
+                  placeholder="Search"
+                  className="w-full px-0 py-3 text-lg bg-transparent text-black border-0 border-b border-gray-300 focus:outline-none focus:border-black placeholder-gray-500"
+                  autoFocus
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="absolute right-0 top-1/2 transform -translate-y-1/2 p-2 hover:bg-transparent"
+                  onClick={() => setSearchOpen(false)}
+                >
+                  <X className="h-4 w-4 text-white" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* Secondary Navigation - Categories with Dropdown */}
-      <nav className="bg-blue-700 dark:bg-blue-800 border-t border-blue-500 dark:border-blue-600">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center h-12">
-            <NavigationMenu className="hidden lg:flex">
-              <NavigationMenuList className="flex items-center space-x-1">
-                <NavigationMenuItem>
-                  <Link href="/products" legacyBehavior passHref>
-                    <NavigationMenuLink
-                      className={cn(
-                        navigationMenuTriggerStyle(),
-                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
-                      )}
-                    >
-                      Tüm Kategoriler
-                    </NavigationMenuLink>
-                  </Link>
-                </NavigationMenuItem>
+      {/* Sidebar Menu */}
+      <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+        <SheetContent side="right" className="w-80 p-0 bg-white z-[9999]">
+          <SheetHeader className="p-6 border-b border-gray-100 bg-white">
+            <SheetTitle className="text-lg font-medium text-black tracking-[0.1em] uppercase">
+              MENU
+            </SheetTitle>
+          </SheetHeader>
 
-                {/* Kadın Giyim with Dropdown */}
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger
-                    className={cn(
-                      navigationMenuTriggerStyle(),
-                      "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
-                    )}
-                  >
+          <div className="flex flex-col h-full bg-white">
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto p-6 bg-white">
+              <div className="space-y-8">
+                {/* Collections */}
+                <div>
+                  <h3 className="text-sm font-medium text-black mb-4 tracking-[0.1em] uppercase">
+                    Collections
+                  </h3>
+                  <div className="space-y-3">
+                    {mainCategories.map((category) => (
+                      <Link
+                        key={category.name}
+                        href={category.href}
+                        className="block text-sm text-black hover:text-gray-600 transition-colors tracking-[0.05em] uppercase"
+                        onClick={() => setSidebarOpen(false)}
+                      >
+                        {category.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Services */}
+                <div>
+                  <h3 className="text-sm font-medium text-black mb-4 tracking-[0.1em] uppercase">
+                    Services
+                  </h3>
+                  <div className="space-y-3">
                     <Link
-                      href="/products/category/kadin-giyim"
-                      className="flex items-center"
+                      href="/favorites"
+                      className="flex items-center text-sm text-black hover:text-gray-600 transition-colors tracking-[0.05em] uppercase"
+                      onClick={() => setSidebarOpen(false)}
                     >
-                      Kadın Giyim
+                      <Heart className="h-4 w-4 mr-2 text-black" />
+                      Favorites
+                      {favoriteCount > 0 && (
+                        <Badge className="ml-2 bg-black text-white text-xs">
+                          {favoriteCount}
+                        </Badge>
+                      )}
                     </Link>
-                  </NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <div className="w-[800px] p-4">
-                      <div className="grid grid-cols-3 gap-6">
-                        {categories
-                          .find((cat) => cat.slug === "kadin-giyim")
-                          ?.children?.map((subCategory) => (
-                            <div key={subCategory.id} className="space-y-3">
-                              <Link
-                                href={`/products/category/${subCategory.slug}`}
-                                className="block text-sm font-semibold text-gray-900 hover:text-blue-600 border-b border-gray-200 pb-2"
-                              >
-                                {subCategory.name}
-                              </Link>
-                              <div className="space-y-1">
-                                {subCategory.children?.map((detailCategory) => (
-                                  <Link
-                                    key={detailCategory.id}
-                                    href={`/products/category/${detailCategory.slug}`}
-                                    className="block text-sm text-gray-600 hover:text-blue-600 hover:bg-gray-50 rounded px-2 py-1 transition-colors"
-                                  >
-                                    {detailCategory.name}
-                                  </Link>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
 
-                {/* Erkek Giyim with Dropdown */}
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger
-                    className={cn(
-                      navigationMenuTriggerStyle(),
-                      "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
+                    {user ? (
+                      <>
+                        <Link
+                          href="/profile"
+                          className="block text-sm text-black hover:text-gray-600 transition-colors tracking-[0.05em] uppercase"
+                          onClick={() => setSidebarOpen(false)}
+                        >
+                          My Account
+                        </Link>
+                        <Link
+                          href="/orders"
+                          className="block text-sm text-black hover:text-gray-600 transition-colors tracking-[0.05em] uppercase"
+                          onClick={() => setSidebarOpen(false)}
+                        >
+                          My Orders
+                        </Link>
+                        {user.role === "ADMIN" && (
+                          <Link
+                            href="/admin"
+                            className="flex items-center text-sm text-red-600 hover:text-red-700 transition-colors tracking-[0.05em] uppercase font-medium"
+                            onClick={() => setSidebarOpen(false)}
+                          >
+                            <Shield className="h-4 w-4 mr-2" />
+                            Go to Admin
+                          </Link>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          href="/login"
+                          className="block text-sm text-black hover:text-gray-600 transition-colors tracking-[0.05em] uppercase"
+                          onClick={() => setSidebarOpen(false)}
+                        >
+                          Sign In
+                        </Link>
+                        <Link
+                          href="/register"
+                          className="block text-sm text-black hover:text-gray-600 transition-colors tracking-[0.05em] uppercase"
+                          onClick={() => setSidebarOpen(false)}
+                        >
+                          Create Account
+                        </Link>
+                      </>
                     )}
-                  >
+
                     <Link
-                      href="/products/category/erkek-giyim"
-                      className="flex items-center"
+                      href="/about"
+                      className="block text-sm text-black hover:text-gray-600 transition-colors tracking-[0.05em] uppercase"
+                      onClick={() => setSidebarOpen(false)}
                     >
-                      Erkek Giyim
+                      About Us
                     </Link>
-                  </NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <div className="w-[800px] p-4">
-                      <div className="grid grid-cols-3 gap-6">
-                        {categories
-                          .find((cat) => cat.slug === "erkek-giyim")
-                          ?.children?.map((subCategory) => (
-                            <div key={subCategory.id} className="space-y-3">
-                              <Link
-                                href={`/products/category/${subCategory.slug}`}
-                                className="block text-sm font-semibold text-gray-900 hover:text-blue-600 border-b border-gray-200 pb-2"
-                              >
-                                {subCategory.name}
-                              </Link>
-                              <div className="space-y-1">
-                                {subCategory.children?.map((detailCategory) => (
-                                  <Link
-                                    key={detailCategory.id}
-                                    href={`/products/category/${detailCategory.slug}`}
-                                    className="block text-sm text-gray-600 hover:text-blue-600 hover:bg-gray-50 rounded px-2 py-1 transition-colors"
-                                  >
-                                    {detailCategory.name}
-                                  </Link>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-
-                {/* Direct category links */}
-                <NavigationMenuItem>
-                  <Link
-                    href="/products/category/tisort"
-                    legacyBehavior
-                    passHref
-                  >
-                    <NavigationMenuLink
-                      className={cn(
-                        navigationMenuTriggerStyle(),
-                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
-                      )}
+                    <Link
+                      href="/contact"
+                      className="block text-sm text-black hover:text-gray-600 transition-colors tracking-[0.05em] uppercase"
+                      onClick={() => setSidebarOpen(false)}
                     >
-                      T-Shirt
-                    </NavigationMenuLink>
-                  </Link>
-                </NavigationMenuItem>
+                      Contact Us
+                    </Link>
 
-                <NavigationMenuItem>
-                  <Link
-                    href="/products/category/pantolon"
-                    legacyBehavior
-                    passHref
-                  >
-                    <NavigationMenuLink
-                      className={cn(
-                        navigationMenuTriggerStyle(),
-                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
-                      )}
-                    >
-                      Pantolon
-                    </NavigationMenuLink>
-                  </Link>
-                </NavigationMenuItem>
-
-                <NavigationMenuItem>
-                  <Link
-                    href="/products/category/ayakkabi"
-                    legacyBehavior
-                    passHref
-                  >
-                    <NavigationMenuLink
-                      className={cn(
-                        navigationMenuTriggerStyle(),
-                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
-                      )}
-                    >
-                      Ayakkabı
-                    </NavigationMenuLink>
-                  </Link>
-                </NavigationMenuItem>
-
-                <NavigationMenuItem>
-                  <Link href="/deals" legacyBehavior passHref>
-                    <NavigationMenuLink
-                      className={cn(
-                        navigationMenuTriggerStyle(),
-                        "bg-transparent text-white hover:bg-blue-600 hover:text-white focus:bg-blue-600 focus:text-white data-[active]:bg-blue-600 data-[active]:text-white data-[state=open]:bg-blue-600 data-[state=open]:text-white h-10"
-                      )}
-                    >
-                      Günün Fırsatları
-                    </NavigationMenuLink>
-                  </Link>
-                </NavigationMenuItem>
-              </NavigationMenuList>
-            </NavigationMenu>
-
-            {/* Mobile horizontal scroll */}
-            <div className="lg:hidden flex items-center space-x-6 overflow-x-auto">
-              <Link
-                href="/products"
-                className="text-white hover:text-blue-100 text-sm font-medium whitespace-nowrap"
-              >
-                Tüm Kategoriler
-              </Link>
-              <Link
-                href="/products/category/kadin-giyim"
-                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-              >
-                Kadın Giyim
-              </Link>
-              <Link
-                href="/products/category/erkek-giyim"
-                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-              >
-                Erkek Giyim
-              </Link>
-              <Link
-                href="/products/category/tisort"
-                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-              >
-                T-Shirt
-              </Link>
-              <Link
-                href="/products/category/pantolon"
-                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-              >
-                Pantolon
-              </Link>
-              <Link
-                href="/products/category/ayakkabi"
-                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-              >
-                Ayakkabı
-              </Link>
-              <Link
-                href="/deals"
-                className="text-white hover:text-blue-100 text-sm whitespace-nowrap"
-              >
-                Günün Fırsatları
-              </Link>
+                    {/* Sign Out Link - Inline with other links */}
+                    {user && (
+                      <button
+                        onClick={() => {
+                          handleLogout();
+                          setSidebarOpen(false);
+                        }}
+                        className="block text-sm text-red-600 hover:text-red-700 transition-colors tracking-[0.05em] uppercase text-left w-full"
+                      >
+                        Sign Out
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </nav>
-
-      {/* Mobile Menu */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-white dark:bg-gray-900 border-t">
-          <div className="px-4 py-4 space-y-3">
-            {/* Language Selector for Mobile */}
-            <div className="border-b border-gray-200 dark:border-gray-700 pb-3">
-              <div className="flex items-center gap-2 mb-2">
-                <Globe className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                <span className="text-sm font-medium text-gray-900 dark:text-white">
-                  Dil Seçimi
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {languages.map((lang) => (
-                  <button
-                    key={lang.code}
-                    onClick={() => setCurrentLanguage(lang.code)}
-                    className={`flex items-center gap-2 p-2 rounded text-sm ${
-                      currentLanguage === lang.code
-                        ? "bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400"
-                        : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
-                    }`}
-                  >
-                    <span>{lang.flag}</span>
-                    <span>{lang.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <Link
-              href="/products"
-              className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 font-medium border-b border-gray-200 dark:border-gray-700 pb-3 mb-3"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Tüm Kategoriler
-            </Link>
-
-            {/* Kadın Giyim kategorileri */}
-            <div className="mb-4">
-              <Link
-                href="/products/category/kadin-giyim"
-                className="block text-gray-900 dark:text-white font-semibold text-lg mb-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Kadın Giyim
-              </Link>
-              <div className="ml-4 space-y-1">
-                {categories
-                  .find((cat) => cat.slug === "kadin-giyim")
-                  ?.children?.map((subCategory) => (
-                    <div key={subCategory.id} className="mb-3">
-                      <Link
-                        href={`/products/category/${subCategory.slug}`}
-                        className="block text-gray-700 dark:text-gray-300 font-medium text-sm mb-1"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        {subCategory.name}
-                      </Link>
-                      <div className="ml-4 space-y-1">
-                        {subCategory.children?.map((detailCategory) => (
-                          <Link
-                            key={detailCategory.id}
-                            href={`/products/category/${detailCategory.slug}`}
-                            className="block text-gray-600 dark:text-gray-400 text-sm hover:text-blue-600 dark:hover:text-blue-400"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            {detailCategory.name}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-
-            {/* Erkek Giyim kategorileri */}
-            <div className="mb-4">
-              <Link
-                href="/products/category/erkek-giyim"
-                className="block text-gray-900 dark:text-white font-semibold text-lg mb-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Erkek Giyim
-              </Link>
-              <div className="ml-4 space-y-1">
-                {categories
-                  .find((cat) => cat.slug === "erkek-giyim")
-                  ?.children?.map((subCategory) => (
-                    <div key={subCategory.id} className="mb-3">
-                      <Link
-                        href={`/products/category/${subCategory.slug}`}
-                        className="block text-gray-700 dark:text-gray-300 font-medium text-sm mb-1"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        {subCategory.name}
-                      </Link>
-                      <div className="ml-4 space-y-1">
-                        {subCategory.children?.map((detailCategory) => (
-                          <Link
-                            key={detailCategory.id}
-                            href={`/products/category/${detailCategory.slug}`}
-                            className="block text-gray-600 dark:text-gray-400 text-sm hover:text-blue-600 dark:hover:text-blue-400"
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            {detailCategory.name}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-
-            <div className="border-t border-gray-200 dark:border-gray-700 pt-3 space-y-2">
-              <Link
-                href="/products/category/tisort"
-                className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                T-Shirt
-              </Link>
-              <Link
-                href="/deals"
-                className="block text-gray-700 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Günün Fırsatları
-              </Link>
-            </div>
-
-            {!user && (
-              <div className="pt-3 border-t border-gray-200 dark:border-gray-700 space-y-2">
-                <Link
-                  href="/login"
-                  className="block text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Giriş Yap / Kayıt Ol
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

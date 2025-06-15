@@ -6,19 +6,24 @@ const path = require("path");
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🌱 Seeding başlatılıyor...");
+  console.log("🌱 secrète Seeding başlatılıyor...");
 
   try {
     // Admin kullanıcısı oluştur
     const hashedPassword = await bcrypt.hash("admin123", 10);
 
     const admin = await prisma.user.upsert({
-      where: { email: "admin@nextticaret.com" },
+      where: { email: "admin@secrete.com" },
       update: {},
       create: {
-        email: "admin@nextticaret.com",
+        email: "admin@secrete.com",
         password: hashedPassword,
-        name: "Admin User",
+        title: "Mr.",
+        firstName: "secrète",
+        lastName: "Admin",
+        dateOfBirth: new Date("1990-01-01"),
+        agreeToTerms: true,
+        agreeToMarketing: false,
         role: "ADMIN",
         emailVerified: true,
         isActive: true,
@@ -32,7 +37,7 @@ async function main() {
       data: {
         userId: admin.id,
         title: "Ev Adresi",
-        fullName: "Admin User",
+        fullName: "secrète Admin",
         phone: "0555 123 45 67",
         address: "Test Mahallesi, Test Sokak No:1 Daire:1",
         city: "İstanbul",
@@ -1045,8 +1050,8 @@ async function main() {
     // Test kuponları oluştur
     const coupons = [
       {
-        code: "WELCOME10",
-        description: "Hoş geldin indirimi! %10 indirim",
+        code: "SECRETE10",
+        description: "secrète'ye hoş geldiniz! %10 indirim",
         discountType: "PERCENTAGE",
         discountValue: 10,
         minAmount: 100,
@@ -1069,8 +1074,8 @@ async function main() {
         validUntil: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000), // 15 gün
       },
       {
-        code: "BIGDEAL",
-        description: "Büyük fırsat! %25 indirim",
+        code: "LUXURY25",
+        description: "Lüks koleksiyon! %25 indirim",
         discountType: "PERCENTAGE",
         discountValue: 25,
         minAmount: 500,
@@ -1091,9 +1096,9 @@ async function main() {
       console.log("✅ Kupon oluşturuldu:", createdCoupon.code);
     }
 
-    console.log("\n🎉 Seeding tamamlandı!");
+    console.log("\n🎉 secrète Seeding tamamlandı!");
     console.log("\n📧 Admin Giriş Bilgileri:");
-    console.log("Email: admin@nextticaret.com");
+    console.log("Email: admin@secrete.com");
     console.log("Şifre: admin123");
     console.log("\n🔗 Admin Paneli: http://localhost:3000/admin");
     console.log("🔗 Ana Sayfa: http://localhost:3000");

@@ -8,7 +8,9 @@ const prisma = new PrismaClient();
 export interface AuthUser {
   id: string;
   email: string;
-  name: string;
+  firstName: string;
+  lastName: string;
+  name: string; // computed field: firstName + lastName
   role: "USER" | "ADMIN";
   avatar?: string;
   emailVerified: boolean;
@@ -33,7 +35,8 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
       select: {
         id: true,
         email: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         role: true,
         emailVerified: true,
         isActive: true,
@@ -46,60 +49,13 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
 
     return {
       ...user,
+      name: `${user.firstName} ${user.lastName}`,
       createdAt: user.createdAt.toISOString(),
       lastLoginAt: user.lastLoginAt?.toISOString(),
     };
   } catch (error) {
     console.error("Error getting current user:", error);
     return null;
-  }
-}
-
-// Register new user
-export async function registerUser(data: {
-  name: string;
-  email: string;
-  password: string;
-}) {
-  try {
-    // Check if user already exists
-    const existingUser = await prisma.user.findUnique({
-      where: { email: data.email },
-    });
-
-    if (existingUser) {
-      throw new Error("Bu email adresi zaten kullanılıyor");
-    }
-
-    // Hash password
-    const hashedPassword = await hashPassword(data.password);
-
-    // Create user
-    const user = await prisma.user.create({
-      data: {
-        name: data.name,
-        email: data.email,
-        password: hashedPassword,
-      },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        emailVerified: true,
-        isActive: true,
-        createdAt: true,
-        lastLoginAt: true,
-      },
-    });
-
-    return {
-      ...user,
-      createdAt: user.createdAt.toISOString(),
-      lastLoginAt: user.lastLoginAt?.toISOString(),
-    };
-  } catch (error) {
-    throw error;
   }
 }
 
@@ -134,7 +90,9 @@ export async function loginUser(email: string, password: string) {
       user: {
         id: user.id,
         email: user.email,
-        name: user.name,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        name: `${user.firstName} ${user.lastName}`,
         role: user.role,
         emailVerified: user.emailVerified,
         isActive: user.isActive,
@@ -165,7 +123,8 @@ export async function verifyToken(
       select: {
         id: true,
         email: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         role: true,
         emailVerified: true,
         isActive: true,
@@ -178,6 +137,7 @@ export async function verifyToken(
 
     return {
       ...user,
+      name: `${user.firstName} ${user.lastName}`,
       createdAt: user.createdAt.toISOString(),
       lastLoginAt: user.lastLoginAt?.toISOString(),
     };

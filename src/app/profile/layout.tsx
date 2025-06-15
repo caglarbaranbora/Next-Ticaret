@@ -2,27 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { useAuthStore } from "@/store/authStore";
-import { useFavoritesStore } from "@/store/favoritesStore";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import {
-  User,
-  MapPin,
-  ShoppingBag,
-  Settings,
-  LogOut,
-  Heart,
-} from "lucide-react";
+import { User, MapPin, ShoppingBag, Settings, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 const navigation = [
-  { name: "Profil", href: "/profile", icon: User },
-  { name: "Adreslerim", href: "/profile/addresses", icon: MapPin },
-  { name: "Favorilerim", href: "/favorites", icon: Heart },
-  { name: "Siparişlerim", href: "/orders", icon: ShoppingBag },
-  { name: "Ayarlar", href: "/profile/settings", icon: Settings },
+  { name: "PROFILE", href: "/profile", icon: User },
+  { name: "ADDRESSES", href: "/profile/addresses", icon: MapPin },
+  { name: "MY ORDERS", href: "/profile/orders", icon: ShoppingBag },
+  { name: "SETTINGS", href: "/profile/settings", icon: Settings },
 ];
 
 export default function ProfileLayout({
@@ -31,7 +21,6 @@ export default function ProfileLayout({
   children: React.ReactNode;
 }) {
   const { user, logout } = useAuthStore();
-  const { getTotalItems } = useFavoritesStore();
   const router = useRouter();
   const pathname = usePathname();
   const [loading, setLoading] = useState(true);
@@ -51,8 +40,8 @@ export default function ProfileLayout({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-black"></div>
       </div>
     );
   }
@@ -62,25 +51,26 @@ export default function ProfileLayout({
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm border p-6">
+            <div className="bg-white border border-gray-200 shadow-sm p-8">
               {/* User Info */}
-              <div className="flex items-center space-x-3 mb-6">
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                  <User className="h-6 w-6 text-blue-600" />
-                </div>
+              <div className="flex items-center space-x-4 mb-8 pb-8 border-b border-gray-100">
                 <div>
-                  <h3 className="font-medium text-gray-900">{user.name}</h3>
-                  <p className="text-sm text-gray-500">{user.email}</p>
+                  <h3 className="font-medium text-black text-lg tracking-[0.02em] uppercase">
+                    {user.name}
+                  </h3>
+                  <p className="text-sm text-gray-600 tracking-wide">
+                    {user.email}
+                  </p>
                 </div>
               </div>
 
               {/* Navigation */}
-              <nav className="space-y-1">
+              <nav className="space-y-2 mb-8">
                 {navigation.map((item) => {
                   const isActive = pathname === item.href;
                   return (
@@ -88,36 +78,28 @@ export default function ProfileLayout({
                       key={item.name}
                       href={item.href}
                       className={cn(
-                        "flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                        "flex items-center px-4 py-3 text-sm font-medium tracking-[0.05em] uppercase transition-all",
                         isActive
-                          ? "bg-blue-50 text-blue-700 border border-blue-200"
-                          : "text-gray-700 hover:bg-gray-50"
+                          ? "bg-black text-white"
+                          : "text-black hover:bg-gray-50"
                       )}
                     >
-                      <item.icon className="mr-3 h-4 w-4" />
+                      <item.icon className="mr-4 h-4 w-4" />
                       {item.name}
-                      {item.href === "/favorites" && getTotalItems() > 0 && (
-                        <Badge
-                          variant="secondary"
-                          className="ml-auto h-5 w-5 flex items-center justify-center text-xs p-0"
-                        >
-                          {getTotalItems()}
-                        </Badge>
-                      )}
                     </Link>
                   );
                 })}
               </nav>
 
               {/* Logout */}
-              <div className="mt-6 pt-6 border-t">
+              <div className="pt-8 border-t border-gray-100">
                 <Button
                   variant="ghost"
                   onClick={handleLogout}
-                  className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+                  className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 tracking-[0.05em] uppercase"
                 >
-                  <LogOut className="mr-3 h-4 w-4" />
-                  Çıkış Yap
+                  <LogOut className="mr-4 h-4 w-4" />
+                  SIGN OUT
                 </Button>
               </div>
             </div>

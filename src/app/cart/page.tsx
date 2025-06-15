@@ -95,14 +95,14 @@ export default function CartPage() {
         const data = await response.json();
         applyCoupon(data.coupon);
         setCouponCode("");
-        toast.success("Kupon başarıyla uygulandı!");
+        toast.success("Coupon applied successfully!");
       } else {
         const error = await response.json();
-        toast.error(error.error || "Kupon kodu geçersiz");
+        toast.error(error.error || "Invalid coupon code");
       }
     } catch (error) {
       console.error("Apply coupon error:", error);
-      toast.error("Kupon kodu doğrulanamadı");
+      toast.error("Failed to validate coupon");
     } finally {
       setCouponLoading(false);
     }
@@ -113,7 +113,7 @@ export default function CartPage() {
   };
 
   const handleClearCart = () => {
-    if (confirm("Sepetinizi temizlemek istediğinizden emin misiniz?")) {
+    if (confirm("Are you sure you want to clear your cart?")) {
       clearCart();
     }
   };
@@ -133,24 +133,24 @@ export default function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center py-12">
-            <div className="w-32 h-32 mx-auto bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mb-6">
-              <ShoppingCart className="h-16 w-16 text-gray-400" />
+      <div className="min-h-screen bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center py-16">
+            <div className="w-32 h-32 mx-auto bg-gray-100 rounded-full flex items-center justify-center mb-8">
+              <ShoppingCart className="h-16 w-16 text-gray-300" />
             </div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-              Sepetiniz Boş
+            <h1 className="text-4xl font-light text-black mb-4 tracking-[0.1em] uppercase">
+              YOUR CART IS EMPTY
             </h1>
-            <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg">
-              Alışverişe başlamak için binlerce ürünümüzü keşfedin
+            <p className="text-gray-600 mb-8 text-sm tracking-wide">
+              Discover thousands of products to start shopping
             </p>
             <Button
               size="lg"
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-black text-white hover:bg-gray-800 tracking-[0.05em] uppercase"
               asChild
             >
-              <Link href="/products">Alışverişe Başla</Link>
+              <Link href="/products">START SHOPPING</Link>
             </Button>
           </div>
         </div>
@@ -159,137 +159,81 @@ export default function CartPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Breadcrumb */}
-        <nav className="text-sm text-gray-600 dark:text-gray-400 mb-6">
-          <Link href="/" className="hover:text-orange-600">
-            Ana Sayfa
-          </Link>
-          <span className="mx-2">›</span>
-          <span className="text-gray-900 dark:text-white">Sepetiniz</span>
-        </nav>
-
+    <div className="min-h-screen bg-white">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Alışveriş Sepeti
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
-              {totalItems} ürün
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            onClick={handleClearCart}
-            className="text-red-600 border-red-600 hover:bg-red-50 dark:hover:bg-red-950"
-          >
-            <Trash2 className="mr-2 h-4 w-4" />
-            Sepeti Temizle
-          </Button>
+        <div className="mb-12 text-center">
+          <h1 className="text-4xl font-light text-black mb-4 tracking-[0.1em] uppercase">
+            SHOPPING CART
+          </h1>
+          <p className="text-gray-600 text-sm tracking-wide">
+            {totalItems} item{totalItems > 1 ? "s" : ""} in your cart
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Cart Items */}
-          <div className="lg:col-span-3">
-            <Card className="bg-white dark:bg-gray-800 shadow-sm">
-              <CardHeader className="pb-3">
+          <div className="lg:col-span-2">
+            <Card className="border border-gray-200 bg-white shadow-sm">
+              <CardHeader className="border-b border-gray-100">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      checked={selectAll}
-                      onCheckedChange={handleSelectAll}
-                    />
-                    <Label className="text-sm font-medium text-gray-900 dark:text-white">
-                      Tümünü Seç ({items.length} ürün)
-                    </Label>
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">
-                    Fiyat
-                  </div>
+                  <CardTitle className="text-lg font-medium text-black tracking-[0.05em] uppercase">
+                    CART ITEMS
+                  </CardTitle>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleClearCart}
+                    className="border-gray-200 text-red-600 hover:bg-red-50 tracking-[0.05em] uppercase"
+                  >
+                    <Trash2 className="mr-2 h-3 w-3" />
+                    CLEAR ALL
+                  </Button>
                 </div>
               </CardHeader>
-              <Separator />
               <CardContent className="p-0">
-                <div className="divide-y divide-gray-200 dark:divide-gray-700">
-                  {items.map((item, index) => (
-                    <div
-                      key={item.id}
-                      className="p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
-                    >
-                      <div className="flex items-start space-x-4">
-                        {/* Checkbox */}
-                        <div className="pt-1">
-                          <Checkbox
-                            checked={selectedItems.includes(item.id)}
-                            onCheckedChange={(checked) =>
-                              handleItemSelect(item.id, checked as boolean)
-                            }
+                <div className="divide-y divide-gray-100">
+                  {items.map((item) => (
+                    <div key={item.id} className="p-6">
+                      <div className="flex items-start gap-4">
+                        {/* Product Image */}
+                        <div className="relative w-24 h-24 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                          <Image
+                            src={item.image || "/placeholder-product.jpg"}
+                            alt={item.title}
+                            fill
+                            className="object-cover"
                           />
                         </div>
 
-                        {/* Product Image */}
-                        <div className="w-24 h-24 relative bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden flex-shrink-0">
-                          {item.image ? (
-                            <Image
-                              src={item.image}
-                              alt={item.title}
-                              fill
-                              className="object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400">
-                              <ShoppingCart className="h-8 w-8" />
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Product Info */}
+                        {/* Product Details */}
                         <div className="flex-1 min-w-0">
-                          <Link
-                            href={`/products/${item.slug}`}
-                            className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium text-sm line-clamp-2"
-                          >
+                          <h3 className="text-black font-medium tracking-[0.02em] mb-2">
                             {item.title}
-                          </Link>
+                          </h3>
+                          <p className="text-sm text-gray-600 mb-3">
+                            SKU: {item.sku || "N/A"}
+                          </p>
 
-                          {item.variantInfo && (
-                            <div className="mt-1 text-xs text-gray-600 dark:text-gray-400">
-                              {Object.entries(item.variantInfo).map(
-                                ([key, value]) => (
-                                  <span key={key} className="mr-2">
-                                    {key}: {value}
-                                  </span>
-                                )
+                          {/* Price */}
+                          <div className="flex items-center gap-2 mb-4">
+                            <span className="text-lg font-medium text-black">
+                              {formatCurrency(item.price)}
+                            </span>
+                            {item.comparePrice &&
+                              item.comparePrice > item.price && (
+                                <span className="text-sm text-gray-500 line-through">
+                                  {formatCurrency(item.comparePrice)}
+                                </span>
                               )}
-                            </div>
-                          )}
-
-                          <div className="mt-2 text-xs text-green-600">
-                            <div className="flex items-center">
-                              <Truck className="h-3 w-3 mr-1" />
-                              Ücretsiz teslimat
-                            </div>
                           </div>
 
-                          {item.stock > 0 ? (
-                            <div className="mt-1 text-xs text-green-600">
-                              Stokta var
-                            </div>
-                          ) : (
-                            <div className="mt-1 text-xs text-red-600">
-                              Stokta yok
-                            </div>
-                          )}
-
                           {/* Quantity Controls */}
-                          <div className="flex items-center gap-4 mt-3">
-                            <div className="flex items-center border border-gray-300 dark:border-gray-600 rounded">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center border border-gray-200 rounded-lg">
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-8 w-8 p-0"
                                 onClick={() =>
                                   handleQuantityChange(
                                     item.id,
@@ -297,16 +241,16 @@ export default function CartPage() {
                                   )
                                 }
                                 disabled={item.quantity <= 1}
+                                className="h-8 w-8 p-0 hover:bg-gray-50"
                               >
                                 <Minus className="h-3 w-3" />
                               </Button>
-                              <span className="w-8 text-center text-sm">
+                              <span className="px-3 py-1 text-sm font-medium text-black min-w-[2rem] text-center">
                                 {item.quantity}
                               </span>
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                className="h-8 w-8 p-0"
                                 onClick={() =>
                                   handleQuantityChange(
                                     item.id,
@@ -314,47 +258,25 @@ export default function CartPage() {
                                   )
                                 }
                                 disabled={item.quantity >= item.stock}
+                                className="h-8 w-8 p-0 hover:bg-gray-50"
                               >
                                 <Plus className="h-3 w-3" />
                               </Button>
                             </div>
 
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeItem(item.id)}
-                              className="text-gray-600 hover:text-red-600 text-xs"
-                            >
-                              <Trash2 className="h-3 w-3 mr-1" />
-                              Sil
-                            </Button>
-
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-gray-600 hover:text-orange-600 text-xs"
-                            >
-                              <Heart className="h-3 w-3 mr-1" />
-                              Favoriler
-                            </Button>
-                          </div>
-                        </div>
-
-                        {/* Price */}
-                        <div className="text-right flex-shrink-0">
-                          <div className="text-lg font-bold text-gray-900 dark:text-white">
-                            {formatCurrency(item.price * item.quantity)}
-                          </div>
-                          {item.comparePrice &&
-                            item.comparePrice > item.price && (
-                              <div className="text-sm text-gray-500 line-through">
-                                {formatCurrency(
-                                  item.comparePrice * item.quantity
-                                )}
-                              </div>
-                            )}
-                          <div className="text-sm text-gray-600 dark:text-gray-400">
-                            {formatCurrency(item.price)} / adet
+                            <div className="flex items-center gap-2">
+                              <span className="text-lg font-medium text-black">
+                                {formatCurrency(item.price * item.quantity)}
+                              </span>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => removeItem(item.id)}
+                                className="text-red-600 hover:bg-red-50 p-2"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -363,174 +285,132 @@ export default function CartPage() {
                 </div>
               </CardContent>
             </Card>
-
-            {/* Services */}
-            <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="flex items-center gap-3 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
-                <Truck className="h-8 w-8 text-green-600" />
-                <div>
-                  <div className="font-medium text-gray-900 dark:text-white">
-                    Ücretsiz Teslimat
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">
-                    150₺ ve üzeri
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
-                <RotateCcw className="h-8 w-8 text-blue-600" />
-                <div>
-                  <div className="font-medium text-gray-900 dark:text-white">
-                    Kolay İade
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">
-                    30 gün içinde
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
-                <Shield className="h-8 w-8 text-purple-600" />
-                <div>
-                  <div className="font-medium text-gray-900 dark:text-white">
-                    Güvenli Ödeme
-                  </div>
-                  <div className="text-sm text-gray-600 dark:text-gray-400">
-                    256-bit SSL
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Order Summary */}
-          <div className="space-y-6">
-            {/* Coupon */}
-            <Card className="bg-white dark:bg-gray-800 shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-gray-900 dark:text-white">
-                  <Tag className="inline h-5 w-5 mr-2" />
-                  Kupon Kodu
+          <div className="lg:col-span-1">
+            <Card className="border border-gray-200 bg-white shadow-sm sticky top-8">
+              <CardHeader className="border-b border-gray-100">
+                <CardTitle className="text-lg font-medium text-black tracking-[0.05em] uppercase">
+                  ORDER SUMMARY
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3">
-                {appliedCoupon ? (
-                  <div className="flex items-center justify-between p-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-lg">
-                    <div>
-                      <div className="text-sm font-medium text-green-800 dark:text-green-400">
-                        {appliedCoupon.code}
+              <CardContent className="p-6 space-y-6">
+                {/* Coupon Code */}
+                <div>
+                  <Label className="text-sm font-medium text-black tracking-[0.02em] uppercase mb-3 block">
+                    PROMO CODE
+                  </Label>
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between p-3 bg-green-50 border border-green-200 rounded-lg">
+                      <div className="flex items-center gap-2">
+                        <Tag className="h-4 w-4 text-green-600" />
+                        <span className="text-sm font-medium text-green-800 tracking-[0.02em] uppercase">
+                          {appliedCoupon.code}
+                        </span>
                       </div>
-                      <div className="text-xs text-green-600 dark:text-green-500">
-                        {appliedCoupon.description}
-                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleRemoveCoupon}
+                        className="text-green-600 hover:bg-green-100 p-1"
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={handleRemoveCoupon}
-                      className="text-green-600 hover:text-green-800 p-1"
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    <Input
-                      placeholder="Kupon kodunuzu girin"
-                      value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value)}
-                      onKeyPress={(e) =>
-                        e.key === "Enter" && handleApplyCoupon()
-                      }
-                    />
-                    <Button
-                      onClick={handleApplyCoupon}
-                      disabled={!couponCode.trim() || couponLoading}
-                      className="w-full"
-                      variant="outline"
-                    >
-                      {couponLoading ? "Kontrol Ediliyor..." : "Kuponu Uygula"}
-                    </Button>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Order Summary */}
-            <Card className="bg-white dark:bg-gray-800 shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-gray-900 dark:text-white">
-                  Sipariş Özeti
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">
-                      Ara Toplam ({totalItems} ürün)
-                    </span>
-                    <span className="text-gray-900 dark:text-white">
-                      {formatCurrency(subtotal)}
-                    </span>
-                  </div>
-
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600 dark:text-gray-400">
-                      Teslimat
-                    </span>
-                    <span className="text-green-600 font-medium">Ücretsiz</span>
-                  </div>
-
-                  {discountAmount > 0 && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600 dark:text-gray-400">
-                        İndirim
-                      </span>
-                      <span className="text-green-600">
-                        -{formatCurrency(discountAmount)}
-                      </span>
+                  ) : (
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Enter code"
+                        value={couponCode}
+                        onChange={(e) => setCouponCode(e.target.value)}
+                        className="border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
+                      />
+                      <Button
+                        onClick={handleApplyCoupon}
+                        disabled={couponLoading || !couponCode.trim()}
+                        className="bg-black text-white hover:bg-gray-800 tracking-[0.05em] uppercase whitespace-nowrap"
+                      >
+                        {couponLoading ? "..." : "APPLY"}
+                      </Button>
                     </div>
                   )}
                 </div>
 
-                <Separator />
+                <Separator className="bg-gray-200" />
 
-                <div className="flex justify-between text-lg font-bold">
-                  <span className="text-gray-900 dark:text-white">Toplam</span>
-                  <span className="text-red-600">{formatCurrency(total)}</span>
+                {/* Price Breakdown */}
+                <div className="space-y-3">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600 tracking-[0.02em] uppercase">
+                      Subtotal
+                    </span>
+                    <span className="text-black font-medium">
+                      {formatCurrency(subtotal)}
+                    </span>
+                  </div>
+
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-green-600 tracking-[0.02em] uppercase">
+                        Discount
+                      </span>
+                      <span className="text-green-600 font-medium">
+                        -{formatCurrency(discountAmount)}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600 tracking-[0.02em] uppercase">
+                      Shipping
+                    </span>
+                    <span className="text-black font-medium">FREE</span>
+                  </div>
                 </div>
 
-                <div className="space-y-3 pt-2">
-                  <Button
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12"
-                    size="lg"
-                  >
-                    Satın Al ({selectedItems.length} ürün)
-                  </Button>
+                <Separator className="bg-gray-200" />
 
-                  <Button variant="outline" className="w-full h-10" asChild>
-                    <Link href="/products">Alışverişe Devam Et</Link>
-                  </Button>
+                {/* Total */}
+                <div className="flex justify-between">
+                  <span className="text-lg font-medium text-black tracking-[0.05em] uppercase">
+                    Total
+                  </span>
+                  <span className="text-xl font-medium text-black">
+                    {formatCurrency(total)}
+                  </span>
                 </div>
 
-                <div className="pt-3 text-xs text-gray-600 dark:text-gray-400 space-y-1">
-                  <p>• Tüm fiyatlara KDV dahildir</p>
-                  <p>• Kargo 1-3 iş günü içinde teslim edilir</p>
-                  <p>• 30 gün içinde koşulsuz iade hakkınız vardır</p>
-                </div>
-              </CardContent>
-            </Card>
+                {/* Checkout Button */}
+                <Button
+                  size="lg"
+                  className="w-full bg-black text-white hover:bg-gray-800 tracking-[0.05em] uppercase"
+                  asChild
+                >
+                  <Link href="/checkout">
+                    PROCEED TO CHECKOUT
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
 
-            {/* Recently Viewed */}
-            <Card className="bg-white dark:bg-gray-800 shadow-sm">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg text-gray-900 dark:text-white">
-                  Önerilen Ürünler
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-                  <Gift className="h-12 w-12 mx-auto mb-2" />
-                  <p className="text-sm">Önerilen ürünler yakında...</p>
+                {/* Features */}
+                <div className="space-y-3 pt-4 border-t border-gray-100">
+                  <div className="flex items-center gap-3 text-sm text-gray-600">
+                    <Truck className="h-4 w-4" />
+                    <span className="tracking-[0.02em]">
+                      Free shipping on orders over $100
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm text-gray-600">
+                    <Shield className="h-4 w-4" />
+                    <span className="tracking-[0.02em]">Secure payment</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm text-gray-600">
+                    <RotateCcw className="h-4 w-4" />
+                    <span className="tracking-[0.02em]">
+                      30-day return policy
+                    </span>
+                  </div>
                 </div>
               </CardContent>
             </Card>

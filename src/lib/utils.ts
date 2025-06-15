@@ -144,19 +144,7 @@ export function generateOTP(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-// Rate limiting utilities
-export function isAccountLocked(user: any): boolean {
-  return user.lockedUntil && user.lockedUntil > new Date();
-}
-
-export function shouldLockAccount(loginAttempts: number): boolean {
-  return loginAttempts >= 5;
-}
-
-export function calculateLockDuration(loginAttempts: number): Date {
-  const minutes = Math.min(loginAttempts * 5, 60); // Max 60 minutes
-  return new Date(Date.now() + minutes * 60 * 1000);
-}
+// Rate limiting utilities (removed - not used in current implementation)
 
 // Input sanitization
 export function sanitizeHtml(input: string): string {

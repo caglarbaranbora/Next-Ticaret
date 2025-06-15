@@ -34,7 +34,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthStore } from "@/store/authStore";
-import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface SettingsData {
   // Genel Ayarlar
@@ -82,16 +81,15 @@ interface SettingsData {
 export default function SettingsPage() {
   const router = useRouter();
   const { user } = useAuthStore();
-  const { theme, setTheme } = useTheme();
   const [loading, setLoading] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
 
   const [settings, setSettings] = useState<SettingsData>({
     // Genel Ayarlar
-    theme: theme || "system",
-    language: "tr",
-    currency: "TRY",
-    timezone: "Europe/Istanbul",
+    theme: "system",
+    language: "en",
+    currency: "USD",
+    timezone: "America/New_York",
 
     // Bildirim Tercihleri
     emailNotifications: {
@@ -133,11 +131,6 @@ export default function SettingsPage() {
     loadSettings();
   }, []);
 
-  // Tema değişikliklerini settings state'ine senkronize et
-  useEffect(() => {
-    setSettings((prev) => ({ ...prev, theme }));
-  }, [theme]);
-
   const loadSettings = async () => {
     try {
       setLoading(true);
@@ -165,14 +158,14 @@ export default function SettingsPage() {
       });
 
       if (response.ok) {
-        toast.success("Ayarlar kaydedildi");
+        toast.success("Settings saved successfully");
       } else {
         const error = await response.json();
-        toast.error(error.error || "Ayarlar kaydedilemedi");
+        toast.error(error.error || "Failed to save settings");
       }
     } catch (error) {
       console.error("Settings save error:", error);
-      toast.error("Bir hata oluştu");
+      toast.error("An error occurred");
     } finally {
       setSaveLoading(false);
     }
@@ -197,6 +190,24 @@ export default function SettingsPage() {
         [key]: value,
       },
     }));
+  };
+
+  const handleThemeChange = (newTheme: "light" | "dark" | "system") => {
+    updateSetting("theme", newTheme);
+
+    // Apply theme immediately
+    const root = window.document.documentElement;
+    root.classList.remove("light", "dark");
+
+    if (newTheme === "system") {
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
+        .matches
+        ? "dark"
+        : "light";
+      root.classList.add(systemTheme);
+    } else {
+      root.classList.add(newTheme);
+    }
   };
 
   if (loading) {
@@ -250,8 +261,7 @@ export default function SettingsPage() {
             <div className="grid grid-cols-3 gap-3">
               <button
                 onClick={() => {
-                  setTheme("light");
-                  updateSetting("theme", "light");
+                  handleThemeChange("light");
                 }}
                 className={`p-3 rounded-lg border-2 transition-all ${
                   settings.theme === "light"
@@ -264,8 +274,7 @@ export default function SettingsPage() {
               </button>
               <button
                 onClick={() => {
-                  setTheme("dark");
-                  updateSetting("theme", "dark");
+                  handleThemeChange("dark");
                 }}
                 className={`p-3 rounded-lg border-2 transition-all ${
                   settings.theme === "dark"
@@ -278,8 +287,7 @@ export default function SettingsPage() {
               </button>
               <button
                 onClick={() => {
-                  setTheme("system");
-                  updateSetting("theme", "system");
+                  handleThemeChange("system");
                 }}
                 className={`p-3 rounded-lg border-2 transition-all ${
                   settings.theme === "system"

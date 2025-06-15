@@ -23,6 +23,17 @@ export async function POST(request: NextRequest) {
         },
         isActive: true,
       },
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        emailVerified: true,
+        otpCode: true,
+        otpExpires: true,
+        isActive: true,
+      },
     });
 
     if (!user) {
@@ -36,8 +47,6 @@ export async function POST(request: NextRequest) {
         emailVerified: true,
         otpCode: null,
         otpExpires: null,
-        loginAttempts: 0, // Reset any login attempts
-        lockedUntil: null,
         lastLoginAt: new Date(),
       },
     });
@@ -60,7 +69,9 @@ export async function POST(request: NextRequest) {
       user: {
         id: user.id,
         email: user.email,
-        name: user.name,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        name: `${user.firstName} ${user.lastName}`,
         role: user.role,
       },
       verified: true,

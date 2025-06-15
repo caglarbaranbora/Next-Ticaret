@@ -3,17 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, ArrowLeft, RefreshCw } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 
 export default function VerifyOTPPage() {
@@ -33,7 +25,7 @@ export default function VerifyOTPPage() {
   useEffect(() => {
     const emailFromUrl = searchParams.get("email");
     if (!emailFromUrl) {
-      setError("Geçersiz doğrulama bağlantısı");
+      setError("Invalid verification link");
       return;
     }
     setEmail(emailFromUrl);
@@ -77,7 +69,7 @@ export default function VerifyOTPPage() {
     const code = otpCode || otp.join("");
 
     if (code.length !== 6) {
-      setError("Lütfen 6 haneli doğrulama kodunu girin");
+      setError("Please enter the 6-digit verification code");
       return;
     }
 
@@ -97,22 +89,18 @@ export default function VerifyOTPPage() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage(data.message);
-        console.log("OTP verified successfully:", data);
-        // Auth state'i güncellemek için checkAuth çağır
+        setMessage("Email verified successfully!");
         await checkAuth();
         setTimeout(() => {
-          router.push("/"); // Ana sayfaya yönlendir
+          router.push("/");
         }, 2000);
       } else {
-        setError(data.error || "Doğrulama başarısız");
-        // Clear OTP inputs on error
+        setError(data.error || "Verification failed");
         setOTP(["", "", "", "", "", ""]);
         inputRefs.current[0]?.focus();
       }
     } catch (error) {
-      console.log(error);
-      setError("Bir hata oluştu. Lütfen tekrar deneyin.");
+      setError("An error occurred. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -135,48 +123,50 @@ export default function VerifyOTPPage() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage("Yeni doğrulama kodu gönderildi!");
-        setCountdown(60); // 60 seconds countdown
+        setMessage("New verification code sent!");
+        setCountdown(60);
         setOTP(["", "", "", "", "", ""]);
         inputRefs.current[0]?.focus();
       } else {
-        setError(data.error || "Kod gönderilemedi");
+        setError(data.error || "Failed to send code");
       }
     } catch (error) {
-      console.log(error);
-      setError("Bir hata oluştu. Lütfen tekrar deneyin.");
+      setError("An error occurred. Please try again.");
     } finally {
       setIsResending(false);
     }
   };
 
   return (
-    <div className="container flex h-screen w-screen flex-col items-center justify-center">
-      <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px]">
-        <div className="flex flex-col space-y-2 text-center">
-          <Link
-            href="/register"
-            className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-4"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Kayıt sayfasına dön
+    <div className="min-h-screen bg-white">
+      <main className="max-w-md mx-auto px-4 py-12">
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-block mb-8">
+            <Image
+              src="/assets/images/secrete.png"
+              alt="secrète"
+              width={150}
+              height={50}
+              priority
+            />
           </Link>
+          <h1 className="text-2xl font-light text-black tracking-[0.1em] uppercase mb-4">
+            VERIFY YOUR EMAIL
+          </h1>
+          <p className="text-sm text-gray-600 mb-8">
+            We've sent a 6-digit verification code to
+            <br />
+            <span className="font-medium text-black">{email}</span>
+          </p>
         </div>
 
-        <Card>
-          <CardHeader className="space-y-1 text-center">
-            <CardTitle className="text-2xl font-semibold tracking-tight">
-              E-posta Doğrulama
-            </CardTitle>
-            <CardDescription>
-              {email
-                ? `${email} adresine gönderilen 6 haneli kodu girin`
-                : "Doğrulama kodunu girin"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* OTP Input */}
-            <div className="flex justify-center space-x-2">
+        <div className="space-y-8">
+          {/* OTP Input */}
+          <div>
+            <label className="block text-xs text-gray-600 mb-4 uppercase tracking-[0.1em] text-center">
+              Enter Verification Code
+            </label>
+            <div className="flex justify-center space-x-3">
               {otp.map((digit, index) => (
                 <Input
                   key={index}
@@ -192,63 +182,87 @@ export default function VerifyOTPPage() {
                     handleOTPChange(index, e.target.value.replace(/\D/g, ""))
                   }
                   onKeyDown={(e) => handleKeyDown(index, e)}
-                  className="w-12 h-12 text-center text-lg font-semibold"
+                  className="w-12 h-12 text-center text-lg font-medium border-gray-300 focus:border-black text-black"
                   disabled={isLoading}
                 />
               ))}
             </div>
+          </div>
 
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+          {/* Error/Success Messages */}
+          {error && (
+            <div className="text-red-600 text-sm text-center bg-red-50 p-3 rounded">
+              {error}
+            </div>
+          )}
 
-            {message && (
-              <Alert>
-                <AlertDescription>{message}</AlertDescription>
-              </Alert>
-            )}
+          {message && (
+            <div className="text-green-600 text-sm text-center bg-green-50 p-3 rounded">
+              {message}
+            </div>
+          )}
 
-            <Button
-              onClick={() => handleSubmit()}
-              className="w-full"
-              disabled={isLoading || otp.some((digit) => digit === "")}
-            >
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Doğrula
-            </Button>
+          {/* Verify Button */}
+          <Button
+            onClick={() => handleSubmit()}
+            disabled={isLoading || otp.some((digit) => digit === "")}
+            className="w-full h-12 bg-black hover:bg-gray-800 text-white font-normal uppercase tracking-[0.1em] disabled:opacity-50"
+          >
+            {isLoading ? "VERIFYING..." : "VERIFY EMAIL"}
+          </Button>
 
-            <div className="text-center space-y-2">
-              <p className="text-sm text-muted-foreground">Kod gelmedi mi?</p>
+          {/* Resend Code */}
+          <div className="text-center space-y-4">
+            <p className="text-sm text-gray-600">Didn't receive the code?</p>
+
+            {countdown > 0 ? (
+              <p className="text-sm text-gray-500">
+                Resend code in {countdown} seconds
+              </p>
+            ) : (
               <Button
                 variant="outline"
                 onClick={handleResendOTP}
-                disabled={isResending || countdown > 0}
-                className="w-full"
+                disabled={isResending}
+                className="h-10 border-gray-300 hover:bg-gray-50 text-black font-normal uppercase tracking-[0.1em]"
               >
-                {isResending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <RefreshCw className="mr-2 h-4 w-4" />
-                )}
-                {countdown > 0
-                  ? `${countdown} saniye sonra tekrar gönder`
-                  : "Yeni Kod Gönder"}
+                {isResending ? "SENDING..." : "RESEND CODE"}
               </Button>
-            </div>
+            )}
+          </div>
 
-            <div className="text-center">
-              <Link
-                href="/login"
-                className="text-sm text-muted-foreground hover:text-primary"
-              >
-                Zaten hesabınız var mı? Giriş yapın
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+          {/* Back to Login */}
+          <div className="text-center pt-8">
+            <Link
+              href="/login"
+              className="text-sm text-gray-600 hover:text-black transition-colors uppercase tracking-[0.05em]"
+            >
+              ← Back to Sign In
+            </Link>
+          </div>
+        </div>
+
+        {/* Help Section */}
+        <div className="mt-16 text-center">
+          <h3 className="text-lg font-light text-black mb-6 tracking-[0.05em] uppercase">
+            NEED HELP?
+          </h3>
+
+          <div className="space-y-4 text-sm text-gray-600">
+            <p>
+              If you're having trouble receiving the verification code, please
+              check your spam folder or contact our support team.
+            </p>
+
+            <Link
+              href="/contact"
+              className="inline-block text-black hover:text-gray-600 transition-colors uppercase tracking-[0.05em] font-medium"
+            >
+              Contact Support
+            </Link>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

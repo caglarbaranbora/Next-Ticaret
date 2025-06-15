@@ -1,13 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 import { verifyPassword, createJWT } from "@/lib/utils";
-import {
-  apiError,
-  isValidEmail,
-  isAccountLocked,
-  shouldLockAccount,
-  calculateLockDuration,
-} from "@/lib/utils";
+import { apiError, isValidEmail } from "@/lib/utils";
 
 const prisma = new PrismaClient();
 
@@ -18,11 +12,11 @@ export async function POST(request: NextRequest) {
 
     // Validation
     if (!email || !password) {
-      return apiError("Email ve şifre zorunludur", 400);
+      return apiError("Email and password are required", 400);
     }
 
     if (!isValidEmail(email)) {
-      return apiError("Geçersiz email adresi", 400);
+      return apiError("Invalid email address", 400);
     }
 
     // Find user
@@ -31,77 +25,47 @@ export async function POST(request: NextRequest) {
     });
 
     if (!user || !user.isActive) {
-      return apiError("Email veya şifre hatalı", 401);
-    }
-
-    // Check if account is locked
-    if (isAccountLocked(user)) {
-      const lockTimeLeft = Math.ceil(
-        (user.lockedUntil!.getTime() - Date.now()) / (1000 * 60)
-      );
-      return apiError(
-        `Hesabınız geçici olarak kilitlenmiştir. ${lockTimeLeft} dakika sonra tekrar deneyin.`,
-        423
-      );
+      return apiError("Invalid email or password", 401);
     }
 
     // Verify password
     const isValidPassword = await verifyPassword(password, user.password);
 
     if (!isValidPassword) {
-      // Increment login attempts
-      const newLoginAttempts = user.loginAttempts + 1;
-      const shouldLock = shouldLockAccount(newLoginAttempts);
-
-      await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          loginAttempts: newLoginAttempts,
-          lockedUntil: shouldLock
-            ? calculateLockDuration(newLoginAttempts)
-            : null,
-        },
-      });
-
-      if (shouldLock) {
-        return apiError(
-          "Çok fazla hatalı giriş denemesi. Hesabınız geçici olarak kilitlenmiştir.",
-          423
-        );
-      }
-
-      return apiError("Email veya şifre hatalı", 401);
+      return apiError("Invalid email or password", 401);
     }
 
     // Check if email is verified
     if (!user.emailVerified) {
       return apiError(
-        "E-posta adresinizi doğrulamanız gerekiyor. Lütfen e-posta kutunuzu kontrol edin.",
+        "Please verify your email address. Check your email inbox.",
         403
       );
     }
 
-    // Reset login attempts and update last login
+    // Update last login
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        loginAttempts: 0,
-        lockedUntil: null,
         lastLoginAt: new Date(),
       },
     });
 
-    // Create JWT token - role ekliyoruz
+    // Create JWT token
     const token = createJWT({ userId: user.id, role: user.role } as any);
 
     // Create response with cookie
     const response = NextResponse.json({
-      message: "Giriş başarılı",
+      message: "Login successful",
       user: {
         id: user.id,
         email: user.email,
-        name: user.name,
+        name: user.name || user.email.split("@")[0],
         role: user.role,
+        emailVerified: user.emailVerified,
+        isActive: user.isActive,
+        createdAt: user.createdAt,
+        lastLoginAt: new Date(),
       },
     });
 
@@ -117,6 +81,6 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (error: any) {
     console.error("Login error:", error);
-    return apiError(error.message || "Giriş sırasında bir hata oluştu", 500);
+    return apiError(error.message || "An error occurred during login", 500);
   }
 }

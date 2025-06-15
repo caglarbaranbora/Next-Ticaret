@@ -55,15 +55,15 @@ export default function ProfilePage() {
       if (response.ok) {
         const data = await response.json();
         updateUser(data.user);
-        toast.success("Profil güncellendi");
+        toast.success("Profile updated successfully");
         setIsEditing(false);
       } else {
         const error = await response.json();
-        toast.error(error.error || "Profil güncellenemedi");
+        toast.error(error.error || "Failed to update profile");
       }
     } catch (error) {
       console.error("Update profile error:", error);
-      toast.error("Bir hata oluştu");
+      toast.error("An error occurred");
     } finally {
       setLoading(false);
     }
@@ -81,176 +81,248 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-black"></div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      {/* Profile Information */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <User className="mr-2 h-5 w-5" />
-            Profil Bilgileri
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {isEditing ? (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <Label htmlFor="name">Ad Soyad</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, name: e.target.value }))
-                  }
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="email">E-posta</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData((prev) => ({ ...prev, email: e.target.value }))
-                  }
-                  required
-                />
-              </div>
-              <div className="flex space-x-2">
-                <Button type="submit" disabled={loading}>
-                  {loading ? "Kaydediliyor..." : "Kaydet"}
-                </Button>
-                <Button type="button" variant="outline" onClick={handleCancel}>
-                  İptal
-                </Button>
-              </div>
-            </form>
-          ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        {/* Header */}
+        <div className="mb-12 text-center">
+          <h1 className="text-4xl font-light text-black mb-4 tracking-[0.1em] uppercase">
+            ACCOUNT SETTINGS
+          </h1>
+          <p className="text-gray-600 text-sm tracking-wide">
+            Manage your personal information and preferences
+          </p>
+        </div>
+
+        <div className="space-y-8">
+          {/* Profile Information */}
+          <Card className="border border-gray-200 bg-white shadow-sm">
+            <CardHeader className="border-b border-gray-100">
+              <CardTitle className="flex items-center text-lg font-medium text-black tracking-[0.05em] uppercase">
+                <User className="mr-3 h-5 w-5" />
+                PROFILE INFORMATION
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              {isEditing ? (
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label
+                        htmlFor="name"
+                        className="text-sm font-medium text-black tracking-[0.02em] uppercase"
+                      >
+                        Full Name
+                      </Label>
+                      <Input
+                        id="name"
+                        value={formData.name}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            name: e.target.value,
+                          }))
+                        }
+                        className="mt-2 border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label
+                        htmlFor="email"
+                        className="text-sm font-medium text-black tracking-[0.02em] uppercase"
+                      >
+                        Email Address
+                      </Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            email: e.target.value,
+                          }))
+                        }
+                        className="mt-2 border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div className="flex space-x-4 pt-4">
+                    <Button
+                      type="submit"
+                      disabled={loading}
+                      className="bg-black text-white hover:bg-gray-800 tracking-[0.05em] uppercase"
+                    >
+                      {loading ? "SAVING..." : "SAVE CHANGES"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleCancel}
+                      className="border-gray-200 text-black hover:bg-gray-50 tracking-[0.05em] uppercase"
+                    >
+                      CANCEL
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <Label className="text-sm font-medium text-gray-600 tracking-[0.02em] uppercase">
+                        Full Name
+                      </Label>
+                      <p className="mt-2 text-black font-medium">{user.name}</p>
+                    </div>
+                    <div>
+                      <Label className="text-sm font-medium text-gray-600 tracking-[0.02em] uppercase">
+                        Email Address
+                      </Label>
+                      <div className="flex items-center space-x-3 mt-2">
+                        <p className="text-black font-medium">{user.email}</p>
+                        <Badge
+                          className={`text-xs tracking-[0.05em] uppercase ${
+                            user.emailVerified
+                              ? "bg-green-50 text-green-800 border-green-200"
+                              : "bg-red-50 text-red-800 border-red-200"
+                          }`}
+                        >
+                          {user.emailVerified ? "VERIFIED" : "UNVERIFIED"}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex space-x-4 pt-4">
+                    <Button
+                      onClick={() => setIsEditing(true)}
+                      className="bg-black text-white hover:bg-gray-800 tracking-[0.05em] uppercase"
+                    >
+                      EDIT PROFILE
+                    </Button>
+                    {!user.emailVerified && (
+                      <Button
+                        variant="outline"
+                        className="border-gray-200 text-black hover:bg-gray-50 tracking-[0.05em] uppercase"
+                      >
+                        VERIFY EMAIL
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Account Information */}
+          <Card className="border border-gray-200 bg-white shadow-sm">
+            <CardHeader className="border-b border-gray-100">
+              <CardTitle className="flex items-center text-lg font-medium text-black tracking-[0.05em] uppercase">
+                <Settings className="mr-3 h-5 w-5" />
+                ACCOUNT DETAILS
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label className="text-sm text-gray-600">Ad Soyad</Label>
-                  <p className="font-medium">{user.name}</p>
+                  <Label className="text-sm font-medium text-gray-600 tracking-[0.02em] uppercase">
+                    Account Type
+                  </Label>
+                  <p className="mt-2 text-black font-medium">
+                    {user.role === "ADMIN" ? "ADMINISTRATOR" : "CUSTOMER"}
+                  </p>
                 </div>
                 <div>
-                  <Label className="text-sm text-gray-600">E-posta</Label>
-                  <div className="flex items-center space-x-2">
-                    <p className="font-medium">{user.email}</p>
+                  <Label className="text-sm font-medium text-gray-600 tracking-[0.02em] uppercase">
+                    Member Since
+                  </Label>
+                  <p className="mt-2 text-black font-medium">
+                    {new Date(user.createdAt).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </p>
+                </div>
+                <div>
+                  <Label className="text-sm font-medium text-gray-600 tracking-[0.02em] uppercase">
+                    Last Login
+                  </Label>
+                  <p className="mt-2 text-black font-medium">
+                    {user.lastLoginAt
+                      ? new Date(user.lastLoginAt).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })
+                      : "Unknown"}
+                  </p>
+                </div>
+                <div>
+                  <Label className="text-sm font-medium text-gray-600 tracking-[0.02em] uppercase">
+                    Account Status
+                  </Label>
+                  <div className="mt-2">
                     <Badge
-                      variant={user.emailVerified ? "default" : "destructive"}
+                      className={`text-xs tracking-[0.05em] uppercase ${
+                        user.isActive
+                          ? "bg-green-50 text-green-800 border-green-200"
+                          : "bg-red-50 text-red-800 border-red-200"
+                      }`}
                     >
-                      {user.emailVerified ? "Doğrulandı" : "Doğrulanmadı"}
+                      {user.isActive ? "ACTIVE" : "INACTIVE"}
                     </Badge>
                   </div>
                 </div>
               </div>
-              <div className="flex space-x-2">
-                <Button onClick={() => setIsEditing(true)}>Düzenle</Button>
-                {!user.emailVerified && (
-                  <Button variant="outline">E-posta Doğrula</Button>
-                )}
+            </CardContent>
+          </Card>
+
+          {/* Quick Actions */}
+          <Card className="border border-gray-200 bg-white shadow-sm">
+            <CardHeader className="border-b border-gray-100">
+              <CardTitle className="flex items-center text-lg font-medium text-black tracking-[0.05em] uppercase">
+                <ShoppingBag className="mr-3 h-5 w-5" />
+                QUICK ACTIONS
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Button
+                  variant="outline"
+                  className="h-16 border-gray-200 text-black hover:bg-gray-50 tracking-[0.05em] uppercase"
+                  onClick={() => router.push("/profile/orders")}
+                >
+                  <div className="flex flex-col items-center">
+                    <ShoppingBag className="h-5 w-5 mb-1" />
+                    <span className="text-xs">MY ORDERS</span>
+                  </div>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="h-16 border-gray-200 text-black hover:bg-gray-50 tracking-[0.05em] uppercase"
+                  onClick={() => router.push("/profile/addresses")}
+                >
+                  <div className="flex flex-col items-center">
+                    <MapPin className="h-5 w-5 mb-1" />
+                    <span className="text-xs">ADDRESSES</span>
+                  </div>
+                </Button>
               </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
 
-      {/* Account Information */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Mail className="mr-2 h-5 w-5" />
-            Hesap Bilgileri
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label className="text-sm text-gray-600">Hesap Türü</Label>
-              <p className="font-medium">
-                {user.role === "ADMIN" ? "Yönetici" : "Müşteri"}
-              </p>
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">Üyelik Tarihi</Label>
-              <p className="font-medium">
-                {new Date(user.createdAt).toLocaleDateString("tr-TR")}
-              </p>
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">Son Giriş</Label>
-              <p className="font-medium">
-                {user.lastLoginAt
-                  ? new Date(user.lastLoginAt).toLocaleDateString("tr-TR")
-                  : "Bilinmiyor"}
-              </p>
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">Hesap Durumu</Label>
-              <Badge variant={user.isActive ? "default" : "destructive"}>
-                {user.isActive ? "Aktif" : "Pasif"}
-              </Badge>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card
-          className="hover:shadow-md transition-shadow cursor-pointer"
-          onClick={() => router.push("/orders")}
-        >
-          <CardContent className="p-6 text-center">
-            <ShoppingBag className="mx-auto h-8 w-8 text-blue-600 mb-2" />
-            <h3 className="font-medium text-gray-900">Siparişlerim</h3>
-            <p className="text-sm text-gray-600">Tüm siparişlerimi görüntüle</p>
-          </CardContent>
-        </Card>
-
-        <Card
-          className="hover:shadow-md transition-shadow cursor-pointer"
-          onClick={() => router.push("/profile/addresses")}
-        >
-          <CardContent className="p-6 text-center">
-            <MapPin className="mx-auto h-8 w-8 text-green-600 mb-2" />
-            <h3 className="font-medium text-gray-900">Adreslerim</h3>
-            <p className="text-sm text-gray-600">Teslimat adreslerimi yönet</p>
-          </CardContent>
-        </Card>
-
-        <Card
-          className="hover:shadow-md transition-shadow cursor-pointer"
-          onClick={() => router.push("/profile/settings")}
-        >
-          <CardContent className="p-6 text-center">
-            <Settings className="mx-auto h-8 w-8 text-purple-600 mb-2" />
-            <h3 className="font-medium text-gray-900">Ayarlar</h3>
-            <p className="text-sm text-gray-600">Hesap ayarlarını düzenle</p>
-          </CardContent>
-        </Card>
-
-        <Card
-          className="hover:shadow-md transition-shadow cursor-pointer"
-          onClick={() => router.push("/profile/activity")}
-        >
-          <CardContent className="p-6 text-center">
-            <Calendar className="mx-auto h-8 w-8 text-orange-600 mb-2" />
-            <h3 className="font-medium text-gray-900">Aktiviteler</h3>
-            <p className="text-sm text-gray-600">Hesap aktivitelerimi gör</p>
-          </CardContent>
-        </Card>
+          {/* Change Password */}
+          <ChangePasswordCard />
+        </div>
       </div>
-
-      {/* Şifre Değiştirme */}
-      <ChangePasswordCard />
     </div>
   );
 }

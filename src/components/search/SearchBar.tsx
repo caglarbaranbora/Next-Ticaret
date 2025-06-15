@@ -27,7 +27,11 @@ interface SearchSuggestions {
   categories: Category[];
 }
 
-export function SearchBar() {
+interface SearchBarProps {
+  placeholder?: string;
+}
+
+export function SearchBar({ placeholder = "Ürün ara..." }: SearchBarProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -129,7 +133,7 @@ export function SearchBar() {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <Input
               type="text"
-              placeholder="Ürün ara..."
+              placeholder={placeholder}
               value={query}
               onChange={(e) => handleInputChange(e.target.value)}
               onKeyDown={handleKeyDown}
@@ -250,7 +254,7 @@ export function SearchBar() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
           <Input
             type="text"
-            placeholder="Ürün ara..."
+            placeholder={placeholder}
             className="pl-10 pr-10 h-10"
             disabled
           />

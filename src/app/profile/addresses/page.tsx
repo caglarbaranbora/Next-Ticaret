@@ -92,7 +92,7 @@ export default function AddressesPage() {
       }
     } catch (error) {
       console.error("Failed to fetch addresses:", error);
-      toast.error("Adresler yüklenemedi");
+      toast.error("Failed to load addresses");
     } finally {
       setLoading(false);
     }
@@ -110,7 +110,7 @@ export default function AddressesPage() {
       !formData.district ||
       !formData.zipCode
     ) {
-      toast.error("Lütfen tüm alanları doldurun");
+      toast.error("Please fill in all fields");
       return;
     }
 
@@ -130,17 +130,17 @@ export default function AddressesPage() {
       });
 
       if (response.ok) {
-        toast.success(editingAddress ? "Adres güncellendi" : "Adres eklendi");
+        toast.success(editingAddress ? "Address updated" : "Address added");
         setIsDialogOpen(false);
         resetForm();
         fetchAddresses();
       } else {
         const error = await response.json();
-        toast.error(error.error || "Bir hata oluştu");
+        toast.error(error.error || "An error occurred");
       }
     } catch (error) {
       console.error("Address save error:", error);
-      toast.error("Bir hata oluştu");
+      toast.error("An error occurred");
     } finally {
       setFormLoading(false);
     }
@@ -153,15 +153,15 @@ export default function AddressesPage() {
       });
 
       if (response.ok) {
-        toast.success("Adres silindi");
+        toast.success("Address deleted");
         fetchAddresses();
       } else {
         const error = await response.json();
-        toast.error(error.error || "Adres silinemedi");
+        toast.error(error.error || "Failed to delete address");
       }
     } catch (error) {
       console.error("Delete address error:", error);
-      toast.error("Bir hata oluştu");
+      toast.error("An error occurred");
     }
   };
 
@@ -199,59 +199,80 @@ export default function AddressesPage() {
     setIsDialogOpen(true);
   };
 
-  if (!user) {
+  if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-black"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Adreslerim</h1>
-            <p className="text-gray-600">Teslimat adreslerinizi yönetin</p>
-          </div>
+        <div className="mb-12 text-center">
+          <h1 className="text-4xl font-light text-black mb-4 tracking-[0.1em] uppercase">
+            ADDRESS BOOK
+          </h1>
+          <p className="text-gray-600 text-sm tracking-wide">
+            Manage your delivery addresses
+          </p>
+        </div>
+
+        {/* Add Address Button */}
+        <div className="mb-8 text-center">
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={openAddDialog}>
+              <Button
+                onClick={openAddDialog}
+                className="bg-black text-white hover:bg-gray-800 tracking-[0.05em] uppercase"
+              >
                 <Plus className="mr-2 h-4 w-4" />
-                Yeni Adres Ekle
+                ADD NEW ADDRESS
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px]">
+            <DialogContent className="sm:max-w-md bg-white">
               <DialogHeader>
-                <DialogTitle>
-                  {editingAddress ? "Adres Düzenle" : "Yeni Adres Ekle"}
+                <DialogTitle className="text-lg font-medium text-black tracking-[0.05em] uppercase">
+                  {editingAddress ? "EDIT ADDRESS" : "ADD NEW ADDRESS"}
                 </DialogTitle>
-                <DialogDescription>
-                  Teslimat adresi bilgilerinizi girin
+                <DialogDescription className="text-gray-600 text-sm">
+                  {editingAddress
+                    ? "Update your address information"
+                    : "Add a new delivery address"}
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleFormSubmit} className="space-y-4">
-                <div>
-                  <Label htmlFor="title">Adres Başlığı</Label>
-                  <Input
-                    id="title"
-                    value={formData.title}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        title: e.target.value,
-                      }))
-                    }
-                    placeholder="Ev, İş, vs."
-                    required
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="fullName">Ad Soyad</Label>
+                    <Label
+                      htmlFor="title"
+                      className="text-sm font-medium text-black tracking-[0.02em] uppercase"
+                    >
+                      Title
+                    </Label>
+                    <Input
+                      id="title"
+                      placeholder="Home, Office, etc."
+                      value={formData.title}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          title: e.target.value,
+                        }))
+                      }
+                      className="mt-1 border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label
+                      htmlFor="fullName"
+                      className="text-sm font-medium text-black tracking-[0.02em] uppercase"
+                    >
+                      Full Name
+                    </Label>
                     <Input
                       id="fullName"
                       value={formData.fullName}
@@ -261,28 +282,41 @@ export default function AddressesPage() {
                           fullName: e.target.value,
                         }))
                       }
-                      required
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="phone">Telefon</Label>
-                    <Input
-                      id="phone"
-                      value={formData.phone}
-                      onChange={(e) =>
-                        setFormData((prev) => ({
-                          ...prev,
-                          phone: e.target.value,
-                        }))
-                      }
-                      placeholder="05XX XXX XX XX"
+                      className="mt-1 border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="address">Adres</Label>
+                  <Label
+                    htmlFor="phone"
+                    className="text-sm font-medium text-black tracking-[0.02em] uppercase"
+                  >
+                    Phone Number
+                  </Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        phone: e.target.value,
+                      }))
+                    }
+                    className="mt-1 border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label
+                    htmlFor="address"
+                    className="text-sm font-medium text-black tracking-[0.02em] uppercase"
+                  >
+                    Address
+                  </Label>
                   <Input
                     id="address"
                     value={formData.address}
@@ -292,14 +326,19 @@ export default function AddressesPage() {
                         address: e.target.value,
                       }))
                     }
-                    placeholder="Mahalle, sokak, bina no, daire no"
+                    className="mt-1 border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
                     required
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <Label htmlFor="city">İl</Label>
+                    <Label
+                      htmlFor="city"
+                      className="text-sm font-medium text-black tracking-[0.02em] uppercase"
+                    >
+                      City
+                    </Label>
                     <Input
                       id="city"
                       value={formData.city}
@@ -309,11 +348,17 @@ export default function AddressesPage() {
                           city: e.target.value,
                         }))
                       }
+                      className="mt-1 border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
                       required
                     />
                   </div>
                   <div>
-                    <Label htmlFor="district">İlçe</Label>
+                    <Label
+                      htmlFor="district"
+                      className="text-sm font-medium text-black tracking-[0.02em] uppercase"
+                    >
+                      District
+                    </Label>
                     <Input
                       id="district"
                       value={formData.district}
@@ -323,11 +368,17 @@ export default function AddressesPage() {
                           district: e.target.value,
                         }))
                       }
+                      className="mt-1 border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
                       required
                     />
                   </div>
                   <div>
-                    <Label htmlFor="zipCode">Posta Kodu</Label>
+                    <Label
+                      htmlFor="zipCode"
+                      className="text-sm font-medium text-black tracking-[0.02em] uppercase"
+                    >
+                      Zip Code
+                    </Label>
                     <Input
                       id="zipCode"
                       value={formData.zipCode}
@@ -337,6 +388,7 @@ export default function AddressesPage() {
                           zipCode: e.target.value,
                         }))
                       }
+                      className="mt-1 border-gray-200 focus:border-black focus:ring-0 bg-white text-black"
                       required
                     />
                   </div>
@@ -353,25 +405,33 @@ export default function AddressesPage() {
                       }))
                     }
                   />
-                  <Label htmlFor="isDefault">
-                    Varsayılan adres olarak ayarla
+                  <Label
+                    htmlFor="isDefault"
+                    className="text-sm text-black tracking-[0.02em] uppercase"
+                  >
+                    Set as default address
                   </Label>
                 </div>
 
-                <div className="flex justify-end space-x-2 pt-4">
+                <div className="flex space-x-4 pt-4">
+                  <Button
+                    type="submit"
+                    disabled={formLoading}
+                    className="flex-1 bg-black text-white hover:bg-gray-800 tracking-[0.05em] uppercase"
+                  >
+                    {formLoading
+                      ? "SAVING..."
+                      : editingAddress
+                      ? "UPDATE"
+                      : "ADD ADDRESS"}
+                  </Button>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => setIsDialogOpen(false)}
+                    className="border-gray-200 text-black hover:bg-gray-50 tracking-[0.05em] uppercase"
                   >
-                    İptal
-                  </Button>
-                  <Button type="submit" disabled={formLoading}>
-                    {formLoading
-                      ? "Kaydediliyor..."
-                      : editingAddress
-                      ? "Güncelle"
-                      : "Kaydet"}
+                    CANCEL
                   </Button>
                 </div>
               </form>
@@ -380,95 +440,102 @@ export default function AddressesPage() {
         </div>
 
         {/* Addresses List */}
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+        {addresses.length === 0 ? (
+          <div className="text-center py-16">
+            <MapPin className="mx-auto h-16 w-16 text-gray-300 mb-8" />
+            <h2 className="text-2xl font-light text-black mb-4 tracking-[0.05em] uppercase">
+              NO ADDRESSES YET
+            </h2>
+            <p className="text-gray-600 mb-8 text-sm tracking-wide">
+              Add your first delivery address to get started
+            </p>
           </div>
-        ) : addresses.length === 0 ? (
-          <Card>
-            <CardContent className="py-12">
-              <div className="text-center">
-                <MapPin className="mx-auto h-24 w-24 text-gray-400 mb-4" />
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                  Henüz adresiniz yok
-                </h3>
-                <p className="text-gray-600 mb-6">
-                  Sipariş verebilmek için en az bir adres eklemelisiniz
-                </p>
-                <Button onClick={openAddDialog}>
-                  <Plus className="mr-2 h-4 w-4" />
-                  İlk Adresinizi Ekleyin
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {addresses.map((address) => (
-              <Card key={address.id} className="relative">
-                <CardHeader className="pb-4">
+              <Card
+                key={address.id}
+                className="border border-gray-200 bg-white shadow-sm hover:shadow-md transition-shadow"
+              >
+                <CardHeader className="border-b border-gray-100">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center gap-2">
-                      <MapPin className="h-5 w-5" />
+                    <CardTitle className="text-lg font-medium text-black tracking-[0.05em] uppercase">
                       {address.title}
-                      {address.isDefault && (
-                        <Badge variant="secondary">Varsayılan</Badge>
-                      )}
                     </CardTitle>
-                    <div className="flex space-x-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEditDialog(address)}
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="sm">
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Adresi sil</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Bu adresi silmek istediğinizden emin misiniz? Bu
-                              işlem geri alınamaz.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>İptal</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDelete(address.id)}
-                            >
-                              Sil
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </div>
+                    {address.isDefault && (
+                      <Badge className="bg-black text-white text-xs tracking-[0.05em] uppercase">
+                        DEFAULT
+                      </Badge>
+                    )}
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <User className="mr-2 h-4 w-4" />
-                      {address.fullName}
+                <CardContent className="pt-6">
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3">
+                      <User className="h-4 w-4 text-gray-400" />
+                      <span className="text-black font-medium">
+                        {address.fullName}
+                      </span>
                     </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Phone className="mr-2 h-4 w-4" />
-                      {address.phone}
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-4 w-4 text-gray-400" />
+                      <span className="text-black">{address.phone}</span>
                     </div>
-                    <div className="flex items-start text-sm text-gray-600">
-                      <MapPin className="mr-2 h-4 w-4 mt-0.5" />
-                      <div>
+                    <div className="flex items-start gap-3">
+                      <MapPin className="h-4 w-4 text-gray-400 mt-0.5" />
+                      <div className="text-black">
                         <p>{address.address}</p>
-                        <p>
-                          {address.district}/{address.city} {address.zipCode}
+                        <p className="text-sm text-gray-600">
+                          {address.district}, {address.city} {address.zipCode}
                         </p>
                       </div>
                     </div>
+                  </div>
+
+                  <div className="flex gap-2 pt-6">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEditDialog(address)}
+                      className="flex-1 border-gray-200 text-black hover:bg-gray-50 tracking-[0.05em] uppercase"
+                    >
+                      <Edit className="mr-2 h-3 w-3" />
+                      EDIT
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="border-gray-200 text-red-600 hover:bg-red-50 tracking-[0.05em] uppercase"
+                        >
+                          <Trash2 className="mr-2 h-3 w-3" />
+                          DELETE
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="bg-white">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle className="text-black tracking-[0.05em] uppercase">
+                            DELETE ADDRESS
+                          </AlertDialogTitle>
+                          <AlertDialogDescription className="text-gray-600">
+                            Are you sure you want to delete this address? This
+                            action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel className="border-gray-200 text-black hover:bg-gray-50 tracking-[0.05em] uppercase">
+                            CANCEL
+                          </AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(address.id)}
+                            className="bg-red-600 text-white hover:bg-red-700 tracking-[0.05em] uppercase"
+                          >
+                            DELETE
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </CardContent>
               </Card>

@@ -16,35 +16,79 @@ const prisma = new PrismaClient();
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, email, password } = body;
+    const {
+      email,
+      password,
+      firstName,
+      lastName,
+      title,
+      dateOfBirth,
+      agreeToTerms,
+      agreeToMarketing,
+    } = body;
 
     // Validation
-    if (!name || !email || !password) {
-      return apiError("Tüm alanlar zorunludur", 400);
+    if (!email) {
+      return apiError("Email is required", 400);
+    }
+
+    if (!password) {
+      return apiError("Password is required", 400);
+    }
+
+    if (!firstName) {
+      return apiError("First name is required", 400);
+    }
+
+    if (!lastName) {
+      return apiError("Last name is required", 400);
+    }
+
+    if (!title) {
+      return apiError("Title is required", 400);
+    }
+
+    if (
+      !dateOfBirth ||
+      !dateOfBirth.day ||
+      !dateOfBirth.month ||
+      !dateOfBirth.year
+    ) {
+      return apiError("Date of birth is required", 400);
+    }
+
+    if (!agreeToTerms) {
+      return apiError("You must agree to the terms and conditions", 400);
     }
 
     // Sanitize inputs
-    const sanitizedName = sanitizeHtml(name.trim());
+    const sanitizedFirstName = sanitizeHtml(firstName.trim());
+    const sanitizedLastName = sanitizeHtml(lastName.trim());
+    const sanitizedTitle = sanitizeHtml(title.trim());
 
-    if (sanitizedName.length < 2) {
-      return apiError("İsim en az 2 karakter olmalıdır", 400);
+    if (sanitizedFirstName.length < 2) {
+      return apiError("First name must be at least 2 characters", 400);
+    }
+
+    if (sanitizedLastName.length < 2) {
+      return apiError("Last name must be at least 2 characters", 400);
     }
 
     if (!isValidEmail(email)) {
-      return apiError("Geçersiz email adresi", 400);
+      return apiError("Invalid email address", 400);
     }
 
     if (!isValidPassword(password)) {
-      return apiError("Şifre en az 8 karakter olmalıdır", 400);
+      return apiError("Password must be at least 8 characters", 400);
     }
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
-      where: { email },
+      where: { email: email.toLowerCase() },
     });
 
     if (existingUser) {
-      return apiError("Bu email adresi zaten kullanılıyor", 400);
+      return apiError("This email address is already in use", 400);
     }
 
     // Hash password
@@ -54,20 +98,37 @@ export async function POST(request: NextRequest) {
     const otpCode = generateOTP();
     const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
+    // Parse date of birth
+    const birthDate = new Date(
+      parseInt(dateOfBirth.year),
+      parseInt(dateOfBirth.month) - 1,
+      parseInt(dateOfBirth.day)
+    );
+
+    if (isNaN(birthDate.getTime())) {
+      return apiError("Invalid date of birth", 400);
+    }
+
     // Create user
     const user = await prisma.user.create({
       data: {
-        name: sanitizedName,
         email: email.toLowerCase(),
         password: hashedPassword,
+        title: sanitizedTitle,
+        firstName: sanitizedFirstName,
+        lastName: sanitizedLastName,
+        dateOfBirth: birthDate,
+        agreeToTerms: Boolean(agreeToTerms),
+        agreeToMarketing: Boolean(agreeToMarketing),
         otpCode,
         otpExpires,
-        emailVerified: false, // Will be verified after OTP
+        emailVerified: false,
       },
       select: {
         id: true,
         email: true,
-        name: true,
+        firstName: true,
+        lastName: true,
         role: true,
         emailVerified: true,
       },
@@ -75,21 +136,22 @@ export async function POST(request: NextRequest) {
 
     // Send OTP email
     try {
-      const emailSent = await sendOTPEmail(user.email, user.name, otpCode);
+      const fullName = `${user.firstName} ${user.lastName}`;
+      const emailSent = await sendOTPEmail(user.email, fullName, otpCode);
 
       if (!emailSent) {
         console.error("Failed to send OTP email to:", user.email);
-        return apiError("E-posta gönderilemedi. Lütfen tekrar deneyin.", 500);
+        return apiError("Failed to send email. Please try again.", 500);
       }
 
       return apiResponse(
         {
           message:
-            "Kayıt başarılı! E-posta adresinize gönderilen 6 haneli doğrulama kodunu girin.",
+            "Registration successful! Please enter the 6-digit verification code sent to your email.",
           user: {
             id: user.id,
             email: user.email,
-            name: user.name,
+            name: fullName,
           },
           otpSent: true,
         },
@@ -97,10 +159,13 @@ export async function POST(request: NextRequest) {
       );
     } catch (emailError) {
       console.error("Email sending error:", emailError);
-      return apiError("E-posta gönderilemedi. Lütfen tekrar deneyin.", 500);
+      return apiError("Failed to send email. Please try again.", 500);
     }
   } catch (error: any) {
     console.error("Register error:", error);
-    return apiError(error.message || "Kayıt sırasında bir hata oluştu", 500);
+    return apiError(
+      error.message || "An error occurred during registration",
+      500
+    );
   }
 }
