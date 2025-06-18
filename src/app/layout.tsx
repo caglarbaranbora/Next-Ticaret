@@ -29,7 +29,21 @@ export default function RootLayout({
             <Header />
             <main>{children}</main>
             <Footer />
-            <Toaster />
+            <Toaster
+              position="top-right"
+              expand={true}
+              richColors={true}
+              closeButton={true}
+              toastOptions={{
+                style: {
+                  background: "#fff",
+                  border: "1px solid #e5e7eb",
+                  color: "#374151",
+                },
+                className: "my-toast",
+                duration: 4000,
+              }}
+            />
           </AuthProvider>
         </ThemeProvider>
         <SpeedInsights />

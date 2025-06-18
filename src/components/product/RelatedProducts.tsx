@@ -220,8 +220,8 @@ export default function RelatedProducts({ productSlug }: RelatedProductsProps) {
     maxScroll > 0 ? (scrollPosition / maxScroll) * 100 : 0;
 
   return (
-    <div className="py-16 bg-white">
-      <div className="max-w-7xl mx-auto px-8">
+    <div className="py-8 bg-white">
+      <div className="max-w-10xl mx-auto px-8">
         {/* Title */}
         <h2 className="text-2xl font-light tracking-wider uppercase mb-12 text-center text-black">
           YOU MAY ALSO LIKE
@@ -233,21 +233,21 @@ export default function RelatedProducts({ productSlug }: RelatedProductsProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white/80 hover:bg-white rounded-full shadow-lg"
+            className="absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-gray-700 bg-opacity-50 hover:bg-gray-600 hover:bg-opacity-60 rounded-full shadow-lg disabled:invisible transition-all duration-200"
             onClick={scrollLeft}
             disabled={scrollPosition <= 0}
           >
-            <ChevronLeft className="h-12 w-12" />
+            <ChevronLeft className="h-12 w-12 text-white" />
           </Button>
 
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white/80 hover:bg-white rounded-full shadow-lg"
+            className="absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-gray-700 bg-opacity-50 hover:bg-gray-600 hover:bg-opacity-60 rounded-full shadow-lg disabled:invisible transition-all duration-200"
             onClick={scrollRight}
             disabled={scrollPosition >= maxScroll}
           >
-            <ChevronRight className="h-6 w-6" />
+            <ChevronRight className="h-12 w-12 text-white" />
           </Button>
 
           {/* Products Scroll Container */}

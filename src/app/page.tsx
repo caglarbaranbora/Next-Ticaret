@@ -97,7 +97,7 @@ export default function HomePage() {
       <div className="relative z-20 bg-white" style={{ marginTop: "100vh" }}>
         {/* Gender Collections - Elite Section */}
         <section className="py-12 px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-10xl mx-auto">
             {/* Women's Section */}
             <div className="relative group cursor-pointer overflow-hidden rounded-lg shadow-lg">
               <Link href="/products?gender=women">

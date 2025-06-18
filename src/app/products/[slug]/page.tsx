@@ -148,8 +148,19 @@ export default function ProductPage() {
   const addToCart = () => {
     if (!product) return;
 
+    if (product.stock <= 0) {
+      toast.error("Ürün stokta yok", {
+        description: "Bu ürün şu anda stokta bulunmamaktadır.",
+        duration: 3000,
+      });
+      return;
+    }
+
     if (!selectedSize) {
-      toast.error("Please select a size");
+      toast.error("Lütfen bir beden seçin", {
+        description: "Ürünü sepete eklemek için beden seçimi zorunludur.",
+        duration: 3000,
+      });
       return;
     }
 
@@ -168,7 +179,12 @@ export default function ProductPage() {
       1
     );
 
-    toast.success("Added to shopping bag");
+    toast.success("Ürün sepete eklendi!", {
+      description: `${
+        product.title
+      } (Beden: ${selectedSize.toUpperCase()}) sepetinize eklendi.`,
+      duration: 4000,
+    });
   };
 
   const handleToggleFavorite = () => {
@@ -184,9 +200,13 @@ export default function ProductPage() {
       stock: product.stock,
       addedAt: new Date(),
     });
-    toast.success(
-      isFavorite(product.id) ? "Removed from favorites" : "Added to favorites"
-    );
+    const isFav = isFavorite(product.id);
+    toast.success(isFav ? "Favorilerden çıkarıldı" : "Favorilere eklendi", {
+      description: isFav
+        ? `${product.title} favorilerinizden çıkarıldı.`
+        : `${product.title} favorilerinize eklendi.`,
+      duration: 3000,
+    });
   };
 
   if (loading) {
@@ -382,9 +402,9 @@ export default function ProductPage() {
 
       {/* Accordion Menu and Product Details Section */}
       <div className="py-16 px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Left Side - Accordion Menu */}
-          <div className="space-y-0 text-black">
+        <div className="max-w-10xl mx-auto flex flex-col lg:flex-row gap-12">
+          {/* Left Side - Accordion Menu (70%) */}
+          <div className="w-full lg:w-[70%] space-y-0 text-black">
             {/* Shipping, Returns & Exchanges */}
             <Collapsible
               open={openAccordion === "shipping"}
@@ -393,7 +413,7 @@ export default function ProductPage() {
               }
             >
               <CollapsibleTrigger className="flex w-full items-center justify-between py-6 border-b border-gray-200 text-left">
-                <span className="text-sm font-medium uppercase tracking-wider">
+                <span className="text-lg font-medium uppercase tracking-wider">
                   SHIPPING, RETURNS & EXCHANGES
                 </span>
                 <Plus className="h-4 w-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-45" />
@@ -417,7 +437,7 @@ export default function ProductPage() {
               }
             >
               <CollapsibleTrigger className="flex w-full items-center justify-between py-6 border-b border-gray-200 text-left">
-                <span className="text-sm font-medium uppercase tracking-wider">
+                <span className="text-lg font-medium uppercase tracking-wider">
                   PAYMENT OPTIONS
                 </span>
                 <Plus className="h-4 w-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-45" />
@@ -442,7 +462,7 @@ export default function ProductPage() {
               }
             >
               <CollapsibleTrigger className="flex w-full items-center justify-between py-6 border-b border-gray-200 text-left">
-                <span className="text-sm font-medium uppercase tracking-wider">
+                <span className="text-lg font-medium uppercase tracking-wider">
                   LUXURY PACKAGING
                 </span>
                 <Plus className="h-4 w-4 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-45" />
@@ -458,9 +478,9 @@ export default function ProductPage() {
             </Collapsible>
           </div>
 
-          {/* Right Side - Product Details */}
-          <div className="space-y-8 text-black border-1 border-gray-100 p-5">
-            <div className="flex items-center justify-center">
+          {/* Right Side - Product Details (30%) */}
+          <div className="w-full lg:w-[30%] space-y-8 text-black border-1 border-gray-100 p-5">
+            <div className="flex items-center justify-center ">
               <Image
                 src={product.images[0]}
                 width={100}
