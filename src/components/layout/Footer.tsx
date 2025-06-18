@@ -5,22 +5,6 @@ export default function Footer() {
   return (
     <footer className="bg-black text-white relative z-30">
       {/* Newsletter Section */}
-      <section className="py-20 border-b border-gray-800">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-light tracking-[0.3em] uppercase mb-8">
-            Sign up for secrète Updates
-          </h2>
-          <p className="text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
-            Get exclusive updates on the collection's launch, personalised
-            communication and the House's latest news.
-          </p>
-          <div className="mb-8">
-            <button className="text-sm font-medium tracking-[0.1em] uppercase border-b border-white pb-1 hover:border-gray-300 transition-colors">
-              + Subscribe
-            </button>
-          </div>
-        </div>
-      </section>
 
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
