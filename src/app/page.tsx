@@ -16,6 +16,10 @@ interface Product {
   price: number;
   comparePrice?: number;
   images: string[];
+  category: {
+    name: string;
+    slug: string;
+  };
   averageRating: number;
   reviewCount: number;
   tags: string[];

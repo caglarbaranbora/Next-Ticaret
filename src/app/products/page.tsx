@@ -14,10 +14,13 @@ interface Product {
   comparePrice?: number;
   images: string[];
   category: {
-    id: string;
+    id?: string;
     name: string;
     slug: string;
   };
+  averageRating?: number;
+  reviewCount?: number;
+  tags?: string[];
 }
 
 export default function ProductsPage() {

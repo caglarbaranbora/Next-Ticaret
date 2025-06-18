@@ -13,6 +13,9 @@ interface Product {
     name: string;
     slug: string;
   };
+  averageRating?: number;
+  reviewCount?: number;
+  tags?: string[];
 }
 
 interface ProductGridProps {
@@ -26,9 +29,12 @@ export default function ProductGrid({
 }: ProductGridProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-4 gap-2 w-full">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-gray-200">
         {[...Array(12)].map((_, index) => (
-          <div key={index} className="aspect-[3/4] bg-gray-200 animate-pulse" />
+          <div
+            key={index}
+            className="aspect-[3/4] bg-white border border-gray-200"
+          />
         ))}
       </div>
     );
@@ -43,7 +49,7 @@ export default function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-4 gap-2 w-full">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-gray-200">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}
