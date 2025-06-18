@@ -78,7 +78,7 @@ export default function HomePage() {
         <div className="relative z-10 flex items-center justify-center h-full w-full">
           <div className="text-center text-white max-w-4xl mx-auto px-4">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-light tracking-[0.2em] uppercase mb-8">
-              Discover Luxury
+              DIscover Luxury
             </h1>
             <p className="text-lg md:text-xl lg:text-2xl font-light tracking-[0.1em] mb-12 max-w-2xl mx-auto">
               Explore our exclusive collection
@@ -96,31 +96,31 @@ export default function HomePage() {
       {/* Content starts after hero */}
       <div className="relative z-20 bg-white" style={{ marginTop: "100vh" }}>
         {/* Gender Collections - Elite Section */}
-        <section className="py-0">
-          <div className="grid grid-cols-1 lg:grid-cols-2 min-h-screen">
+        <section className="py-12 px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-7xl mx-auto">
             {/* Women's Section */}
-            <div className="relative group cursor-pointer overflow-hidden">
+            <div className="relative group cursor-pointer overflow-hidden rounded-lg shadow-lg">
               <Link href="/products?gender=women">
-                <div className="relative h-screen">
+                <div className="relative aspect-[2/3]">
                   <Image
-                    src="/assets/images/collection-1.png"
+                    src="/assets/images/woman.png"
                     alt="Women's Collection"
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="object-cover transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-all duration-500"></div>
+                  <div className="absolute inset-0 bg-black/20  transition-all duration-500"></div>
 
                   {/* Content Overlay */}
                   <div className="absolute inset-0 flex flex-col justify-center items-center text-white">
                     <div className="text-center">
-                      <h2 className="text-6xl md:text-8xl font-light tracking-[0.3em] uppercase mb-8">
+                      <h2 className="text-4xl md:text-6xl font-light tracking-[0.3em] uppercase mb-6">
                         Women
                       </h2>
-                      <div className="w-24 h-px bg-white mx-auto mb-8"></div>
-                      <p className="text-lg md:text-xl font-light tracking-[0.2em] uppercase mb-12">
-                        Discover the Collection
+                      <div className="w-20 h-px bg-white mx-auto mb-6"></div>
+                      <p className="text-base md:text-lg font-light tracking-[0.2em] uppercase mb-8">
+                        DIscover the Collection
                       </p>
-                      <div className="border border-white px-8 py-3 hover:bg-white hover:text-black transition-all duration-300">
+                      <div className="border border-white px-6 py-2 hover:bg-white hover:text-black transition-all duration-300">
                         <span className="text-sm font-medium tracking-[0.1em] uppercase">
                           Shop Women
                         </span>
@@ -132,28 +132,28 @@ export default function HomePage() {
             </div>
 
             {/* Men's Section */}
-            <div className="relative group cursor-pointer overflow-hidden">
+            <div className="relative group cursor-pointer overflow-hidden rounded-lg shadow-lg">
               <Link href="/products?gender=men">
-                <div className="relative h-screen">
+                <div className="relative aspect-[2/3]">
                   <Image
-                    src="/assets/images/collection-2.png"
+                    src="/assets/images/man.png"
                     alt="Men's Collection"
                     fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="object-cover transition-transform duration-700"
                   />
-                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-all duration-500"></div>
+                  <div className="absolute inset-0 bg-black/20 transition-all duration-500"></div>
 
                   {/* Content Overlay */}
                   <div className="absolute inset-0 flex flex-col justify-center items-center text-white">
                     <div className="text-center">
-                      <h2 className="text-6xl md:text-8xl font-light tracking-[0.3em] uppercase mb-8">
+                      <h2 className="text-4xl md:text-6xl font-light tracking-[0.3em] uppercase mb-6">
                         Men
                       </h2>
-                      <div className="w-24 h-px bg-white mx-auto mb-8"></div>
-                      <p className="text-lg md:text-xl font-light tracking-[0.2em] uppercase mb-12">
-                        Discover the Collection
+                      <div className="w-20 h-px bg-white mx-auto mb-6"></div>
+                      <p className="text-base md:text-lg font-light tracking-[0.2em] uppercase mb-8">
+                        DIscover the Collection
                       </p>
-                      <div className="border border-white px-8 py-3 hover:bg-white hover:text-black transition-all duration-300">
+                      <div className="border border-white px-6 py-2 hover:bg-white hover:text-black transition-all duration-300">
                         <span className="text-sm font-medium tracking-[0.1em] uppercase">
                           Shop Men
                         </span>
