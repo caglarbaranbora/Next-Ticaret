@@ -77,8 +77,6 @@ export default function AdminDashboard() {
 
   // Grafik için örnek veri oluştur
   const generateMonthlyData = () => {
-    if (stats?.monthlyStats) return stats.monthlyStats;
-
     const months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz"];
     return months.map((month, index) => ({
       month,
@@ -88,8 +86,6 @@ export default function AdminDashboard() {
   };
 
   const generateCategoryData = () => {
-    if (stats?.categoryStats) return stats.categoryStats;
-
     return [
       { name: "Giyim", value: 40, color: "#8884d8" },
       { name: "Ayakkabı", value: 30, color: "#82ca9d" },

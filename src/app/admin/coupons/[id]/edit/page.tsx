@@ -623,7 +623,7 @@ export default function EditCouponPage() {
                   }`}
                 />
                 {coupon.usedCount > 0 &&
-                  formData.usageLimit &&
+                  formData.usageLimit !== "" &&
                   parseInt(formData.usageLimit) < coupon.usedCount && (
                     <p
                       className={`text-xs mt-1 ${
@@ -706,7 +706,7 @@ export default function EditCouponPage() {
             disabled={
               loading ||
               (coupon.usedCount > 0 &&
-                formData.usageLimit &&
+                formData.usageLimit !== "" &&
                 parseInt(formData.usageLimit) < coupon.usedCount)
             }
             className={`${loading ? "opacity-50 cursor-not-allowed" : ""}`}

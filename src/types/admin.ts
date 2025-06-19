@@ -72,6 +72,9 @@ export type DashboardStats = {
   recentOrders: OrderWithRelations[];
   lowStockProducts: ProductWithRelations[];
   topSellingProducts: ProductWithRelations[];
+  pendingOrders?: number;
+  unreadMessages?: number;
+  unreadNotifications?: number;
 };
 
 export type ProductFormData = {
