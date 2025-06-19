@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Plus, X, Edit, Save } from "lucide-react";
 import { VariantOption, CreateVariantCombinationData } from "@/types/product";
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
 
 interface ProductVariantsProps {
   variants: VariantOption[];
@@ -32,7 +33,10 @@ export default function ProductVariants({
   const [editingVariant, setEditingVariant] = useState<number | null>(null);
   const [newVariantName, setNewVariantName] = useState("");
   const [newVariantValue, setNewVariantValue] = useState("");
-  const [editingCombination, setEditingCombination] = useState<number | null>(null);
+  const [editingCombination, setEditingCombination] = useState<number | null>(
+    null
+  );
+  const { theme } = useAdminTheme();
 
   // Varyant tipi ekleme
   const addVariant = () => {
@@ -50,10 +54,10 @@ export default function ProductVariants({
   const removeVariant = (index: number) => {
     const updatedVariants = variants.filter((_, i) => i !== index);
     onVariantsChange(updatedVariants);
-    
+
     // Bu varyant tipini kullanan kombinasyonları da kaldır
-    const updatedCombinations = combinations.filter(combo => 
-      !combo.variantValues.hasOwnProperty(variants[index].name)
+    const updatedCombinations = combinations.filter(
+      (combo) => !combo.variantValues.hasOwnProperty(variants[index].name)
     );
     onCombinationsChange(updatedCombinations);
   };
@@ -78,8 +82,8 @@ export default function ProductVariants({
 
     // Bu değeri kullanan kombinasyonları kaldır
     const variantName = variants[variantIndex].name;
-    const updatedCombinations = combinations.filter(combo => 
-      combo.variantValues[variantName] !== removedValue
+    const updatedCombinations = combinations.filter(
+      (combo) => combo.variantValues[variantName] !== removedValue
     );
     onCombinationsChange(updatedCombinations);
   };
@@ -108,19 +112,22 @@ export default function ProductVariants({
     };
 
     const allCombinations = generateRecursive(0, {});
-    
+
     // Mevcut kombinasyonları koru, yeni olanları ekle
     const existingCombinations = new Set(
-      combinations.map(combo => JSON.stringify(combo.variantValues))
+      combinations.map((combo) => JSON.stringify(combo.variantValues))
     );
 
     const newCombinations = allCombinations
-      .filter(combo => !existingCombinations.has(JSON.stringify(combo)))
-      .map(variantValues => ({
-        variantValues,
-        stock: 0,
-        isActive: true,
-      } as CreateVariantCombinationData));
+      .filter((combo) => !existingCombinations.has(JSON.stringify(combo)))
+      .map(
+        (variantValues) =>
+          ({
+            variantValues,
+            stock: 0,
+            isActive: true,
+          } as CreateVariantCombinationData)
+      );
 
     onCombinationsChange([...combinations, ...newCombinations]);
   };
@@ -144,9 +151,19 @@ export default function ProductVariants({
   return (
     <div className="space-y-6">
       {/* Varyant Tipleri */}
-      <Card>
+      <Card
+        className={`${
+          theme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-200"
+        }`}
+      >
         <CardHeader>
-          <CardTitle>Varyant Tipleri</CardTitle>
+          <CardTitle
+            className={`${theme === "dark" ? "text-white" : "text-gray-900"}`}
+          >
+            Varyant Tipleri
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Yeni Varyant Ekleme */}
@@ -156,6 +173,11 @@ export default function ProductVariants({
               value={newVariantName}
               onChange={(e) => setNewVariantName(e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && addVariant()}
+              className={`${
+                theme === "dark"
+                  ? "bg-gray-700 border-gray-600 text-white placeholder:text-gray-400"
+                  : "bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
+              }`}
             />
             <Button onClick={addVariant} size="sm">
               <Plus className="h-4 w-4" />
@@ -164,13 +186,31 @@ export default function ProductVariants({
 
           {/* Mevcut Varyantlar */}
           {variants.map((variant, index) => (
-            <div key={index} className="border rounded-lg p-4 space-y-3">
+            <div
+              key={index}
+              className={`border rounded-lg p-4 space-y-3 ${
+                theme === "dark"
+                  ? "border-gray-600 bg-gray-700"
+                  : "border-gray-300 bg-gray-50"
+              }`}
+            >
               <div className="flex items-center justify-between">
-                <h4 className="font-medium">{variant.name}</h4>
+                <h4
+                  className={`font-medium ${
+                    theme === "dark" ? "text-white" : "text-gray-900"
+                  }`}
+                >
+                  {variant.name}
+                </h4>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => removeVariant(index)}
+                  className={`${
+                    theme === "dark"
+                      ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                      : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                  }`}
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -179,11 +219,21 @@ export default function ProductVariants({
               {/* Varyant Değerleri */}
               <div className="flex flex-wrap gap-2">
                 {variant.values.map((value, valueIndex) => (
-                  <Badge key={valueIndex} variant="secondary" className="gap-1">
+                  <Badge
+                    key={valueIndex}
+                    variant="secondary"
+                    className={`gap-1 ${
+                      theme === "dark"
+                        ? "bg-gray-600 text-gray-200 hover:bg-gray-500"
+                        : "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                    }`}
+                  >
                     {value}
                     <button
                       onClick={() => removeVariantValue(index, valueIndex)}
-                      className="ml-1 hover:text-red-500"
+                      className={`ml-1 hover:text-red-500 ${
+                        theme === "dark" ? "text-gray-300" : "text-gray-600"
+                      }`}
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -198,7 +248,14 @@ export default function ProductVariants({
                     placeholder="Değer (örn: Kırmızı, L)"
                     value={newVariantValue}
                     onChange={(e) => setNewVariantValue(e.target.value)}
-                    onKeyPress={(e) => e.key === "Enter" && addVariantValue(index)}
+                    onKeyPress={(e) =>
+                      e.key === "Enter" && addVariantValue(index)
+                    }
+                    className={`${
+                      theme === "dark"
+                        ? "bg-gray-600 border-gray-500 text-white placeholder:text-gray-300"
+                        : "bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
+                    }`}
                     autoFocus
                   />
                   <Button onClick={() => addVariantValue(index)} size="sm">
@@ -211,6 +268,11 @@ export default function ProductVariants({
                       setNewVariantValue("");
                     }}
                     size="sm"
+                    className={`${
+                      theme === "dark"
+                        ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                        : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                    }`}
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -220,6 +282,11 @@ export default function ProductVariants({
                   variant="outline"
                   size="sm"
                   onClick={() => setEditingVariant(index)}
+                  className={`${
+                    theme === "dark"
+                      ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                      : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                  }`}
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Değer Ekle
@@ -230,12 +297,24 @@ export default function ProductVariants({
         </CardContent>
       </Card>
 
-      {/* Varyant Kombinasyonları */}
+      {/* Kombinasyon Oluştur */}
       {variants.length > 0 && (
-        <Card>
+        <Card
+          className={`${
+            theme === "dark"
+              ? "bg-gray-800 border-gray-700"
+              : "bg-white border-gray-200"
+          }`}
+        >
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle>Varyant Kombinasyonları</CardTitle>
+              <CardTitle
+                className={`${
+                  theme === "dark" ? "text-white" : "text-gray-900"
+                }`}
+              >
+                Varyant Kombinasyonları
+              </CardTitle>
               <Button onClick={generateCombinations} size="sm">
                 <Plus className="h-4 w-4 mr-2" />
                 Kombinasyonları Oluştur
@@ -244,85 +323,148 @@ export default function ProductVariants({
           </CardHeader>
           <CardContent>
             {combinations.length === 0 ? (
-              <p className="text-gray-500 text-center py-4">
-                Henüz varyant kombinasyonu oluşturulmamış.
+              <p
+                className={`text-center py-8 ${
+                  theme === "dark" ? "text-gray-400" : "text-gray-500"
+                }`}
+              >
+                Henüz kombinasyon oluşturulmamış.
+                <br />
+                Yukarıdaki butona tıklayarak tüm kombinasyonları otomatik
+                oluşturabilirsiniz.
               </p>
             ) : (
               <div className="space-y-4">
                 {combinations.map((combination, index) => (
-                  <div key={index} className="border rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex flex-wrap gap-2">
-                        {Object.entries(combination.variantValues).map(([key, value]) => (
-                          <Badge key={key} variant="outline">
-                            {key}: {value}
-                          </Badge>
-                        ))}
+                  <div
+                    key={index}
+                    className={`border rounded-lg p-4 ${
+                      theme === "dark"
+                        ? "border-gray-600 bg-gray-700"
+                        : "border-gray-300 bg-gray-50"
+                    }`}
+                  >
+                    <div className="flex flex-col md:flex-row gap-4">
+                      {/* Varyant Değerleri */}
+                      <div className="flex-1">
+                        <div className="flex flex-wrap gap-2 mb-2">
+                          {Object.entries(combination.variantValues).map(
+                            ([key, value]) => (
+                              <Badge
+                                key={key}
+                                variant="outline"
+                                className={`${
+                                  theme === "dark"
+                                    ? "border-gray-500 text-gray-200"
+                                    : "border-gray-400 text-gray-700"
+                                }`}
+                              >
+                                {key}: {value}
+                              </Badge>
+                            )
+                          )}
+                        </div>
                       </div>
+
+                      {/* Stok Bilgisi */}
+                      <div className="flex items-center gap-2">
+                        <Label
+                          className={`text-sm ${
+                            theme === "dark" ? "text-gray-300" : "text-gray-700"
+                          }`}
+                        >
+                          Stok:
+                        </Label>
+                        <Input
+                          type="number"
+                          value={combination.stock}
+                          onChange={(e) =>
+                            updateCombination(
+                              index,
+                              "stock",
+                              parseInt(e.target.value) || 0
+                            )
+                          }
+                          className={`w-20 ${
+                            theme === "dark"
+                              ? "bg-gray-600 border-gray-500 text-white"
+                              : "bg-white border-gray-300 text-gray-900"
+                          }`}
+                        />
+                      </div>
+
+                      {/* Aktif/Pasif */}
+                      <div className="flex items-center gap-2">
+                        <Label
+                          className={`text-sm ${
+                            theme === "dark" ? "text-gray-300" : "text-gray-700"
+                          }`}
+                        >
+                          Durum:
+                        </Label>
+                        <Select
+                          value={combination.isActive ? "active" : "inactive"}
+                          onValueChange={(value) =>
+                            updateCombination(
+                              index,
+                              "isActive",
+                              value === "active"
+                            )
+                          }
+                        >
+                          <SelectTrigger
+                            className={`w-32 ${
+                              theme === "dark"
+                                ? "bg-gray-600 border-gray-500 text-white"
+                                : "bg-white border-gray-300 text-gray-900"
+                            }`}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent
+                            className={`${
+                              theme === "dark"
+                                ? "bg-gray-700 border-gray-600"
+                                : "bg-white border-gray-300"
+                            }`}
+                          >
+                            <SelectItem
+                              value="active"
+                              className={`${
+                                theme === "dark"
+                                  ? "text-white hover:bg-gray-600"
+                                  : "text-gray-900 hover:bg-gray-100"
+                              }`}
+                            >
+                              Aktif
+                            </SelectItem>
+                            <SelectItem
+                              value="inactive"
+                              className={`${
+                                theme === "dark"
+                                  ? "text-white hover:bg-gray-600"
+                                  : "text-gray-900 hover:bg-gray-100"
+                              }`}
+                            >
+                              Pasif
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Sil Butonu */}
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => removeCombination(index)}
+                        className={`${
+                          theme === "dark"
+                            ? "border-gray-600 text-red-400 hover:bg-red-900 hover:border-red-700"
+                            : "border-gray-300 text-red-600 hover:bg-red-50 hover:border-red-300"
+                        }`}
                       >
                         <X className="h-4 w-4" />
                       </Button>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      <div>
-                        <Label>Stok *</Label>
-                        <Input
-                          type="number"
-                          min="0"
-                          value={combination.stock}
-                          onChange={(e) =>
-                            updateCombination(index, "stock", parseInt(e.target.value) || 0)
-                          }
-                        />
-                      </div>
-
-                      <div>
-                        <Label>Fiyat</Label>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={combination.price || ""}
-                          onChange={(e) =>
-                            updateCombination(
-                              index,
-                              "price",
-                              e.target.value ? parseFloat(e.target.value) : undefined
-                            )
-                          }
-                          placeholder="Ana fiyatı kullan"
-                        />
-                      </div>
-
-                      <div>
-                        <Label>SKU</Label>
-                        <Input
-                          value={combination.sku || ""}
-                          onChange={(e) =>
-                            updateCombination(index, "sku", e.target.value || undefined)
-                          }
-                          placeholder="Otomatik oluşturulacak"
-                        />
-                      </div>
-
-                      <div className="flex items-end">
-                        <label className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={combination.isActive}
-                            onChange={(e) =>
-                              updateCombination(index, "isActive", e.target.checked)
-                            }
-                            className="rounded"
-                          />
-                          <span className="text-sm">Aktif</span>
-                        </label>
-                      </div>
                     </div>
                   </div>
                 ))}
@@ -333,4 +475,4 @@ export default function ProductVariants({
       )}
     </div>
   );
-} 
+}

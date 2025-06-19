@@ -1,46 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import jwt from "jsonwebtoken";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
-
-// Mock data for now
-const mockCoupons = [
-  {
-    id: "1",
-    code: "INDIRIM20",
-    description: "20% indirim kuponu",
-    discountType: "PERCENTAGE",
-    discountValue: 20,
-    minimumAmount: 100,
-    maxDiscount: 50,
-    maxUsage: 100,
-    usageCount: 25,
-    isActive: true,
-    expiresAt: "2024-12-31T23:59:59Z",
-    createdAt: "2024-01-01T00:00:00Z",
-  },
-  {
-    id: "2",
-    code: "WELCOME50",
-    description: "Hoş geldin kuponu",
-    discountType: "FIXED",
-    discountValue: 50,
-    minimumAmount: 200,
-    maxDiscount: null,
-    maxUsage: null,
-    usageCount: 150,
-    isActive: true,
-    expiresAt: null,
-    createdAt: "2024-01-15T00:00:00Z",
-  },
-];
+import { prisma } from "@/lib/prisma";
+import { verifyToken } from "@/lib/auth";
 
 // GET - Kuponları listele
 export async function GET(request: NextRequest) {
   try {
-    return NextResponse.json({ coupons: mockCoupons });
+    const user = await verifyToken(request);
+    if (!user || user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const coupons = await prisma.coupon.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+
+    // Transform data to match frontend interface
+    const transformedCoupons = coupons.map((coupon) => ({
+      id: coupon.id,
+      code: coupon.code,
+      description: coupon.description,
+      discountType: coupon.discountType,
+      discountValue: coupon.discountValue,
+      minAmount: coupon.minAmount,
+      maxDiscount: coupon.maxDiscount,
+      usageLimit: coupon.usageLimit,
+      usedCount: coupon.usedCount,
+      isActive: coupon.isActive,
+      validFrom: coupon.validFrom,
+      validUntil: coupon.validUntil,
+      createdAt: coupon.createdAt,
+      updatedAt: coupon.updatedAt,
+    }));
+
+    return NextResponse.json(transformedCoupons);
   } catch (error) {
     console.error("GET coupons error:", error);
     return NextResponse.json(
@@ -53,21 +45,145 @@ export async function GET(request: NextRequest) {
 // POST - Yeni kupon oluştur
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const user = await verifyToken(request);
+    if (!user || user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-    // Mock creation
-    const newCoupon = {
-      id: Math.random().toString(),
-      ...body,
-      usageCount: 0,
-      createdAt: new Date().toISOString(),
-    };
+    const {
+      code,
+      description,
+      discountType,
+      discountValue,
+      minAmount,
+      maxDiscount,
+      usageLimit,
+      isActive,
+      validFrom,
+      validUntil,
+    } = await request.json();
 
-    return NextResponse.json({ coupon: newCoupon }, { status: 201 });
-  } catch (error) {
+    // Validation
+    if (!code?.trim()) {
+      return NextResponse.json(
+        { error: "Kupon kodu gerekli" },
+        { status: 400 }
+      );
+    }
+
+    if (!discountValue || discountValue <= 0) {
+      return NextResponse.json(
+        { error: "İndirim değeri gerekli ve 0'dan büyük olmalı" },
+        { status: 400 }
+      );
+    }
+
+    if (!validFrom || !validUntil) {
+      return NextResponse.json(
+        { error: "Başlangıç ve bitiş tarihleri gerekli" },
+        { status: 400 }
+      );
+    }
+
+    if (new Date(validFrom) >= new Date(validUntil)) {
+      return NextResponse.json(
+        { error: "Bitiş tarihi başlangıç tarihinden sonra olmalı" },
+        { status: 400 }
+      );
+    }
+
+    // Check if coupon code already exists
+    const existingCoupon = await prisma.coupon.findUnique({
+      where: { code: code.trim().toUpperCase() },
+    });
+
+    if (existingCoupon) {
+      return NextResponse.json(
+        { error: "Bu kupon kodu zaten kullanılıyor" },
+        { status: 400 }
+      );
+    }
+
+    // Create coupon
+    const newCoupon = await prisma.coupon.create({
+      data: {
+        code: code.trim().toUpperCase(),
+        description: description?.trim() || null,
+        discountType,
+        discountValue: parseFloat(discountValue),
+        minAmount: minAmount ? parseFloat(minAmount) : null,
+        maxDiscount: maxDiscount ? parseFloat(maxDiscount) : null,
+        usageLimit: usageLimit ? parseInt(usageLimit) : null,
+        isActive: Boolean(isActive),
+        validFrom: new Date(validFrom),
+        validUntil: new Date(validUntil),
+      },
+    });
+
+    return NextResponse.json(newCoupon, { status: 201 });
+  } catch (error: any) {
     console.error("POST coupon error:", error);
+
+    if (error.code === "P2002") {
+      return NextResponse.json(
+        { error: "Bu kupon kodu zaten kullanılıyor" },
+        { status: 400 }
+      );
+    }
+
     return NextResponse.json(
       { error: "Kupon oluşturulurken hata oluştu" },
+      { status: 500 }
+    );
+  }
+}
+
+// DELETE - Kupon sil
+export async function DELETE(request: NextRequest) {
+  try {
+    const user = await verifyToken(request);
+    if (!user || user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json({ error: "Kupon ID gerekli" }, { status: 400 });
+    }
+
+    // Check if coupon exists
+    const existingCoupon = await prisma.coupon.findUnique({
+      where: { id },
+    });
+
+    if (!existingCoupon) {
+      return NextResponse.json({ error: "Kupon bulunamadı" }, { status: 404 });
+    }
+
+    // Check if coupon is being used in orders
+    const ordersWithCoupon = await prisma.order.findFirst({
+      where: { couponId: id },
+    });
+
+    if (ordersWithCoupon) {
+      return NextResponse.json(
+        { error: "Bu kupon siparişlerde kullanıldığı için silinemez" },
+        { status: 400 }
+      );
+    }
+
+    // Delete coupon
+    await prisma.coupon.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ message: "Kupon başarıyla silindi" });
+  } catch (error) {
+    console.error("DELETE coupon error:", error);
+    return NextResponse.json(
+      { error: "Kupon silinirken hata oluştu" },
       { status: 500 }
     );
   }

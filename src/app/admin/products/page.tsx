@@ -39,6 +39,7 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<ProductWithRelations[]>([]);
@@ -58,6 +59,7 @@ export default function ProductsPage() {
     page: 1,
     limit: 10,
   });
+  const { theme } = useAdminTheme();
 
   useEffect(() => {
     fetchProducts();
@@ -122,14 +124,12 @@ export default function ProductsPage() {
       const responseData = await res.json();
 
       if (res.ok) {
-        // Başarılı silme mesajı
         toast.success(responseData.message || "Ürün başarıyla silindi", {
           description: responseData.imagesDeletion
             ? `${responseData.imagesDeletion.totalImages} fotoğraftan ${responseData.imagesDeletion.deletedFromS3} tanesi S3'ten silindi`
             : undefined,
         });
 
-        // Eğer bazı fotoğraflar silinemezse uyarı göster
         if (responseData.imagesDeletion?.failedToDelete > 0) {
           toast.warning(
             `${responseData.imagesDeletion.failedToDelete} fotoğraf S3'ten silinemedi`,
@@ -141,7 +141,6 @@ export default function ProductsPage() {
 
         fetchProducts();
       } else {
-        // Spesifik hata mesajları
         switch (responseData.code) {
           case "HAS_ORDERS":
             toast.error("Bu ürünün siparişleri var", {
@@ -174,20 +173,34 @@ export default function ProductsPage() {
   };
 
   const getTagColor = (tag: TagType) => {
-    switch (tag) {
-      case "NEW":
-        return "bg-blue-100 text-blue-800";
-      case "SALE":
-        return "bg-red-100 text-red-800";
-      case "FEATURED":
-        return "bg-purple-100 text-purple-800";
-      case "LIMITED":
-        return "bg-orange-100 text-orange-800";
-      case "BESTSELLER":
-        return "bg-green-100 text-green-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
+    const colors = {
+      NEW:
+        theme === "dark"
+          ? "bg-blue-900 text-blue-200"
+          : "bg-blue-100 text-blue-800",
+      SALE:
+        theme === "dark"
+          ? "bg-red-900 text-red-200"
+          : "bg-red-100 text-red-800",
+      FEATURED:
+        theme === "dark"
+          ? "bg-purple-900 text-purple-200"
+          : "bg-purple-100 text-purple-800",
+      LIMITED:
+        theme === "dark"
+          ? "bg-orange-900 text-orange-200"
+          : "bg-orange-100 text-orange-800",
+      BESTSELLER:
+        theme === "dark"
+          ? "bg-green-900 text-green-200"
+          : "bg-green-100 text-green-800",
+    };
+    return (
+      colors[tag] ||
+      (theme === "dark"
+        ? "bg-gray-700 text-gray-200"
+        : "bg-gray-100 text-gray-800")
+    );
   };
 
   const getTagText = (tag: TagType) => {
@@ -212,8 +225,20 @@ export default function ProductsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Ürünler</h1>
-          <p className="text-gray-600">Mağazanızdaki ürünleri yönetin</p>
+          <h1
+            className={`text-3xl font-bold ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Ürünler
+          </h1>
+          <p
+            className={`${
+              theme === "dark" ? "text-gray-400" : "text-gray-600"
+            }`}
+          >
+            Mağaza ürünlerini yönetin
+          </p>
         </div>
         <Button asChild>
           <Link href="/admin/products/new">
@@ -223,25 +248,52 @@ export default function ProductsPage() {
         </Button>
       </div>
 
-      {/* Filters */}
-      <Card>
+      {/* Search and Filters */}
+      <Card
+        className={`${
+          theme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-200"
+        }`}
+      >
         <CardHeader>
-          <CardTitle className="text-lg">Filtreler</CardTitle>
+          <CardTitle
+            className={`text-lg ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Ürün Ara ve Filtrele
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex gap-4">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Search
+                  className={`absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${
+                    theme === "dark" ? "text-gray-400" : "text-gray-400"
+                  }`}
+                />
                 <Input
-                  placeholder="Ürün ara..."
+                  placeholder="Ürün adı, açıklama veya SKU ara..."
                   value={filters.search}
                   onChange={(e) => handleSearch(e.target.value)}
-                  className="pl-10"
+                  className={`pl-10 ${
+                    theme === "dark"
+                      ? "bg-gray-700 border-gray-600 text-white placeholder:text-gray-400"
+                      : "bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
+                  }`}
                 />
               </div>
             </div>
-            <Button variant="outline">
+            <Button
+              variant="outline"
+              className={`${
+                theme === "dark"
+                  ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                  : "border-gray-300 text-gray-700 hover:bg-gray-100"
+              }`}
+            >
               <Filter className="mr-2 h-4 w-4" />
               Filtreler
             </Button>
@@ -250,55 +302,144 @@ export default function ProductsPage() {
       </Card>
 
       {/* Products Table */}
-      <Card>
+      <Card
+        className={`${
+          theme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-200"
+        }`}
+      >
         <CardHeader>
-          <CardTitle>Ürün Listesi ({pagination.total} ürün)</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle
+              className={`${theme === "dark" ? "text-white" : "text-gray-900"}`}
+            >
+              Ürün Listesi ({pagination.total} ürün)
+            </CardTitle>
+            <div className="flex items-center gap-2">
+              <Package
+                className={`h-5 w-5 ${
+                  theme === "dark" ? "text-gray-400" : "text-gray-500"
+                }`}
+              />
+              <span
+                className={`text-sm ${
+                  theme === "dark" ? "text-gray-400" : "text-gray-500"
+                }`}
+              >
+                Sayfa {pagination.page} / {pagination.totalPages}
+              </span>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+              <div
+                className={`animate-spin rounded-full h-8 w-8 border-b-2 ${
+                  theme === "dark" ? "border-white" : "border-gray-900"
+                }`}
+              ></div>
             </div>
           ) : (
             <>
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Görsel</TableHead>
-                    <TableHead>
+                  <TableRow
+                    className={`${
+                      theme === "dark" ? "border-gray-700" : "border-gray-200"
+                    }`}
+                  >
+                    <TableHead
+                      className={`${
+                        theme === "dark" ? "text-gray-300" : "text-gray-700"
+                      }`}
+                    >
+                      Görsel
+                    </TableHead>
+                    <TableHead
+                      className={`${
+                        theme === "dark" ? "text-gray-300" : "text-gray-700"
+                      }`}
+                    >
                       <Button
                         variant="ghost"
                         onClick={() => handleSort("title")}
-                        className="h-auto p-0 font-semibold"
+                        className={`p-0 h-auto font-medium ${
+                          theme === "dark"
+                            ? "text-gray-300 hover:bg-transparent hover:text-white"
+                            : "text-gray-700 hover:bg-transparent hover:text-gray-900"
+                        }`}
                       >
                         Ürün Adı
                         <ArrowUpDown className="ml-2 h-4 w-4" />
                       </Button>
                     </TableHead>
-                    <TableHead>Kategori</TableHead>
-                    <TableHead>
+                    <TableHead
+                      className={`${
+                        theme === "dark" ? "text-gray-300" : "text-gray-700"
+                      }`}
+                    >
+                      Kategori
+                    </TableHead>
+                    <TableHead
+                      className={`${
+                        theme === "dark" ? "text-gray-300" : "text-gray-700"
+                      }`}
+                    >
                       <Button
                         variant="ghost"
                         onClick={() => handleSort("price")}
-                        className="h-auto p-0 font-semibold"
+                        className={`p-0 h-auto font-medium ${
+                          theme === "dark"
+                            ? "text-gray-300 hover:bg-transparent hover:text-white"
+                            : "text-gray-700 hover:bg-transparent hover:text-gray-900"
+                        }`}
                       >
                         Fiyat
                         <ArrowUpDown className="ml-2 h-4 w-4" />
                       </Button>
                     </TableHead>
-                    <TableHead>Stok</TableHead>
-                    <TableHead>Durum</TableHead>
-                    <TableHead>Etiketler</TableHead>
-                    <TableHead>İstatistikler</TableHead>
-                    <TableHead className="text-right">İşlemler</TableHead>
+                    <TableHead
+                      className={`${
+                        theme === "dark" ? "text-gray-300" : "text-gray-700"
+                      }`}
+                    >
+                      Stok
+                    </TableHead>
+                    <TableHead
+                      className={`${
+                        theme === "dark" ? "text-gray-300" : "text-gray-700"
+                      }`}
+                    >
+                      Durum
+                    </TableHead>
+                    <TableHead
+                      className={`text-right ${
+                        theme === "dark" ? "text-gray-300" : "text-gray-700"
+                      }`}
+                    >
+                      İşlemler
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {products.map((product) => (
-                    <TableRow key={product.id}>
+                    <TableRow
+                      key={product.id}
+                      className={`${
+                        theme === "dark"
+                          ? "border-gray-700 hover:bg-gray-700"
+                          : "border-gray-200 hover:bg-gray-50"
+                      }`}
+                    >
                       <TableCell>
-                        <div className="w-16 h-16 relative rounded-lg overflow-hidden bg-gray-100">
-                          {product.images && product.images.length > 0 ? (
+                        <div
+                          className={`w-16 h-16 relative rounded-lg overflow-hidden ${
+                            theme === "dark" ? "bg-gray-700" : "bg-gray-100"
+                          }`}
+                        >
+                          {product.images.length > 0 ? (
                             <Image
                               src={product.images[0]}
                               alt={product.title}
@@ -306,106 +447,205 @@ export default function ProductsPage() {
                               className="object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-gray-400">
-                              <Package className="h-6 w-6" />
+                            <div className="w-full h-full flex items-center justify-center">
+                              <Package
+                                className={`h-6 w-6 ${
+                                  theme === "dark"
+                                    ? "text-gray-400"
+                                    : "text-gray-400"
+                                }`}
+                              />
                             </div>
                           )}
                         </div>
                       </TableCell>
                       <TableCell>
                         <div>
-                          <p className="font-medium">{product.title}</p>
-                          <p className="text-sm text-gray-500">
-                            SKU: {product.sku || "Yok"}
+                          <p
+                            className={`font-medium ${
+                              theme === "dark" ? "text-white" : "text-gray-900"
+                            }`}
+                          >
+                            {product.title}
                           </p>
+                          <p
+                            className={`text-sm ${
+                              theme === "dark"
+                                ? "text-gray-400"
+                                : "text-gray-500"
+                            }`}
+                          >
+                            SKU: {product.sku}
+                          </p>
+                          {product.tags.length > 0 && (
+                            <div className="flex gap-1 mt-1">
+                              {product.tags.slice(0, 2).map((tag) => (
+                                <Badge
+                                  key={tag}
+                                  className={`text-xs ${getTagColor(
+                                    tag as TagType
+                                  )}`}
+                                >
+                                  {getTagText(tag as TagType)}
+                                </Badge>
+                              ))}
+                              {product.tags.length > 2 && (
+                                <Badge
+                                  variant="outline"
+                                  className={`text-xs ${
+                                    theme === "dark"
+                                      ? "border-gray-600 text-gray-300"
+                                      : "border-gray-300 text-gray-700"
+                                  }`}
+                                >
+                                  +{product.tags.length - 2}
+                                </Badge>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </TableCell>
-                      <TableCell>{product.category.name}</TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="outline"
+                          className={`${
+                            theme === "dark"
+                              ? "border-gray-600 text-gray-300"
+                              : "border-gray-300 text-gray-700"
+                          }`}
+                        >
+                          {product.category.name}
+                        </Badge>
+                      </TableCell>
                       <TableCell>
                         <div>
-                          <p className="font-medium">
+                          <p
+                            className={`font-medium ${
+                              theme === "dark" ? "text-white" : "text-gray-900"
+                            }`}
+                          >
                             {formatCurrency(product.price)}
                           </p>
                           {product.comparePrice &&
                             product.comparePrice > product.price && (
-                              <p className="text-sm text-gray-500 line-through">
+                              <p
+                                className={`text-sm line-through ${
+                                  theme === "dark"
+                                    ? "text-gray-400"
+                                    : "text-gray-500"
+                                }`}
+                              >
                                 {formatCurrency(product.comparePrice)}
                               </p>
                             )}
                         </div>
                       </TableCell>
                       <TableCell>
+                        <div>
+                          <p
+                            className={`font-medium ${
+                              product.stock === 0
+                                ? theme === "dark"
+                                  ? "text-red-400"
+                                  : "text-red-600"
+                                : product.stock < 10
+                                ? theme === "dark"
+                                  ? "text-yellow-400"
+                                  : "text-yellow-600"
+                                : theme === "dark"
+                                ? "text-white"
+                                : "text-gray-900"
+                            }`}
+                          >
+                            {product.stock}
+                          </p>
+                          <p
+                            className={`text-xs ${
+                              theme === "dark"
+                                ? "text-gray-400"
+                                : "text-gray-500"
+                            }`}
+                          >
+                            {product.stock === 0
+                              ? "Tükendi"
+                              : product.stock < 10
+                              ? "Az kaldı"
+                              : "Stokta"}
+                          </p>
+                        </div>
+                      </TableCell>
+                      <TableCell>
                         <Badge
-                          variant={
-                            product.stock > 10
-                              ? "default"
-                              : product.stock > 0
-                              ? "secondary"
-                              : "destructive"
+                          variant={product.isActive ? "default" : "secondary"}
+                          className={
+                            product.isActive
+                              ? ""
+                              : `${
+                                  theme === "dark"
+                                    ? "bg-gray-600 text-gray-300"
+                                    : "bg-gray-200 text-gray-700"
+                                }`
                           }
                         >
-                          {product.stock} adet
+                          {product.isActive ? "Aktif" : "Pasif"}
                         </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Badge
-                            variant={product.isActive ? "default" : "secondary"}
-                          >
-                            {product.isActive ? "Aktif" : "Pasif"}
-                          </Badge>
-                          {product.isFeatured && (
-                            <Badge
-                              variant="outline"
-                              className="text-purple-600 border-purple-200"
-                            >
-                              Öne Çıkan
-                            </Badge>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {product.tags.map((tag) => (
-                            <Badge
-                              key={tag}
-                              variant="secondary"
-                              className={getTagColor(tag as TagType)}
-                            >
-                              {getTagText(tag as TagType)}
-                            </Badge>
-                          ))}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="text-sm">
-                          <p>👁️ {product.viewCount} görüntüleme</p>
-                          <p>📦 {product.salesCount} satış</p>
-                        </div>
                       </TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className={`${
+                                theme === "dark"
+                                  ? "text-gray-300 hover:bg-gray-700"
+                                  : "text-gray-700 hover:bg-gray-100"
+                              }`}
+                            >
                               <MoreHorizontal className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
+                          <DropdownMenuContent
+                            align="end"
+                            className={`${
+                              theme === "dark"
+                                ? "bg-gray-700 border-gray-600"
+                                : "bg-white border-gray-300"
+                            }`}
+                          >
+                            <DropdownMenuItem
+                              asChild
+                              className={`${
+                                theme === "dark"
+                                  ? "text-white hover:bg-gray-600"
+                                  : "text-gray-900 hover:bg-gray-100"
+                              }`}
+                            >
                               <Link href={`/products/${product.slug}`}>
                                 <Eye className="mr-2 h-4 w-4" />
                                 Görüntüle
                               </Link>
                             </DropdownMenuItem>
-                            <DropdownMenuItem asChild>
+                            <DropdownMenuItem
+                              asChild
+                              className={`${
+                                theme === "dark"
+                                  ? "text-white hover:bg-gray-600"
+                                  : "text-gray-900 hover:bg-gray-100"
+                              }`}
+                            >
                               <Link href={`/admin/products/${product.id}/edit`}>
                                 <Edit className="mr-2 h-4 w-4" />
                                 Düzenle
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-red-600"
                               onClick={() => handleDelete(product.id)}
+                              className={`${
+                                theme === "dark"
+                                  ? "text-red-400 hover:bg-red-900"
+                                  : "text-red-600 hover:bg-red-50"
+                              }`}
                             >
                               <Trash2 className="mr-2 h-4 w-4" />
                               Sil
@@ -415,34 +655,64 @@ export default function ProductsPage() {
                       </TableCell>
                     </TableRow>
                   ))}
+                  {products.length === 0 && !loading && (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center py-8">
+                        <p
+                          className={`${
+                            theme === "dark" ? "text-gray-400" : "text-gray-500"
+                          }`}
+                        >
+                          {filters.search
+                            ? "Arama kriterinize uygun ürün bulunamadı."
+                            : "Henüz ürün eklenmemiş."}
+                        </p>
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
 
               {/* Pagination */}
               {pagination.totalPages > 1 && (
-                <div className="flex items-center justify-between mt-4">
-                  <div className="text-sm text-gray-500">
-                    {(pagination.page - 1) * pagination.limit + 1} -{" "}
+                <div className="flex items-center justify-between space-x-2 py-4">
+                  <div
+                    className={`text-sm ${
+                      theme === "dark" ? "text-gray-400" : "text-gray-500"
+                    }`}
+                  >
+                    {pagination.total} üründen{" "}
+                    {(pagination.page - 1) * pagination.limit + 1}-
                     {Math.min(
                       pagination.page * pagination.limit,
                       pagination.total
                     )}{" "}
-                    / {pagination.total} ürün
+                    arası gösteriliyor
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex items-center space-x-2">
                     <Button
                       variant="outline"
                       size="sm"
-                      disabled={!pagination.hasPrev}
                       onClick={() => handlePageChange(pagination.page - 1)}
+                      disabled={!pagination.hasPrev}
+                      className={`${
+                        theme === "dark"
+                          ? "border-gray-600 text-gray-300 hover:bg-gray-600 disabled:opacity-50"
+                          : "border-gray-300 text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                      }`}
                     >
                       Önceki
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
-                      disabled={!pagination.hasNext}
                       onClick={() => handlePageChange(pagination.page + 1)}
+                      disabled={!pagination.hasNext}
+                      className={`${
+                        theme === "dark"
+                          ? "border-gray-600 text-gray-300 hover:bg-gray-600 disabled:opacity-50"
+                          : "border-gray-300 text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                      }`}
                     >
                       Sonraki
                     </Button>

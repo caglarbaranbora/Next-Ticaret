@@ -33,8 +33,17 @@ export default function ProductGrid({
         {[...Array(12)].map((_, index) => (
           <div
             key={index}
-            className="aspect-[3/4] bg-white border border-gray-200"
-          />
+            className="aspect-[3/4] bg-white border border-gray-200 p-4"
+          >
+            {/* Image Skeleton */}
+            <div className="w-full h-[70%] bg-gray-200 animate-pulse mb-4" />
+
+            {/* Title Skeleton */}
+            <div className="h-4 bg-gray-200 animate-pulse mb-2" />
+
+            {/* Price Skeleton */}
+            <div className="h-4 bg-gray-200 animate-pulse w-16" />
+          </div>
         ))}
       </div>
     );

@@ -23,11 +23,13 @@ import {
 import { CategoryWithStats } from "@/types/admin";
 import Link from "next/link";
 import Image from "next/image";
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<CategoryWithStats[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const { theme } = useAdminTheme();
 
   useEffect(() => {
     fetchCategories();
@@ -80,8 +82,20 @@ export default function CategoriesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Kategoriler</h1>
-          <p className="text-gray-600">Ürün kategorilerini yönetin</p>
+          <h1
+            className={`text-3xl font-bold ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Kategoriler
+          </h1>
+          <p
+            className={`${
+              theme === "dark" ? "text-gray-400" : "text-gray-600"
+            }`}
+          >
+            Ürün kategorilerini yönetin
+          </p>
         </div>
         <Button asChild>
           <Link href="/admin/categories/new">
@@ -92,52 +106,135 @@ export default function CategoriesPage() {
       </div>
 
       {/* Search */}
-      <Card>
+      <Card
+        className={`${
+          theme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-200"
+        }`}
+      >
         <CardHeader>
-          <CardTitle className="text-lg">Kategori Ara</CardTitle>
+          <CardTitle
+            className={`text-lg ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Kategori Ara
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search
+              className={`absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${
+                theme === "dark" ? "text-gray-400" : "text-gray-400"
+              }`}
+            />
             <Input
               placeholder="Kategori ara..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
+              className={`pl-10 ${
+                theme === "dark"
+                  ? "bg-gray-700 border-gray-600 text-white placeholder:text-gray-400"
+                  : "bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
+              }`}
             />
           </div>
         </CardContent>
       </Card>
 
       {/* Categories Table */}
-      <Card>
+      <Card
+        className={`${
+          theme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-200"
+        }`}
+      >
         <CardHeader>
-          <CardTitle>
+          <CardTitle
+            className={`${theme === "dark" ? "text-white" : "text-gray-900"}`}
+          >
             Kategori Listesi ({filteredCategories.length} kategori)
           </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+              <div
+                className={`animate-spin rounded-full h-8 w-8 border-b-2 ${
+                  theme === "dark" ? "border-white" : "border-gray-900"
+                }`}
+              ></div>
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Görsel</TableHead>
-                  <TableHead>Kategori Adı</TableHead>
-                  <TableHead>Açıklama</TableHead>
-                  <TableHead>Ürün Sayısı</TableHead>
-                  <TableHead>Durum</TableHead>
-                  <TableHead className="text-right">İşlemler</TableHead>
+                <TableRow
+                  className={`${
+                    theme === "dark" ? "border-gray-700" : "border-gray-200"
+                  }`}
+                >
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Görsel
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Kategori Adı
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Açıklama
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Ürün Sayısı
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Durum
+                  </TableHead>
+                  <TableHead
+                    className={`text-right ${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    İşlemler
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredCategories.map((category) => (
-                  <TableRow key={category.id}>
+                  <TableRow
+                    key={category.id}
+                    className={`${
+                      theme === "dark"
+                        ? "border-gray-700 hover:bg-gray-700"
+                        : "border-gray-200 hover:bg-gray-50"
+                    }`}
+                  >
                     <TableCell>
-                      <div className="w-16 h-16 relative rounded-lg overflow-hidden bg-gray-100">
+                      <div
+                        className={`w-16 h-16 relative rounded-lg overflow-hidden ${
+                          theme === "dark" ? "bg-gray-700" : "bg-gray-100"
+                        }`}
+                      >
                         {category.image ? (
                           <Image
                             src={category.image}
@@ -146,38 +243,82 @@ export default function CategoriesPage() {
                             className="object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-400">
-                            <span className="text-sm">No Image</span>
+                          <div className="w-full h-full flex items-center justify-center">
+                            <span
+                              className={`text-sm ${
+                                theme === "dark"
+                                  ? "text-gray-400"
+                                  : "text-gray-400"
+                              }`}
+                            >
+                              No Image
+                            </span>
                           </div>
                         )}
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className="font-medium">{category.name}</p>
-                        <p className="text-sm text-gray-500">
+                        <p
+                          className={`font-medium ${
+                            theme === "dark" ? "text-white" : "text-gray-900"
+                          }`}
+                        >
+                          {category.name}
+                        </p>
+                        <p
+                          className={`text-sm ${
+                            theme === "dark" ? "text-gray-400" : "text-gray-500"
+                          }`}
+                        >
                           Slug: {category.slug}
                         </p>
                         {(category as any).parent && (
-                          <p className="text-xs text-blue-600">
+                          <p
+                            className={`text-xs ${
+                              theme === "dark"
+                                ? "text-blue-400"
+                                : "text-blue-600"
+                            }`}
+                          >
                             Alt kategori: {(category as any).parent.name}
                           </p>
                         )}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <p className="text-sm text-gray-600 max-w-xs truncate">
+                      <p
+                        className={`text-sm max-w-xs truncate ${
+                          theme === "dark" ? "text-gray-300" : "text-gray-600"
+                        }`}
+                      >
                         {category.description || "Açıklama yok"}
                       </p>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="outline">
+                      <Badge
+                        variant="outline"
+                        className={`${
+                          theme === "dark"
+                            ? "border-gray-600 text-gray-300"
+                            : "border-gray-300 text-gray-700"
+                        }`}
+                      >
                         {category._count?.products || 0} ürün
                       </Badge>
                     </TableCell>
                     <TableCell>
                       <Badge
                         variant={category.isActive ? "default" : "secondary"}
+                        className={
+                          category.isActive
+                            ? ""
+                            : `${
+                                theme === "dark"
+                                  ? "bg-gray-600 text-gray-300"
+                                  : "bg-gray-200 text-gray-700"
+                              }`
+                        }
                       >
                         {category.isActive ? "Aktif" : "Pasif"}
                       </Badge>
@@ -185,12 +326,34 @@ export default function CategoriesPage() {
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className={`${
+                              theme === "dark"
+                                ? "text-gray-300 hover:bg-gray-700"
+                                : "text-gray-700 hover:bg-gray-100"
+                            }`}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
+                        <DropdownMenuContent
+                          align="end"
+                          className={`${
+                            theme === "dark"
+                              ? "bg-gray-700 border-gray-600"
+                              : "bg-white border-gray-300"
+                          }`}
+                        >
+                          <DropdownMenuItem
+                            asChild
+                            className={`${
+                              theme === "dark"
+                                ? "text-white hover:bg-gray-600"
+                                : "text-gray-900 hover:bg-gray-100"
+                            }`}
+                          >
                             <Link
                               href={`/admin/categories/${category.id}/edit`}
                             >
@@ -199,8 +362,12 @@ export default function CategoriesPage() {
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            className="text-red-600"
                             onClick={() => handleDelete(category.id)}
+                            className={`${
+                              theme === "dark"
+                                ? "text-red-400 hover:bg-red-900"
+                                : "text-red-600 hover:bg-red-50"
+                            }`}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             Sil
@@ -210,6 +377,21 @@ export default function CategoriesPage() {
                     </TableCell>
                   </TableRow>
                 ))}
+                {filteredCategories.length === 0 && !loading && (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-8">
+                      <p
+                        className={`${
+                          theme === "dark" ? "text-gray-400" : "text-gray-500"
+                        }`}
+                      >
+                        {search
+                          ? "Arama kriterinize uygun kategori bulunamadı."
+                          : "Henüz kategori eklenmemiş."}
+                      </p>
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           )}

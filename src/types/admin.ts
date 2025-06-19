@@ -57,6 +57,13 @@ export type CategoryWithStats = Category & {
   children?: Category[];
 };
 
+export type CouponWithStats = Coupon & {
+  usedCount: number;
+  _count?: {
+    orders: number;
+  };
+};
+
 export type DashboardStats = {
   totalOrders: number;
   totalRevenue: number;

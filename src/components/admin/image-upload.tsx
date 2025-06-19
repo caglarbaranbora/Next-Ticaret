@@ -6,6 +6,7 @@ import { Progress } from "@/components/ui/progress";
 import { Card } from "@/components/ui/card";
 import { X, Upload, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
 
 interface ImageUploadProps {
   images: string[];
@@ -22,6 +23,7 @@ export default function ImageUpload({
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const { theme } = useAdminTheme();
 
   const uploadImage = useCallback(async (file: File): Promise<string> => {
     try {
@@ -181,7 +183,11 @@ export default function ImageUpload({
     <div className={className}>
       {/* Upload Area */}
       <Card
-        className="border-2 border-dashed border-gray-300 hover:border-gray-400 transition-colors"
+        className={`border-2 border-dashed transition-colors ${
+          theme === "dark"
+            ? "border-gray-600 hover:border-gray-500 bg-gray-800"
+            : "border-gray-300 hover:border-gray-400 bg-white"
+        }`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
       >
@@ -197,84 +203,96 @@ export default function ImageUpload({
           />
 
           <div className="space-y-4">
-            <div className="mx-auto w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-              <Upload className="w-6 h-6 text-gray-600" />
+            <div
+              className={`mx-auto w-12 h-12 rounded-lg flex items-center justify-center ${
+                theme === "dark" ? "bg-gray-700" : "bg-gray-100"
+              }`}
+            >
+              <Upload
+                className={`h-6 w-6 ${
+                  theme === "dark" ? "text-gray-300" : "text-gray-600"
+                }`}
+              />
             </div>
 
             <div>
-              <p className="text-sm font-medium text-gray-900">
-                Görsel yüklemek için aşağıdaki düğmeye tıklayın veya dosyaları
-                sürükleyip bırakın
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                PNG, JPG, JPEG formatları desteklenir (Maks. {maxImages} görsel)
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <label htmlFor="image-upload">
-                <Button
-                  type="button"
-                  variant="default"
-                  size="lg"
-                  disabled={uploading || images.length >= maxImages}
-                  className="w-full cursor-pointer"
-                  asChild
+              <label
+                htmlFor="image-upload"
+                className={`cursor-pointer ${
+                  theme === "dark" ? "text-white" : "text-gray-900"
+                }`}
+              >
+                <span className="font-medium">
+                  Görselleri yüklemek için tıklayın
+                </span>
+                <span
+                  className={`block text-sm mt-1 ${
+                    theme === "dark" ? "text-gray-400" : "text-gray-500"
+                  }`}
                 >
-                  <span>
-                    <ImageIcon className="w-5 h-5 mr-2" />
-                    {uploading ? "Yükleniyor..." : "Bilgisayardan Görsel Seç"}
-                  </span>
-                </Button>
+                  veya sürükleyip bırakın
+                </span>
               </label>
-
-              <p className="text-xs text-center text-gray-400">
-                veya dosyaları yukarıya sürükleyip bırakın
-              </p>
             </div>
+
+            <div
+              className={`text-xs ${
+                theme === "dark" ? "text-gray-400" : "text-gray-500"
+              }`}
+            >
+              PNG, JPG, GIF formatları desteklenir (maks. {maxImages} görsel)
+            </div>
+
+            {uploading && (
+              <div className="space-y-2">
+                <Progress value={uploadProgress} className="w-full" />
+                <p
+                  className={`text-sm ${
+                    theme === "dark" ? "text-gray-300" : "text-gray-600"
+                  }`}
+                >
+                  Yükleniyor... %{Math.round(uploadProgress)}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </Card>
 
-      {/* Upload Progress */}
-      {uploading && (
-        <div className="mt-4">
-          <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
-            <span>Yükleniyor...</span>
-            <span>{Math.round(uploadProgress)}%</span>
-          </div>
-          <Progress value={uploadProgress} className="h-2" />
-        </div>
-      )}
-
-      {/* Image Grid */}
+      {/* Uploaded Images */}
       {images.length > 0 && (
-        <div className="mt-6">
-          <h4 className="text-sm font-medium text-gray-900 mb-3">
-            Yüklenen Görseller ({images.length}/{maxImages})
+        <div className="mt-4">
+          <h4
+            className={`text-sm font-medium mb-3 ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Yüklenen Görseller ({images.length})
           </h4>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {images.map((image, index) => (
               <div key={index} className="relative group">
-                <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden">
+                <div
+                  className={`aspect-square rounded-lg overflow-hidden border-2 ${
+                    theme === "dark"
+                      ? "border-gray-700 bg-gray-800"
+                      : "border-gray-200 bg-gray-50"
+                  }`}
+                >
                   <img
                     src={image}
-                    alt={`Ürün görseli ${index + 1}`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                    alt={`Yüklenen görsel ${index + 1}`}
+                    className="w-full h-full object-cover"
                   />
                 </div>
-                <button
-                  type="button"
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  className="absolute -top-2 -right-2 h-6 w-6 rounded-full p-0 opacity-0 group-hover:opacity-100 transition-opacity"
                   onClick={() => removeImage(index)}
-                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors shadow-lg opacity-0 group-hover:opacity-100"
                 >
-                  <X className="w-3 h-3" />
-                </button>
-                {index === 0 && (
-                  <div className="absolute bottom-2 left-2 bg-blue-500 text-white text-xs px-2 py-1 rounded">
-                    Ana Görsel
-                  </div>
-                )}
+                  <X className="h-3 w-3" />
+                </Button>
               </div>
             ))}
           </div>

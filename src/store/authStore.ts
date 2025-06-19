@@ -16,18 +16,21 @@ interface AuthState {
 export const useAuthStore = create<AuthState>((set, get) => {
   const checkAuth = async () => {
     try {
-      const response = await fetch("/api/auth/me");
+      const response = await fetch("/api/auth/me", {
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
 
       if (response.ok) {
         const userData = await response.json();
-        console.log("checkAuth success:", userData);
         set({ user: userData });
       } else {
-        console.log("checkAuth failed:", response.status);
         set({ user: null });
       }
     } catch (error) {
-      console.log("checkAuth error:", error);
+      console.error("Auth check error:", error);
       set({ user: null });
     } finally {
       set({ isLoading: false });
@@ -48,6 +51,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       try {
         const response = await fetch("/api/auth/login", {
           method: "POST",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
@@ -77,6 +81,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       try {
         const response = await fetch("/api/auth/register", {
           method: "POST",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
@@ -95,6 +100,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         try {
           const loginResponse = await fetch("/api/auth/login", {
             method: "POST",
+            credentials: "include",
             headers: {
               "Content-Type": "application/json",
             },
@@ -128,6 +134,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       try {
         const response = await fetch("/api/auth/logout", {
           method: "POST",
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },

@@ -358,3 +358,49 @@ model Notification {
 
   @@map("notifications")
 }
+
+model ErrorReport {
+  id          String @id @default(cuid())
+  type        String // payment_failed, order_error, system_error, api_error
+  title       String
+  description String
+  severity    String // low, medium, high, critical
+  status      String @default("open") // open, investigating, resolved, closed
+  orderId     String?
+  userId      String?
+  errorData   Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  resolvedAt  DateTime?
+
+  @@map("error_reports")
+}
+
+model Message {
+  id        String @id @default(cuid())
+  subject   String
+  content   String
+  type      String // contact, complaint, support, general
+  status    String @default("unread") // unread, read, replied, archived
+  priority  String @default("medium") // low, medium, high
+  senderName String
+  senderEmail String
+  senderId  String?
+  replies   MessageReply[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("messages")
+}
+
+model MessageReply {
+  id        String @id @default(cuid())
+  messageId String
+  content   String
+  isAdmin   Boolean @default(false)
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@map("message_replies")
+}

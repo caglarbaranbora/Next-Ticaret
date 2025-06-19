@@ -22,11 +22,13 @@ import {
 } from "@/components/ui/table";
 import { OrderWithRelations } from "@/types/admin";
 import Link from "next/link";
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderWithRelations[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const { theme } = useAdminTheme();
 
   useEffect(() => {
     fetchOrders();
@@ -65,20 +67,34 @@ export default function OrdersPage() {
   };
 
   const getStatusColor = (status: string) => {
-    switch (status) {
-      case "PENDING":
-        return "bg-yellow-100 text-yellow-800";
-      case "PROCESSING":
-        return "bg-blue-100 text-blue-800";
-      case "SHIPPED":
-        return "bg-purple-100 text-purple-800";
-      case "DELIVERED":
-        return "bg-green-100 text-green-800";
-      case "CANCELLED":
-        return "bg-red-100 text-red-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
+    const colors = {
+      PENDING:
+        theme === "dark"
+          ? "bg-yellow-900 text-yellow-200"
+          : "bg-yellow-100 text-yellow-800",
+      PROCESSING:
+        theme === "dark"
+          ? "bg-blue-900 text-blue-200"
+          : "bg-blue-100 text-blue-800",
+      SHIPPED:
+        theme === "dark"
+          ? "bg-purple-900 text-purple-200"
+          : "bg-purple-100 text-purple-800",
+      DELIVERED:
+        theme === "dark"
+          ? "bg-green-900 text-green-200"
+          : "bg-green-100 text-green-800",
+      CANCELLED:
+        theme === "dark"
+          ? "bg-red-900 text-red-200"
+          : "bg-red-100 text-red-800",
+    };
+    return (
+      colors[status as keyof typeof colors] ||
+      (theme === "dark"
+        ? "bg-gray-700 text-gray-200"
+        : "bg-gray-100 text-gray-800")
+    );
   };
 
   const getStatusText = (status: string) => {
@@ -110,30 +126,69 @@ export default function OrdersPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Siparişler</h1>
-          <p className="text-gray-600">Tüm siparişleri yönetin</p>
+          <h1
+            className={`text-3xl font-bold ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Siparişler
+          </h1>
+          <p
+            className={`${
+              theme === "dark" ? "text-gray-400" : "text-gray-600"
+            }`}
+          >
+            Tüm siparişleri yönetin
+          </p>
         </div>
       </div>
 
       {/* Search */}
-      <Card>
+      <Card
+        className={`${
+          theme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-200"
+        }`}
+      >
         <CardHeader>
-          <CardTitle className="text-lg">Sipariş Ara</CardTitle>
+          <CardTitle
+            className={`text-lg ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Sipariş Ara
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex gap-4">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Search
+                  className={`absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${
+                    theme === "dark" ? "text-gray-400" : "text-gray-400"
+                  }`}
+                />
                 <Input
                   placeholder="Sipariş numarası, müşteri adı veya email ara..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-10"
+                  className={`pl-10 ${
+                    theme === "dark"
+                      ? "bg-gray-700 border-gray-600 text-white placeholder:text-gray-400"
+                      : "bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
+                  }`}
                 />
               </div>
             </div>
-            <Button variant="outline">
+            <Button
+              variant="outline"
+              className={`${
+                theme === "dark"
+                  ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                  : "border-gray-300 text-gray-700 hover:bg-gray-100"
+              }`}
+            >
               <Filter className="mr-2 h-4 w-4" />
               Filtreler
             </Button>
@@ -142,97 +197,213 @@ export default function OrdersPage() {
       </Card>
 
       {/* Orders Table */}
-      <Card>
+      <Card
+        className={`${
+          theme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-200"
+        }`}
+      >
         <CardHeader>
-          <CardTitle>
+          <CardTitle
+            className={`${theme === "dark" ? "text-white" : "text-gray-900"}`}
+          >
             Sipariş Listesi ({filteredOrders.length} sipariş)
           </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+              <div
+                className={`animate-spin rounded-full h-8 w-8 border-b-2 ${
+                  theme === "dark" ? "border-white" : "border-gray-900"
+                }`}
+              ></div>
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Sipariş No</TableHead>
-                  <TableHead>Müşteri</TableHead>
-                  <TableHead>Toplam Tutar</TableHead>
-                  <TableHead>Durum</TableHead>
-                  <TableHead>Ödeme</TableHead>
-                  <TableHead>Tarih</TableHead>
-                  <TableHead className="text-right">İşlemler</TableHead>
+                <TableRow
+                  className={`${
+                    theme === "dark" ? "border-gray-700" : "border-gray-200"
+                  }`}
+                >
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Sipariş No
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Müşteri
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Toplam Tutar
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Durum
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Ödeme
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Tarih
+                  </TableHead>
+                  <TableHead
+                    className={`text-right ${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    İşlemler
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredOrders.map((order) => (
-                  <TableRow key={order.id}>
+                  <TableRow
+                    key={order.id}
+                    className={`${
+                      theme === "dark"
+                        ? "border-gray-700 hover:bg-gray-700"
+                        : "border-gray-200 hover:bg-gray-50"
+                    }`}
+                  >
                     <TableCell>
                       <div>
-                        <p className="font-medium">#{order.orderNumber}</p>
-                        <p className="text-sm text-gray-500">
+                        <p
+                          className={`font-medium ${
+                            theme === "dark" ? "text-white" : "text-gray-900"
+                          }`}
+                        >
+                          #{order.orderNumber}
+                        </p>
+                        <p
+                          className={`text-sm ${
+                            theme === "dark" ? "text-gray-400" : "text-gray-500"
+                          }`}
+                        >
                           {order.items.length} ürün
                         </p>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className="font-medium">{order.user.name}</p>
-                        <p className="text-sm text-gray-500">
+                        <p
+                          className={`font-medium ${
+                            theme === "dark" ? "text-white" : "text-gray-900"
+                          }`}
+                        >
+                          {order.user.name}
+                        </p>
+                        <p
+                          className={`text-sm ${
+                            theme === "dark" ? "text-gray-400" : "text-gray-500"
+                          }`}
+                        >
                           {order.user.email}
                         </p>
                       </div>
                     </TableCell>
                     <TableCell>
                       <div>
-                        <p className="font-medium">
+                        <p
+                          className={`font-medium ${
+                            theme === "dark" ? "text-white" : "text-gray-900"
+                          }`}
+                        >
                           {formatCurrency(order.totalAmount)}
                         </p>
                         {order.shippingFee > 0 && (
-                          <p className="text-sm text-gray-500">
+                          <p
+                            className={`text-sm ${
+                              theme === "dark"
+                                ? "text-gray-400"
+                                : "text-gray-500"
+                            }`}
+                          >
                             Kargo: {formatCurrency(order.shippingFee)}
                           </p>
                         )}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        className={getStatusColor(order.status)}
-                        variant="secondary"
-                      >
+                      <Badge className={getStatusColor(order.status)}>
                         {getStatusText(order.status)}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Badge
-                          variant={order.isPaid ? "default" : "destructive"}
-                        >
-                          {order.isPaid ? "Ödendi" : "Ödenmedi"}
-                        </Badge>
-                        {order.paymentMethod && (
-                          <span className="text-sm text-gray-500">
-                            {order.paymentMethod}
-                          </span>
-                        )}
-                      </div>
+                      <Badge
+                        variant={order.isPaid ? "default" : "secondary"}
+                        className={
+                          !order.isPaid && theme === "dark"
+                            ? "bg-gray-600 text-gray-300"
+                            : ""
+                        }
+                      >
+                        {order.isPaid ? "Ödendi" : "Ödenmedi"}
+                      </Badge>
                     </TableCell>
                     <TableCell>
-                      <p className="text-sm">
+                      <p
+                        className={`text-sm ${
+                          theme === "dark" ? "text-gray-300" : "text-gray-600"
+                        }`}
+                      >
                         {formatDate(order.createdAt.toString())}
                       </p>
                     </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className={`${
+                              theme === "dark"
+                                ? "text-gray-300 hover:bg-gray-700"
+                                : "text-gray-700 hover:bg-gray-100"
+                            }`}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
+                        <DropdownMenuContent
+                          align="end"
+                          className={`${
+                            theme === "dark"
+                              ? "bg-gray-700 border-gray-600"
+                              : "bg-white border-gray-300"
+                          }`}
+                        >
+                          <DropdownMenuItem
+                            asChild
+                            className={`${
+                              theme === "dark"
+                                ? "text-white hover:bg-gray-600"
+                                : "text-gray-900 hover:bg-gray-100"
+                            }`}
+                          >
                             <Link href={`/admin/orders/${order.id}`}>
                               <Eye className="mr-2 h-4 w-4" />
                               Detayları Gör
@@ -243,6 +414,21 @@ export default function OrdersPage() {
                     </TableCell>
                   </TableRow>
                 ))}
+                {filteredOrders.length === 0 && !loading && (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8">
+                      <p
+                        className={`${
+                          theme === "dark" ? "text-gray-400" : "text-gray-500"
+                        }`}
+                      >
+                        {search
+                          ? "Arama kriterinize uygun sipariş bulunamadı."
+                          : "Henüz sipariş yok."}
+                      </p>
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           )}

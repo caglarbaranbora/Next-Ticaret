@@ -1,28 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  MoreHorizontal,
+  Percent,
+} from "lucide-react";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -31,62 +27,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
-  Plus,
-  Search,
-  Filter,
-  MoreHorizontal,
-  Edit,
-  Trash2,
-  Copy,
-  Calendar,
-  Percent,
-  DollarSign,
-} from "lucide-react";
+import { CouponWithStats } from "@/types/admin";
+import Link from "next/link";
 import { toast } from "sonner";
-
-interface Coupon {
-  id: string;
-  code: string;
-  description?: string;
-  discountType: "PERCENTAGE" | "FIXED";
-  discountValue: number;
-  minimumAmount?: number;
-  maxDiscount?: number;
-  maxUsage?: number;
-  usageCount: number;
-  isActive: boolean;
-  expiresAt?: string;
-  createdAt: string;
-}
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
 
 export default function CouponsPage() {
-  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [coupons, setCoupons] = useState<CouponWithStats[]>([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<
-    "all" | "active" | "inactive"
-  >("all");
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
-
-  // Form state
-  const [formData, setFormData] = useState({
-    code: "",
-    description: "",
-    discountType: "PERCENTAGE" as "PERCENTAGE" | "FIXED",
-    discountValue: "",
-    minimumAmount: "",
-    maxDiscount: "",
-    maxUsage: "",
-    expiresAt: "",
-  });
+  const [search, setSearch] = useState("");
+  const { theme } = useAdminTheme();
 
   useEffect(() => {
     fetchCoupons();
@@ -98,7 +48,7 @@ export default function CouponsPage() {
       const res = await fetch("/api/admin/coupons");
       if (res.ok) {
         const data = await res.json();
-        setCoupons(data.coupons || []);
+        setCoupons(Array.isArray(data) ? data : data.coupons || []);
       }
     } catch (error) {
       console.error("Failed to fetch coupons:", error);
@@ -108,148 +58,28 @@ export default function CouponsPage() {
     }
   };
 
-  const resetForm = () => {
-    setFormData({
-      code: "",
-      description: "",
-      discountType: "PERCENTAGE",
-      discountValue: "",
-      minimumAmount: "",
-      maxDiscount: "",
-      maxUsage: "",
-      expiresAt: "",
-    });
-    setEditingCoupon(null);
-  };
-
-  const openCreateDialog = () => {
-    resetForm();
-    setIsDialogOpen(true);
-  };
-
-  const openEditDialog = (coupon: Coupon) => {
-    setFormData({
-      code: coupon.code,
-      description: coupon.description || "",
-      discountType: coupon.discountType,
-      discountValue: coupon.discountValue.toString(),
-      minimumAmount: coupon.minimumAmount?.toString() || "",
-      maxDiscount: coupon.maxDiscount?.toString() || "",
-      maxUsage: coupon.maxUsage?.toString() || "",
-      expiresAt: coupon.expiresAt ? coupon.expiresAt.split("T")[0] : "",
-    });
-    setEditingCoupon(coupon);
-    setIsDialogOpen(true);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    try {
-      const url = editingCoupon
-        ? `/api/admin/coupons/${editingCoupon.id}`
-        : "/api/admin/coupons";
-
-      const method = editingCoupon ? "PUT" : "POST";
-
-      const payload = {
-        code: formData.code.toUpperCase(),
-        description: formData.description || undefined,
-        discountType: formData.discountType,
-        discountValue: parseFloat(formData.discountValue),
-        minimumAmount: formData.minimumAmount
-          ? parseFloat(formData.minimumAmount)
-          : undefined,
-        maxDiscount: formData.maxDiscount
-          ? parseFloat(formData.maxDiscount)
-          : undefined,
-        maxUsage: formData.maxUsage ? parseInt(formData.maxUsage) : undefined,
-        expiresAt: formData.expiresAt
-          ? new Date(formData.expiresAt).toISOString()
-          : undefined,
-      };
-
-      const res = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (res.ok) {
-        await fetchCoupons();
-        setIsDialogOpen(false);
-        resetForm();
-        toast.success(
-          editingCoupon ? "Kupon güncellendi" : "Kupon oluşturuldu"
-        );
-      } else {
-        const error = await res.json();
-        toast.error(error.error || "Bir hata oluştu");
-      }
-    } catch (error) {
-      console.error("Failed to save coupon:", error);
-      toast.error("Kupon kaydedilirken hata oluştu");
-    }
-  };
-
-  const toggleCouponStatus = async (couponId: string, isActive: boolean) => {
-    try {
-      const res = await fetch(`/api/admin/coupons/${couponId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ isActive: !isActive }),
-      });
-
-      if (res.ok) {
-        await fetchCoupons();
-        toast.success("Kupon durumu güncellendi");
-      } else {
-        toast.error("Durum güncellenirken hata oluştu");
-      }
-    } catch (error) {
-      console.error("Failed to toggle coupon status:", error);
-      toast.error("Durum güncellenirken hata oluştu");
-    }
-  };
-
-  const deleteCoupon = async (couponId: string) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Bu kuponu silmek istediğinizden emin misiniz?")) {
       return;
     }
 
     try {
-      const res = await fetch(`/api/admin/coupons/${couponId}`, {
+      const res = await fetch(`/api/admin/coupons?id=${id}`, {
         method: "DELETE",
+        credentials: "include",
       });
 
       if (res.ok) {
-        await fetchCoupons();
-        toast.success("Kupon silindi");
+        toast.success("Kupon başarıyla silindi");
+        fetchCoupons();
       } else {
-        toast.error("Kupon silinirken hata oluştu");
+        const error = await res.json();
+        toast.error(error.error || "Kupon silinirken hata oluştu");
       }
     } catch (error) {
-      console.error("Failed to delete coupon:", error);
+      console.error("Delete error:", error);
       toast.error("Kupon silinirken hata oluştu");
     }
-  };
-
-  const copyCouponCode = (code: string) => {
-    navigator.clipboard.writeText(code);
-    toast.success("Kupon kodu kopyalandı");
-  };
-
-  const generateCouponCode = () => {
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    let result = "";
-    for (let i = 0; i < 8; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    setFormData((prev) => ({ ...prev, code: result }));
   };
 
   const formatCurrency = (amount: number) => {
@@ -259,195 +89,370 @@ export default function CouponsPage() {
     }).format(amount);
   };
 
-  const formatDate = (dateString: string) => {
-    return new Intl.DateTimeFormat("tr-TR", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(dateString));
+  const getDiscountText = (coupon: CouponWithStats) => {
+    if (coupon.discountType === "PERCENTAGE") {
+      return `%${coupon.discountValue}`;
+    } else {
+      return formatCurrency(coupon.discountValue);
+    }
   };
 
-  // Filter coupons
-  const filteredCoupons = coupons.filter((coupon) => {
-    const matchesSearch =
-      coupon.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      coupon.description?.toLowerCase().includes(searchTerm.toLowerCase());
+  const getStatusColor = (isActive: boolean, validUntil?: string) => {
+    if (!isActive) {
+      return theme === "dark"
+        ? "bg-gray-700 text-gray-300"
+        : "bg-gray-100 text-gray-600";
+    }
 
-    const matchesStatus =
-      filterStatus === "all" ||
-      (filterStatus === "active" && coupon.isActive) ||
-      (filterStatus === "inactive" && !coupon.isActive);
+    if (validUntil && new Date(validUntil) < new Date()) {
+      return theme === "dark"
+        ? "bg-red-900 text-red-200"
+        : "bg-red-100 text-red-800";
+    }
 
-    return matchesSearch && matchesStatus;
-  });
+    return theme === "dark"
+      ? "bg-green-900 text-green-200"
+      : "bg-green-100 text-green-800";
+  };
+
+  const getStatusText = (isActive: boolean, validUntil?: string) => {
+    if (!isActive) return "Pasif";
+    if (validUntil && new Date(validUntil) < new Date()) return "Süresi Doldu";
+    return "Aktif";
+  };
+
+  const filteredCoupons = coupons.filter(
+    (coupon) =>
+      coupon.code.toLowerCase().includes(search.toLowerCase()) ||
+      coupon.description?.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Kuponlar</h1>
-          <p className="text-gray-600">İndirim kuponlarını yönetin</p>
+          <h1
+            className={`text-3xl font-bold ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Kuponlar
+          </h1>
+          <p
+            className={`${
+              theme === "dark" ? "text-gray-400" : "text-gray-600"
+            }`}
+          >
+            İndirim kuponlarını yönetin
+          </p>
         </div>
-        <Button onClick={openCreateDialog}>
-          <Plus className="mr-2 h-4 w-4" />
-          Yeni Kupon
+        <Button asChild>
+          <Link href="/admin/coupons/new">
+            <Plus className="mr-2 h-4 w-4" />
+            Yeni Kupon
+          </Link>
         </Button>
       </div>
 
-      {/* Filters */}
-      <Card>
+      {/* Search */}
+      <Card
+        className={`${
+          theme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-200"
+        }`}
+      >
         <CardHeader>
-          <CardTitle className="text-lg">Filtreler</CardTitle>
+          <CardTitle
+            className={`text-lg ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Kupon Ara
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                <Input
-                  placeholder="Kupon kodu veya açıklama ara..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <Select
-              value={filterStatus}
-              onValueChange={(value: any) => setFilterStatus(value)}
-            >
-              <SelectTrigger className="w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tüm Kuponlar</SelectItem>
-                <SelectItem value="active">Aktif</SelectItem>
-                <SelectItem value="inactive">Pasif</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="relative">
+            <Search
+              className={`absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${
+                theme === "dark" ? "text-gray-400" : "text-gray-400"
+              }`}
+            />
+            <Input
+              placeholder="Kupon kodu veya açıklama ara..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className={`pl-10 ${
+                theme === "dark"
+                  ? "bg-gray-700 border-gray-600 text-white placeholder:text-gray-400"
+                  : "bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
+              }`}
+            />
           </div>
         </CardContent>
       </Card>
 
       {/* Coupons Table */}
-      <Card>
+      <Card
+        className={`${
+          theme === "dark"
+            ? "bg-gray-800 border-gray-700"
+            : "bg-white border-gray-200"
+        }`}
+      >
         <CardHeader>
-          <CardTitle>Kupon Listesi ({filteredCoupons.length} kupon)</CardTitle>
+          <CardTitle
+            className={`${theme === "dark" ? "text-white" : "text-gray-900"}`}
+          >
+            Kupon Listesi ({filteredCoupons.length} kupon)
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-            </div>
-          ) : filteredCoupons.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-gray-500">Kupon bulunamadı</p>
+              <div
+                className={`animate-spin rounded-full h-8 w-8 border-b-2 ${
+                  theme === "dark" ? "border-white" : "border-gray-900"
+                }`}
+              ></div>
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Kupon Kodu</TableHead>
-                  <TableHead>Açıklama</TableHead>
-                  <TableHead>İndirim</TableHead>
-                  <TableHead>Kullanım</TableHead>
-                  <TableHead>Durum</TableHead>
-                  <TableHead>Son Kullanma</TableHead>
-                  <TableHead className="text-right">İşlemler</TableHead>
+                <TableRow
+                  className={`${
+                    theme === "dark" ? "border-gray-700" : "border-gray-200"
+                  }`}
+                >
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Kupon Kodu
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    İndirim
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Kullanım
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Süre
+                  </TableHead>
+                  <TableHead
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Durum
+                  </TableHead>
+                  <TableHead
+                    className={`text-right ${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    İşlemler
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredCoupons.map((coupon) => (
-                  <TableRow key={coupon.id}>
-                    <TableCell className="font-mono font-medium">
-                      <div className="flex items-center gap-2">
-                        {coupon.code}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => copyCouponCode(coupon.code)}
-                          className="h-6 w-6 p-0"
+                  <TableRow
+                    key={coupon.id}
+                    className={`${
+                      theme === "dark"
+                        ? "border-gray-700 hover:bg-gray-700"
+                        : "border-gray-200 hover:bg-gray-50"
+                    }`}
+                  >
+                    <TableCell>
+                      <div>
+                        <p
+                          className={`font-medium ${
+                            theme === "dark" ? "text-white" : "text-gray-900"
+                          }`}
                         >
-                          <Copy className="h-3 w-3" />
-                        </Button>
+                          {coupon.code}
+                        </p>
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <Badge
+                              variant={
+                                coupon.discountType === "PERCENTAGE"
+                                  ? "default"
+                                  : "secondary"
+                              }
+                            >
+                              {coupon.discountType === "PERCENTAGE" ? "%" : "₺"}
+                              {coupon.discountValue}
+                            </Badge>
+                          </div>
+                          <p
+                            className={`text-sm ${
+                              theme === "dark"
+                                ? "text-gray-300"
+                                : "text-gray-600"
+                            }`}
+                          >
+                            {coupon.description || "Açıklama yok"}
+                          </p>
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="max-w-48">
-                        {coupon.description || "-"}
+                      <div className="flex items-center gap-2">
+                        <div
+                          className={`p-2 rounded-full ${
+                            theme === "dark" ? "bg-blue-900" : "bg-blue-100"
+                          }`}
+                        >
+                          <Percent
+                            className={`h-4 w-4 ${
+                              theme === "dark"
+                                ? "text-blue-400"
+                                : "text-blue-600"
+                            }`}
+                          />
+                        </div>
+                        <span
+                          className={`font-medium ${
+                            theme === "dark" ? "text-white" : "text-gray-900"
+                          }`}
+                        >
+                          {getDiscountText(coupon)}
+                        </span>
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-1">
-                        {coupon.discountType === "PERCENTAGE" ? (
+                      <div>
+                        <p
+                          className={`font-medium ${
+                            theme === "dark" ? "text-white" : "text-gray-900"
+                          }`}
+                        >
+                          {coupon.usedCount} / {coupon.usageLimit || "∞"}
+                        </p>
+                        <p
+                          className={`text-sm ${
+                            theme === "dark" ? "text-gray-400" : "text-gray-500"
+                          }`}
+                        >
+                          kullanım
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div>
+                        {coupon.validUntil ? (
                           <>
-                            <Percent className="h-4 w-4 text-green-600" />
-                            <span>%{coupon.discountValue}</span>
+                            <p
+                              className={`font-medium ${
+                                theme === "dark"
+                                  ? "text-white"
+                                  : "text-gray-900"
+                              }`}
+                            >
+                              {new Date(coupon.validUntil).toLocaleDateString(
+                                "tr-TR"
+                              )}
+                            </p>
+                            <p
+                              className={`text-sm ${
+                                theme === "dark"
+                                  ? "text-gray-400"
+                                  : "text-gray-500"
+                              }`}
+                            >
+                              son tarih
+                            </p>
                           </>
                         ) : (
-                          <>
-                            <DollarSign className="h-4 w-4 text-blue-600" />
-                            <span>{formatCurrency(coupon.discountValue)}</span>
-                          </>
+                          <p
+                            className={`text-sm ${
+                              theme === "dark"
+                                ? "text-gray-400"
+                                : "text-gray-500"
+                            }`}
+                          >
+                            Süresiz
+                          </p>
                         )}
-                      </div>
-                      {coupon.minimumAmount && (
-                        <div className="text-xs text-gray-500">
-                          Min: {formatCurrency(coupon.minimumAmount)}
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        {coupon.usageCount}
-                        {coupon.maxUsage && ` / ${coupon.maxUsage}`}
                       </div>
                     </TableCell>
                     <TableCell>
                       <Badge
-                        variant={coupon.isActive ? "default" : "secondary"}
-                        className={
-                          coupon.isActive ? "bg-green-100 text-green-800" : ""
-                        }
+                        className={getStatusColor(
+                          coupon.isActive,
+                          coupon.validUntil
+                            ? coupon.validUntil.toString()
+                            : undefined
+                        )}
                       >
-                        {coupon.isActive ? "Aktif" : "Pasif"}
+                        {getStatusText(
+                          coupon.isActive,
+                          coupon.validUntil
+                            ? coupon.validUntil.toString()
+                            : undefined
+                        )}
                       </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {coupon.expiresAt ? (
-                        <div className="flex items-center gap-1 text-sm">
-                          <Calendar className="h-4 w-4 text-gray-400" />
-                          {formatDate(coupon.expiresAt)}
-                        </div>
-                      ) : (
-                        <span className="text-gray-500">Süresiz</span>
-                      )}
                     </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className={`${
+                              theme === "dark"
+                                ? "text-gray-300 hover:bg-gray-700"
+                                : "text-gray-700 hover:bg-gray-100"
+                            }`}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent
+                          align="end"
+                          className={`${
+                            theme === "dark"
+                              ? "bg-gray-700 border-gray-600"
+                              : "bg-white border-gray-300"
+                          }`}
+                        >
                           <DropdownMenuItem
-                            onClick={() => openEditDialog(coupon)}
+                            asChild
+                            className={`${
+                              theme === "dark"
+                                ? "text-white hover:bg-gray-600"
+                                : "text-gray-900 hover:bg-gray-100"
+                            }`}
                           >
-                            <Edit className="mr-2 h-4 w-4" />
-                            Düzenle
+                            <Link href={`/admin/coupons/${coupon.id}/edit`}>
+                              <Edit className="mr-2 h-4 w-4" />
+                              Düzenle
+                            </Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            onClick={() =>
-                              toggleCouponStatus(coupon.id, coupon.isActive)
-                            }
-                          >
-                            {coupon.isActive ? "Pasifleştir" : "Aktifleştir"}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => deleteCoupon(coupon.id)}
-                            className="text-red-600"
+                            onClick={() => handleDelete(coupon.id)}
+                            className={`${
+                              theme === "dark"
+                                ? "text-red-400 hover:bg-red-900"
+                                : "text-red-600 hover:bg-red-50"
+                            }`}
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             Sil
@@ -457,195 +462,26 @@ export default function CouponsPage() {
                     </TableCell>
                   </TableRow>
                 ))}
+                {filteredCoupons.length === 0 && !loading && (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-8">
+                      <p
+                        className={`${
+                          theme === "dark" ? "text-gray-400" : "text-gray-500"
+                        }`}
+                      >
+                        {search
+                          ? "Arama kriterinize uygun kupon bulunamadı."
+                          : "Henüz kupon eklenmemiş."}
+                      </p>
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </Table>
           )}
         </CardContent>
       </Card>
-
-      {/* Create/Edit Dialog */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
-              {editingCoupon ? "Kuponu Düzenle" : "Yeni Kupon Oluştur"}
-            </DialogTitle>
-            <DialogDescription>
-              İndirim kuponu oluşturun veya mevcut kuponu düzenleyin.
-            </DialogDescription>
-          </DialogHeader>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="code">Kupon Kodu *</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="code"
-                    value={formData.code}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        code: e.target.value.toUpperCase(),
-                      }))
-                    }
-                    placeholder="INDIRIM20"
-                    required
-                    className="font-mono"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={generateCouponCode}
-                  >
-                    Oluştur
-                  </Button>
-                </div>
-              </div>
-
-              <div>
-                <Label htmlFor="discountType">İndirim Türü *</Label>
-                <Select
-                  value={formData.discountType}
-                  onValueChange={(value: "PERCENTAGE" | "FIXED") =>
-                    setFormData((prev) => ({ ...prev, discountType: value }))
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="PERCENTAGE">Yüzde (%)</SelectItem>
-                    <SelectItem value="FIXED">Sabit Tutar (₺)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="description">Açıklama</Label>
-              <Textarea
-                id="description"
-                value={formData.description}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    description: e.target.value,
-                  }))
-                }
-                placeholder="Bu kupon hakkında kısa açıklama..."
-                rows={3}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="discountValue">
-                  İndirim Değeri *{" "}
-                  {formData.discountType === "PERCENTAGE" ? "(%)" : "(₺)"}
-                </Label>
-                <Input
-                  id="discountValue"
-                  type="number"
-                  step={formData.discountType === "PERCENTAGE" ? "1" : "0.01"}
-                  value={formData.discountValue}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      discountValue: e.target.value,
-                    }))
-                  }
-                  placeholder={
-                    formData.discountType === "PERCENTAGE" ? "20" : "50.00"
-                  }
-                  required
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="minimumAmount">Minimum Sepet Tutarı (₺)</Label>
-                <Input
-                  id="minimumAmount"
-                  type="number"
-                  step="0.01"
-                  value={formData.minimumAmount}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      minimumAmount: e.target.value,
-                    }))
-                  }
-                  placeholder="100.00"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="maxDiscount">Maksimum İndirim (₺)</Label>
-                <Input
-                  id="maxDiscount"
-                  type="number"
-                  step="0.01"
-                  value={formData.maxDiscount}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      maxDiscount: e.target.value,
-                    }))
-                  }
-                  placeholder="250.00"
-                  disabled={formData.discountType === "FIXED"}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="maxUsage">Maksimum Kullanım Sayısı</Label>
-                <Input
-                  id="maxUsage"
-                  type="number"
-                  value={formData.maxUsage}
-                  onChange={(e) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      maxUsage: e.target.value,
-                    }))
-                  }
-                  placeholder="100"
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="expiresAt">Son Kullanma Tarihi</Label>
-              <Input
-                id="expiresAt"
-                type="date"
-                value={formData.expiresAt}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    expiresAt: e.target.value,
-                  }))
-                }
-              />
-            </div>
-
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsDialogOpen(false)}
-              >
-                İptal
-              </Button>
-              <Button type="submit">
-                {editingCoupon ? "Güncelle" : "Oluştur"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

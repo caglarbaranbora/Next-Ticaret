@@ -16,6 +16,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
 
 interface Category {
   id: string;
@@ -38,6 +39,7 @@ export default function CategorySelect({
 }: CategorySelectProps) {
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const { theme } = useAdminTheme();
 
   const selectedCategory = categories.find((category) => category.id === value);
 
@@ -53,7 +55,11 @@ export default function CategorySelect({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between"
+          className={`w-full justify-between ${
+            theme === "dark"
+              ? "bg-gray-700 border-gray-600 text-white hover:bg-gray-600"
+              : "bg-white border-gray-300 text-gray-900 hover:bg-gray-50"
+          }`}
         >
           <span className="truncate">
             {selectedCategory ? selectedCategory.name : placeholder}
@@ -61,19 +67,45 @@ export default function CategorySelect({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-        <Command>
-          <div className="flex items-center border-b px-3">
-            <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
+      <PopoverContent
+        className={`w-[--radix-popover-trigger-width] p-0 ${
+          theme === "dark"
+            ? "bg-gray-700 border-gray-600"
+            : "bg-white border-gray-300"
+        }`}
+      >
+        <Command className={`${theme === "dark" ? "bg-gray-700" : "bg-white"}`}>
+          <div
+            className={`flex items-center border-b px-3 ${
+              theme === "dark" ? "border-gray-600" : "border-gray-200"
+            }`}
+          >
+            <Search
+              className={`mr-2 h-4 w-4 shrink-0 opacity-50 ${
+                theme === "dark" ? "text-gray-400" : "text-gray-500"
+              }`}
+            />
             <input
-              className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              className={`flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50 ${
+                theme === "dark"
+                  ? "text-white placeholder:text-gray-400"
+                  : "text-gray-900 placeholder:text-gray-500"
+              }`}
               placeholder="Kategori ara..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
-          <CommandList>
-            <CommandEmpty>Kategori bulunamadı.</CommandEmpty>
+          <CommandList
+            className={`${theme === "dark" ? "bg-gray-700" : "bg-white"}`}
+          >
+            <CommandEmpty
+              className={`py-6 text-center text-sm ${
+                theme === "dark" ? "text-gray-400" : "text-gray-500"
+              }`}
+            >
+              Kategori bulunamadı.
+            </CommandEmpty>
             <CommandGroup>
               {filteredCategories.map((category) => (
                 <CommandItem
@@ -84,6 +116,11 @@ export default function CategorySelect({
                     setOpen(false);
                     setSearchValue("");
                   }}
+                  className={`cursor-pointer ${
+                    theme === "dark"
+                      ? "text-white hover:bg-gray-600 aria-selected:bg-gray-600"
+                      : "text-gray-900 hover:bg-gray-100 aria-selected:bg-gray-100"
+                  }`}
                 >
                   <Check
                     className={cn(
@@ -93,7 +130,11 @@ export default function CategorySelect({
                   />
                   <div className="flex flex-col">
                     <span className="font-medium">{category.name}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span
+                      className={`text-xs ${
+                        theme === "dark" ? "text-gray-400" : "text-gray-500"
+                      }`}
+                    >
                       /{category.slug}
                     </span>
                   </div>
@@ -105,4 +146,4 @@ export default function CategorySelect({
       </PopoverContent>
     </Popover>
   );
-} 
+}

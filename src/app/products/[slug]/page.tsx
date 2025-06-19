@@ -324,8 +324,105 @@ export default function ProductPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-black"></div>
+      <div className="min-h-screen bg-white">
+        {/* Skeleton for Main Product Section */}
+        <div className="relative h-screen flex">
+          {/* Left Image Skeleton */}
+          <div className="relative w-1/2 h-full overflow-hidden">
+            <div className="w-full h-full bg-gray-200 animate-pulse" />
+          </div>
+
+          {/* Right Image Skeleton */}
+          <div className="relative w-1/2 h-full overflow-hidden">
+            <div className="w-full h-full bg-gray-200 animate-pulse" />
+          </div>
+
+          {/* Product Info Card Skeleton - Center */}
+          <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20">
+            <div className="w-96 bg-white/95 backdrop-blur-sm shadow-2xl border-0 rounded-none p-8">
+              {/* Title Skeleton */}
+              <div className="h-6 bg-gray-200 rounded mb-6 animate-pulse" />
+
+              {/* Price Skeleton */}
+              <div className="h-6 bg-gray-200 rounded w-24 mx-auto mb-8 animate-pulse" />
+
+              {/* Color Selection Skeleton */}
+              <div className="h-12 bg-gray-200 rounded mb-6 animate-pulse" />
+
+              {/* Size Selection Skeleton */}
+              <div className="h-12 bg-gray-200 rounded mb-6 animate-pulse" />
+
+              {/* Add to Cart Button Skeleton */}
+              <div className="h-12 bg-gray-200 rounded animate-pulse" />
+            </div>
+          </div>
+
+          {/* Navigation Arrows Skeleton */}
+          <div className="absolute left-6 top-1/2 transform -translate-y-1/2 w-[100px] h-[100px] bg-white/10 backdrop-blur-sm rounded-full animate-pulse" />
+          <div className="absolute right-6 top-1/2 transform -translate-y-1/2 w-[100px] h-[100px] bg-white/10 backdrop-blur-sm rounded-full animate-pulse" />
+
+          {/* Image Indicators Skeleton */}
+          <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2">
+            <div className="flex gap-2 bg-black/30 backdrop-blur-sm rounded-full px-4 py-2">
+              {[1, 2, 3].map((_, index) => (
+                <div
+                  key={index}
+                  className="w-2 h-2 rounded-full bg-white/50 animate-pulse"
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Accordion Section Skeleton */}
+        <div className="py-16 px-8">
+          <div className="max-w-10xl mx-auto flex flex-col lg:flex-row gap-12">
+            {/* Left Side - Accordion Skeleton */}
+            <div className="w-full lg:w-[70%] space-y-0">
+              {[1, 2, 3].map((_, index) => (
+                <div key={index} className="border-b border-gray-200 py-6">
+                  <div className="h-6 bg-gray-200 rounded animate-pulse" />
+                </div>
+              ))}
+            </div>
+
+            {/* Right Side - Product Details Skeleton */}
+            <div className="w-full lg:w-[30%] space-y-8 border-1 border-gray-100 p-5">
+              <div className="flex items-center justify-center">
+                <div className="w-[100px] h-[150px] bg-gray-200 rounded animate-pulse" />
+              </div>
+              <div className="space-y-4">
+                <div className="h-6 bg-gray-200 rounded animate-pulse" />
+                <div className="h-4 bg-gray-200 rounded animate-pulse" />
+                <div className="h-20 bg-gray-200 rounded animate-pulse" />
+                <div className="space-y-2">
+                  {[1, 2, 3, 4, 5, 6].map((_, index) => (
+                    <div
+                      key={index}
+                      className="h-4 bg-gray-200 rounded animate-pulse"
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Related Products Skeleton */}
+        <div className="py-16 px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="h-8 bg-gray-200 rounded w-48 mx-auto mb-12 animate-pulse" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[1, 2, 3, 4].map((_, index) => (
+                <div key={index} className="space-y-4">
+                  <div className="aspect-square bg-gray-200 rounded animate-pulse" />
+                  <div className="h-4 bg-gray-200 rounded animate-pulse" />
+                  <div className="h-4 bg-gray-200 rounded w-20 animate-pulse" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

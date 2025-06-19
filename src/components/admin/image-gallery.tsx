@@ -23,6 +23,7 @@ import {
   List,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
 
 interface ImageItem {
   key: string;
@@ -49,6 +50,7 @@ export default function ImageGallery({
   const [searchTerm, setSearchTerm] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [selectedImage, setSelectedImage] = useState<ImageItem | null>(null);
+  const { theme } = useAdminTheme();
 
   const fetchImages = useCallback(async () => {
     setLoading(true);
@@ -158,12 +160,20 @@ export default function ImageGallery({
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div className="flex-1 max-w-md">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Search
+              className={`absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 ${
+                theme === "dark" ? "text-gray-400" : "text-gray-400"
+              }`}
+            />
             <Input
               placeholder="Görsel ara..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
+              className={`pl-10 ${
+                theme === "dark"
+                  ? "bg-gray-700 border-gray-600 text-white placeholder:text-gray-400"
+                  : "bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
+              }`}
             />
           </div>
         </div>
@@ -174,6 +184,11 @@ export default function ImageGallery({
             size="sm"
             onClick={fetchImages}
             disabled={loading}
+            className={`${
+              theme === "dark"
+                ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                : "border-gray-300 text-gray-700 hover:bg-gray-100"
+            }`}
           >
             <RefreshCw
               className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
@@ -181,12 +196,22 @@ export default function ImageGallery({
             Yenile
           </Button>
 
-          <div className="flex border rounded-md">
+          <div
+            className={`flex border rounded-md ${
+              theme === "dark" ? "border-gray-600" : "border-gray-300"
+            }`}
+          >
             <Button
               variant={viewMode === "grid" ? "default" : "outline"}
               size="sm"
               onClick={() => setViewMode("grid")}
-              className="rounded-r-none border-r-0"
+              className={`rounded-r-none border-r-0 ${
+                viewMode === "grid"
+                  ? ""
+                  : theme === "dark"
+                  ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                  : "border-gray-300 text-gray-700 hover:bg-gray-100"
+              }`}
             >
               <Grid3X3 className="h-4 w-4" />
             </Button>
@@ -194,7 +219,13 @@ export default function ImageGallery({
               variant={viewMode === "list" ? "default" : "outline"}
               size="sm"
               onClick={() => setViewMode("list")}
-              className="rounded-l-none"
+              className={`rounded-l-none ${
+                viewMode === "list"
+                  ? ""
+                  : theme === "dark"
+                  ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                  : "border-gray-300 text-gray-700 hover:bg-gray-100"
+              }`}
             >
               <List className="h-4 w-4" />
             </Button>
@@ -202,179 +233,215 @@ export default function ImageGallery({
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="flex items-center gap-4 text-sm text-gray-600">
-        <span>{filteredImages.length} görsel</span>
-        {selectionMode && selectedImages.length > 0 && (
-          <Badge variant="secondary">{selectedImages.length} seçili</Badge>
-        )}
-      </div>
+      {/* Loading */}
+      {loading && (
+        <div
+          className={`text-center py-8 ${
+            theme === "dark" ? "text-gray-400" : "text-gray-500"
+          }`}
+        >
+          Görseller yükleniyor...
+        </div>
+      )}
 
-      {/* Image Grid/List */}
-      {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <RefreshCw className="h-8 w-8 animate-spin text-gray-400" />
+      {/* No Images */}
+      {!loading && filteredImages.length === 0 && (
+        <div
+          className={`text-center py-8 ${
+            theme === "dark" ? "text-gray-400" : "text-gray-500"
+          }`}
+        >
+          {searchTerm
+            ? "Arama kriterinize uygun görsel bulunamadı."
+            : "Henüz görsel yüklenmemiş."}
         </div>
-      ) : filteredImages.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-gray-500">
-            {searchTerm
-              ? "Arama kriterinize uygun görsel bulunamadı"
-              : "Henüz görsel yüklenmemiş"}
-          </p>
-        </div>
-      ) : viewMode === "grid" ? (
+      )}
+
+      {/* Images Grid */}
+      {!loading && filteredImages.length > 0 && viewMode === "grid" && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
           {filteredImages.map((image) => (
             <Card
               key={image.key}
               className={`group cursor-pointer transition-all hover:shadow-lg ${
-                selectionMode && selectedImages.includes(image.url)
-                  ? "ring-2 ring-blue-500"
-                  : ""
+                selectedImages.includes(image.url) ? "ring-2 ring-blue-500" : ""
+              } ${
+                theme === "dark"
+                  ? "bg-gray-800 border-gray-700 hover:bg-gray-750"
+                  : "bg-white border-gray-200 hover:bg-gray-50"
               }`}
               onClick={() => handleImageSelect(image.url)}
             >
-              <CardContent className="p-2">
-                <div className="aspect-square bg-gray-100 rounded-md overflow-hidden mb-2">
-                  <img
-                    src={image.url}
-                    alt={image.key}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <p className="text-xs font-medium truncate" title={image.key}>
-                    {image.key.split("/").pop()}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {formatFileSize(image.size)}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="h-7 w-7 p-0"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedImage(image);
-                        }}
-                      >
-                        <Eye className="h-3 w-3" />
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="max-w-3xl">
-                      <DialogHeader>
-                        <DialogTitle>{selectedImage?.key}</DialogTitle>
-                      </DialogHeader>
-                      {selectedImage && (
-                        <div className="space-y-4">
-                          <img
-                            src={selectedImage.url}
-                            alt={selectedImage.key}
-                            className="w-full max-h-96 object-contain"
-                          />
-                          <div className="grid grid-cols-2 gap-4 text-sm">
-                            <div>
-                              <span className="font-medium">Boyut:</span>
-                              <span className="ml-2">
-                                {formatFileSize(selectedImage.size)}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="font-medium">Tarih:</span>
-                              <span className="ml-2">
-                                {formatDate(selectedImage.lastModified)}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleCopyUrl(selectedImage.url)}
-                            >
-                              <Copy className="h-4 w-4 mr-2" />
-                              URL Kopyala
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleDownload(selectedImage)}
-                            >
-                              <Download className="h-4 w-4 mr-2" />
-                              İndir
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-                    </DialogContent>
-                  </Dialog>
-
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 w-7 p-0"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleCopyUrl(image.url);
-                    }}
-                  >
-                    <Copy className="h-3 w-3" />
-                  </Button>
-
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 w-7 p-0 text-red-600 hover:text-red-700"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteImage(image);
-                    }}
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
-                </div>
-              </CardContent>
+              <div className="aspect-square overflow-hidden rounded-t-lg">
+                <img
+                  src={image.url}
+                  alt={image.key}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                />
+              </div>
+              <div className="p-2">
+                <p
+                  className={`text-xs truncate font-medium ${
+                    theme === "dark" ? "text-gray-200" : "text-gray-900"
+                  }`}
+                >
+                  {image.key.split("/").pop()}
+                </p>
+                <p
+                  className={`text-xs ${
+                    theme === "dark" ? "text-gray-400" : "text-gray-500"
+                  }`}
+                >
+                  {formatFileSize(image.size)}
+                </p>
+              </div>
+              <div className="flex items-center gap-1 p-2 pt-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedImage(image);
+                  }}
+                  className={`h-7 w-7 p-0 ${
+                    theme === "dark"
+                      ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                      : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  <Eye className="h-3 w-3" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCopyUrl(image.url);
+                  }}
+                  className={`h-7 w-7 p-0 ${
+                    theme === "dark"
+                      ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                      : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  <Copy className="h-3 w-3" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDownload(image);
+                  }}
+                  className={`h-7 w-7 p-0 ${
+                    theme === "dark"
+                      ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                      : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  <Download className="h-3 w-3" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteImage(image);
+                  }}
+                  className={`h-7 w-7 p-0 ${
+                    theme === "dark"
+                      ? "border-gray-600 text-red-400 hover:bg-red-900"
+                      : "border-gray-300 text-red-600 hover:bg-red-50"
+                  }`}
+                >
+                  <Trash2 className="h-3 w-3" />
+                </Button>
+              </div>
             </Card>
           ))}
         </div>
-      ) : (
-        <div className="space-y-2">
-          {filteredImages.map((image) => (
-            <Card
-              key={image.key}
-              className={`cursor-pointer transition-all hover:shadow-md ${
-                selectionMode && selectedImages.includes(image.url)
-                  ? "ring-2 ring-blue-500"
-                  : ""
-              }`}
-              onClick={() => handleImageSelect(image.url)}
+      )}
+
+      {/* Images List */}
+      {!loading && filteredImages.length > 0 && viewMode === "list" && (
+        <Card
+          className={`${
+            theme === "dark"
+              ? "bg-gray-800 border-gray-700"
+              : "bg-white border-gray-200"
+          }`}
+        >
+          <CardHeader>
+            <CardTitle
+              className={`${theme === "dark" ? "text-white" : "text-gray-900"}`}
             >
-              <CardContent className="p-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-gray-100 rounded-md overflow-hidden flex-shrink-0">
+              Görseller ({filteredImages.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              {filteredImages.map((image) => (
+                <div
+                  key={image.key}
+                  className={`flex items-center gap-4 p-3 rounded-lg border cursor-pointer transition-colors ${
+                    selectedImages.includes(image.url)
+                      ? "ring-2 ring-blue-500"
+                      : ""
+                  } ${
+                    theme === "dark"
+                      ? "border-gray-600 hover:bg-gray-700"
+                      : "border-gray-200 hover:bg-gray-50"
+                  }`}
+                  onClick={() => handleImageSelect(image.url)}
+                >
+                  <div className="w-12 h-12 rounded overflow-hidden flex-shrink-0">
                     <img
                       src={image.url}
                       alt={image.key}
                       className="w-full h-full object-cover"
                     />
                   </div>
-
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{image.key}</p>
-                    <p className="text-sm text-gray-500">
-                      {formatFileSize(image.size)} •{" "}
-                      {formatDate(image.lastModified)}
+                    <p
+                      className={`font-medium truncate ${
+                        theme === "dark" ? "text-gray-200" : "text-gray-900"
+                      }`}
+                    >
+                      {image.key.split("/").pop()}
                     </p>
+                    <div className="flex items-center gap-4 text-sm">
+                      <span
+                        className={`${
+                          theme === "dark" ? "text-gray-400" : "text-gray-500"
+                        }`}
+                      >
+                        {formatFileSize(image.size)}
+                      </span>
+                      <span
+                        className={`${
+                          theme === "dark" ? "text-gray-400" : "text-gray-500"
+                        }`}
+                      >
+                        {formatDate(image.lastModified)}
+                      </span>
+                    </div>
                   </div>
-
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedImage(image);
+                      }}
+                      className={`h-8 w-8 p-0 ${
+                        theme === "dark"
+                          ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                          : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                      }`}
+                    >
+                      <Eye className="h-4 w-4" />
+                    </Button>
                     <Button
                       size="sm"
                       variant="outline"
@@ -382,11 +449,14 @@ export default function ImageGallery({
                         e.stopPropagation();
                         handleCopyUrl(image.url);
                       }}
+                      className={`h-8 w-8 p-0 ${
+                        theme === "dark"
+                          ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                          : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                      }`}
                     >
-                      <Copy className="h-4 w-4 mr-2" />
-                      Kopyala
+                      <Copy className="h-4 w-4" />
                     </Button>
-
                     <Button
                       size="sm"
                       variant="outline"
@@ -394,28 +464,172 @@ export default function ImageGallery({
                         e.stopPropagation();
                         handleDownload(image);
                       }}
+                      className={`h-8 w-8 p-0 ${
+                        theme === "dark"
+                          ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                          : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                      }`}
                     >
-                      <Download className="h-4 w-4 mr-2" />
-                      İndir
+                      <Download className="h-4 w-4" />
                     </Button>
-
                     <Button
                       size="sm"
                       variant="outline"
-                      className="text-red-600 hover:text-red-700"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleDeleteImage(image);
                       }}
+                      className={`h-8 w-8 p-0 ${
+                        theme === "dark"
+                          ? "border-gray-600 text-red-400 hover:bg-red-900"
+                          : "border-gray-300 text-red-600 hover:bg-red-50"
+                      }`}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Image Preview Dialog */}
+      {selectedImage && (
+        <Dialog
+          open={!!selectedImage}
+          onOpenChange={() => setSelectedImage(null)}
+        >
+          <DialogContent
+            className={`max-w-4xl ${
+              theme === "dark"
+                ? "bg-gray-800 border-gray-700"
+                : "bg-white border-gray-300"
+            }`}
+          >
+            <DialogHeader>
+              <DialogTitle
+                className={`${
+                  theme === "dark" ? "text-white" : "text-gray-900"
+                }`}
+              >
+                {selectedImage.key.split("/").pop()}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="flex justify-center">
+                <img
+                  src={selectedImage.url}
+                  alt={selectedImage.key}
+                  className="max-w-full max-h-96 object-contain rounded-lg"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <p
+                    className={`font-medium ${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Dosya Adı:
+                  </p>
+                  <p
+                    className={`${
+                      theme === "dark" ? "text-gray-400" : "text-gray-500"
+                    }`}
+                  >
+                    {selectedImage.key.split("/").pop()}
+                  </p>
+                </div>
+                <div>
+                  <p
+                    className={`font-medium ${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Boyut:
+                  </p>
+                  <p
+                    className={`${
+                      theme === "dark" ? "text-gray-400" : "text-gray-500"
+                    }`}
+                  >
+                    {formatFileSize(selectedImage.size)}
+                  </p>
+                </div>
+                <div>
+                  <p
+                    className={`font-medium ${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Yüklenme Tarihi:
+                  </p>
+                  <p
+                    className={`${
+                      theme === "dark" ? "text-gray-400" : "text-gray-500"
+                    }`}
+                  >
+                    {formatDate(selectedImage.lastModified)}
+                  </p>
+                </div>
+                <div>
+                  <p
+                    className={`font-medium ${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    URL:
+                  </p>
+                  <p
+                    className={`truncate ${
+                      theme === "dark" ? "text-gray-400" : "text-gray-500"
+                    }`}
+                  >
+                    {selectedImage.url}
+                  </p>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => handleCopyUrl(selectedImage.url)}
+                  className={`${
+                    theme === "dark"
+                      ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                      : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  <Copy className="h-4 w-4 mr-2" />
+                  URL Kopyala
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => handleDownload(selectedImage)}
+                  className={`${
+                    theme === "dark"
+                      ? "border-gray-600 text-gray-300 hover:bg-gray-600"
+                      : "border-gray-300 text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  İndir
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    handleDeleteImage(selectedImage);
+                    setSelectedImage(null);
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Sil
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );

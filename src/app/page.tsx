@@ -1,12 +1,8 @@
 "use client";
 
-import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Heart, ShoppingCart, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface Product {
@@ -56,7 +52,6 @@ export default function HomePage() {
       setLoading(false);
     }
   };
-
   return (
     <div className="relative">
       {/* Hero Section - Full Screen - Starts from very top */}
@@ -286,7 +281,7 @@ export default function HomePage() {
             </p>
             <div className="mb-8">
               <button className="text-sm font-medium tracking-[0.1em] uppercase border-b border-white pb-1 hover:border-gray-300 transition-colors">
-                + Subscribe
+                + SubscrIbe
               </button>
             </div>
           </div>

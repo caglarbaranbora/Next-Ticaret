@@ -27,8 +27,13 @@ import {
   Shield,
   Database,
   Save,
+  Sun,
+  Moon,
+  Palette,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
+import { cn } from "@/lib/utils";
 
 interface SiteSettings {
   siteName: string;
@@ -84,6 +89,7 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState("general");
+  const { theme, toggleTheme, isDark } = useAdminTheme();
 
   const [siteSettings, setSiteSettings] = useState<SiteSettings>({
     siteName: "NextTicaret",
@@ -209,268 +215,347 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-96">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <p className={cn("mt-4", isDark ? "text-gray-300" : "text-gray-600")}>
+            Yükleniyor...
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Ayarlar</h1>
-        <p className="text-gray-600">Site ve sistem ayarlarını yönetin</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1
+            className={`text-3xl font-bold ${
+              theme === "dark" ? "text-white" : "text-gray-900"
+            }`}
+          >
+            Ayarlar
+          </h1>
+          <p
+            className={`${
+              theme === "dark" ? "text-gray-400" : "text-gray-600"
+            }`}
+          >
+            Site ayarlarını yönetin
+          </p>
+        </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="general" className="flex items-center gap-2">
-            <Globe className="h-4 w-4" />
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-6"
+      >
+        <TabsList
+          className={`grid w-full grid-cols-5 ${
+            theme === "dark"
+              ? "bg-gray-800 border-gray-700"
+              : "bg-gray-100 border-gray-200"
+          }`}
+        >
+          <TabsTrigger
+            value="general"
+            className={`${
+              theme === "dark"
+                ? "data-[state=active]:bg-gray-700 data-[state=active]:text-white text-gray-300 hover:text-white"
+                : "data-[state=active]:bg-white data-[state=active]:text-gray-900 text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <Globe className="mr-2 h-4 w-4" />
             Genel
           </TabsTrigger>
-          <TabsTrigger value="email" className="flex items-center gap-2">
-            <Mail className="h-4 w-4" />
+          <TabsTrigger
+            value="email"
+            className={`${
+              theme === "dark"
+                ? "data-[state=active]:bg-gray-700 data-[state=active]:text-white text-gray-300 hover:text-white"
+                : "data-[state=active]:bg-white data-[state=active]:text-gray-900 text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <Mail className="mr-2 h-4 w-4" />
             E-posta
           </TabsTrigger>
-          <TabsTrigger value="shipping" className="flex items-center gap-2">
-            <Truck className="h-4 w-4" />
+          <TabsTrigger
+            value="shipping"
+            className={`${
+              theme === "dark"
+                ? "data-[state=active]:bg-gray-700 data-[state=active]:text-white text-gray-300 hover:text-white"
+                : "data-[state=active]:bg-white data-[state=active]:text-gray-900 text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <Truck className="mr-2 h-4 w-4" />
             Kargo
           </TabsTrigger>
-          <TabsTrigger value="payment" className="flex items-center gap-2">
-            <CreditCard className="h-4 w-4" />
+          <TabsTrigger
+            value="payment"
+            className={`${
+              theme === "dark"
+                ? "data-[state=active]:bg-gray-700 data-[state=active]:text-white text-gray-300 hover:text-white"
+                : "data-[state=active]:bg-white data-[state=active]:text-gray-900 text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <CreditCard className="mr-2 h-4 w-4" />
             Ödeme
+          </TabsTrigger>
+          <TabsTrigger
+            value="theme"
+            className={`${
+              theme === "dark"
+                ? "data-[state=active]:bg-gray-700 data-[state=active]:text-white text-gray-300 hover:text-white"
+                : "data-[state=active]:bg-white data-[state=active]:text-gray-900 text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <Palette className="mr-2 h-4 w-4" />
+            Tema
           </TabsTrigger>
         </TabsList>
 
-        {/* General Settings */}
-        <TabsContent value="general" className="space-y-6">
-          <Card>
+        {/* Genel Ayarlar */}
+        <TabsContent value="general">
+          <Card
+            className={`${
+              theme === "dark"
+                ? "bg-gray-800 border-gray-700"
+                : "bg-white border-gray-200"
+            }`}
+          >
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="h-5 w-5" />
-                Site Bilgileri
+              <CardTitle
+                className={`${
+                  theme === "dark" ? "text-white" : "text-gray-900"
+                }`}
+              >
+                Genel Site Ayarları
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label htmlFor="siteName">Site Adı</Label>
+                  <Label
+                    htmlFor="siteName"
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Site Adı
+                  </Label>
                   <Input
                     id="siteName"
                     value={siteSettings.siteName}
                     onChange={(e) =>
-                      setSiteSettings((prev) => ({
-                        ...prev,
+                      setSiteSettings({
+                        ...siteSettings,
                         siteName: e.target.value,
-                      }))
+                      })
                     }
+                    className={`${
+                      theme === "dark"
+                        ? "bg-gray-700 border-gray-600 text-white"
+                        : "bg-white border-gray-300 text-gray-900"
+                    }`}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="siteUrl">Site URL</Label>
+                  <Label
+                    htmlFor="siteUrl"
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Site URL
+                  </Label>
                   <Input
                     id="siteUrl"
                     value={siteSettings.siteUrl}
                     onChange={(e) =>
-                      setSiteSettings((prev) => ({
-                        ...prev,
+                      setSiteSettings({
+                        ...siteSettings,
                         siteUrl: e.target.value,
-                      }))
+                      })
                     }
+                    className={`${
+                      theme === "dark"
+                        ? "bg-gray-700 border-gray-600 text-white"
+                        : "bg-white border-gray-300 text-gray-900"
+                    }`}
                   />
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="siteDescription">Site Açıklaması</Label>
+                <Label
+                  htmlFor="siteDescription"
+                  className={`${
+                    theme === "dark" ? "text-gray-300" : "text-gray-700"
+                  }`}
+                >
+                  Site Açıklaması
+                </Label>
                 <Textarea
                   id="siteDescription"
                   value={siteSettings.siteDescription}
                   onChange={(e) =>
-                    setSiteSettings((prev) => ({
-                      ...prev,
+                    setSiteSettings({
+                      ...siteSettings,
                       siteDescription: e.target.value,
-                    }))
+                    })
                   }
                   rows={3}
+                  className={`${
+                    theme === "dark"
+                      ? "bg-gray-700 border-gray-600 text-white"
+                      : "bg-white border-gray-300 text-gray-900"
+                  }`}
                 />
               </div>
 
-              <Separator />
-
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <Label htmlFor="contactEmail">İletişim E-postası</Label>
+                  <Label
+                    htmlFor="contactEmail"
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    İletişim E-postası
+                  </Label>
                   <Input
                     id="contactEmail"
                     type="email"
                     value={siteSettings.contactEmail}
                     onChange={(e) =>
-                      setSiteSettings((prev) => ({
-                        ...prev,
+                      setSiteSettings({
+                        ...siteSettings,
                         contactEmail: e.target.value,
-                      }))
+                      })
                     }
+                    className={`${
+                      theme === "dark"
+                        ? "bg-gray-700 border-gray-600 text-white"
+                        : "bg-white border-gray-300 text-gray-900"
+                    }`}
                   />
                 </div>
                 <div>
-                  <Label htmlFor="supportEmail">Destek E-postası</Label>
-                  <Input
-                    id="supportEmail"
-                    type="email"
-                    value={siteSettings.supportEmail}
-                    onChange={(e) =>
-                      setSiteSettings((prev) => ({
-                        ...prev,
-                        supportEmail: e.target.value,
-                      }))
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="phone">Telefon</Label>
+                  <Label
+                    htmlFor="phone"
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Telefon
+                  </Label>
                   <Input
                     id="phone"
                     value={siteSettings.phone}
                     onChange={(e) =>
-                      setSiteSettings((prev) => ({
-                        ...prev,
+                      setSiteSettings({
+                        ...siteSettings,
                         phone: e.target.value,
-                      }))
+                      })
                     }
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="address">Adres</Label>
-                  <Input
-                    id="address"
-                    value={siteSettings.address}
-                    onChange={(e) =>
-                      setSiteSettings((prev) => ({
-                        ...prev,
-                        address: e.target.value,
-                      }))
-                    }
+                    className={`${
+                      theme === "dark"
+                        ? "bg-gray-700 border-gray-600 text-white"
+                        : "bg-white border-gray-300 text-gray-900"
+                    }`}
                   />
                 </div>
               </div>
 
-              <Separator />
-
-              <div className="space-y-4">
-                <h4 className="font-medium">Sosyal Medya</h4>
-                <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <Label htmlFor="facebookUrl">Facebook URL</Label>
-                    <Input
-                      id="facebookUrl"
-                      value={siteSettings.facebookUrl}
-                      onChange={(e) =>
-                        setSiteSettings((prev) => ({
-                          ...prev,
-                          facebookUrl: e.target.value,
-                        }))
-                      }
-                      placeholder="https://facebook.com/..."
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="instagramUrl">Instagram URL</Label>
-                    <Input
-                      id="instagramUrl"
-                      value={siteSettings.instagramUrl}
-                      onChange={(e) =>
-                        setSiteSettings((prev) => ({
-                          ...prev,
-                          instagramUrl: e.target.value,
-                        }))
-                      }
-                      placeholder="https://instagram.com/..."
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="twitterUrl">Twitter URL</Label>
-                    <Input
-                      id="twitterUrl"
-                      value={siteSettings.twitterUrl}
-                      onChange={(e) =>
-                        setSiteSettings((prev) => ({
-                          ...prev,
-                          twitterUrl: e.target.value,
-                        }))
-                      }
-                      placeholder="https://twitter.com/..."
-                    />
-                  </div>
-                </div>
+              <div>
+                <Label
+                  htmlFor="address"
+                  className={`${
+                    theme === "dark" ? "text-gray-300" : "text-gray-700"
+                  }`}
+                >
+                  Adres
+                </Label>
+                <Textarea
+                  id="address"
+                  value={siteSettings.address}
+                  onChange={(e) =>
+                    setSiteSettings({
+                      ...siteSettings,
+                      address: e.target.value,
+                    })
+                  }
+                  rows={2}
+                  className={`${
+                    theme === "dark"
+                      ? "bg-gray-700 border-gray-600 text-white"
+                      : "bg-white border-gray-300 text-gray-900"
+                  }`}
+                />
               </div>
 
-              <Separator />
-
-              <div className="space-y-4">
-                <h4 className="font-medium">Site Durumu</h4>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Label>Bakım Modu</Label>
-                    <p className="text-sm text-gray-600">
-                      Site geçici olarak kapatılır
-                    </p>
-                  </div>
+              <div className="flex items-center justify-between p-4 rounded-lg border border-dashed">
+                <div className="flex items-center space-x-2">
                   <Switch
+                    id="maintenance"
                     checked={siteSettings.maintenanceMode}
                     onCheckedChange={(checked) =>
-                      setSiteSettings((prev) => ({
-                        ...prev,
+                      setSiteSettings({
+                        ...siteSettings,
                         maintenanceMode: checked,
-                      }))
+                      })
                     }
                   />
+                  <Label
+                    htmlFor="maintenance"
+                    className={`${
+                      theme === "dark" ? "text-gray-300" : "text-gray-700"
+                    }`}
+                  >
+                    Bakım Modu
+                  </Label>
                 </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <Label>Kayıt Olma İzni</Label>
-                    <p className="text-sm text-gray-600">
-                      Yeni kullanıcıların kayıt olmasına izin ver
-                    </p>
-                  </div>
-                  <Switch
-                    checked={siteSettings.allowRegistration}
-                    onCheckedChange={(checked) =>
-                      setSiteSettings((prev) => ({
-                        ...prev,
-                        allowRegistration: checked,
-                      }))
-                    }
-                  />
-                </div>
+                <Badge
+                  variant={
+                    siteSettings.maintenanceMode ? "destructive" : "secondary"
+                  }
+                >
+                  {siteSettings.maintenanceMode ? "Aktif" : "Pasif"}
+                </Badge>
               </div>
 
-              <div className="flex justify-end">
-                <Button
-                  onClick={() => saveSettings("site", siteSettings)}
-                  disabled={saving}
-                >
-                  <Save className="mr-2 h-4 w-4" />
-                  Kaydet
-                </Button>
-              </div>
+              <Button
+                onClick={() => saveSettings("site", siteSettings)}
+                disabled={saving}
+                className="w-full"
+              >
+                {saving ? "Kaydediliyor..." : "Genel Ayarları Kaydet"}
+              </Button>
             </CardContent>
           </Card>
         </TabsContent>
 
         {/* Email Settings */}
         <TabsContent value="email" className="space-y-6">
-          <Card>
+          <Card
+            className={cn(
+              "border bg-white",
+              isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+            )}
+          >
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle
+                className={cn(
+                  "flex items-center gap-2",
+                  isDark ? "text-white" : "text-gray-900"
+                )}
+              >
                 <Mail className="h-5 w-5" />
                 SMTP Ayarları
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 text-black">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="smtpHost">SMTP Host</Label>
@@ -660,14 +745,24 @@ export default function SettingsPage() {
 
         {/* Shipping Settings */}
         <TabsContent value="shipping" className="space-y-6">
-          <Card>
+          <Card
+            className={cn(
+              "border bg-white",
+              isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+            )}
+          >
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle
+                className={cn(
+                  "flex items-center gap-2",
+                  isDark ? "text-white" : "text-gray-900"
+                )}
+              >
                 <Truck className="h-5 w-5" />
                 Kargo Ayarları
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 text-black">
               <div>
                 <Label htmlFor="freeShippingThreshold">
                   Ücretsiz Kargo Minimum Tutarı (₺)
@@ -790,14 +885,24 @@ export default function SettingsPage() {
 
         {/* Payment Settings */}
         <TabsContent value="payment" className="space-y-6">
-          <Card>
+          <Card
+            className={cn(
+              "border bg-white",
+              isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+            )}
+          >
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle
+                className={cn(
+                  "flex items-center gap-2",
+                  isDark ? "text-white" : "text-gray-900"
+                )}
+              >
                 <CreditCard className="h-5 w-5" />
                 Ödeme Yöntemleri
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 text-black">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
@@ -966,6 +1071,135 @@ export default function SettingsPage() {
                   <Save className="mr-2 h-4 w-4" />
                   Kaydet
                 </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Theme Settings */}
+        <TabsContent value="theme" className="space-y-6">
+          <Card
+            className={cn(
+              "border bg-white",
+              isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+            )}
+          >
+            <CardHeader>
+              <CardTitle
+                className={cn(
+                  "flex items-center gap-2",
+                  isDark ? "text-white" : "text-gray-900"
+                )}
+              >
+                <Palette className="h-5 w-5" />
+                Admin Panel Teması
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <Label
+                    className={cn(
+                      "text-base font-medium",
+                      isDark ? "text-white" : "text-gray-900"
+                    )}
+                  >
+                    Tema Modu
+                  </Label>
+                  <p
+                    className={cn(
+                      "text-sm",
+                      isDark ? "text-gray-400" : "text-gray-600"
+                    )}
+                  >
+                    Admin paneli için koyu veya aydınlık tema seçin
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <Sun
+                      className={cn(
+                        "h-4 w-4",
+                        !isDark
+                          ? "text-yellow-500"
+                          : isDark
+                          ? "text-gray-500"
+                          : "text-gray-400"
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        "text-sm",
+                        !isDark ? "font-medium" : "",
+                        isDark ? "text-gray-400" : "text-gray-700"
+                      )}
+                    >
+                      Aydınlık
+                    </span>
+                  </div>
+                  <Switch
+                    checked={isDark}
+                    onCheckedChange={toggleTheme}
+                    className="data-[state=checked]:bg-blue-600"
+                  />
+                  <div className="flex items-center gap-2">
+                    <Moon
+                      className={cn(
+                        "h-4 w-4",
+                        isDark ? "text-blue-400" : "text-gray-400"
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        "text-sm",
+                        isDark ? "font-medium text-gray-200" : "text-gray-700"
+                      )}
+                    >
+                      Koyu
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <Separator
+                className={cn(isDark ? "bg-gray-700" : "bg-gray-200")}
+              />
+
+              <div
+                className={cn(
+                  "p-4 rounded-lg",
+                  isDark
+                    ? "bg-blue-900/20 border-blue-700"
+                    : "bg-blue-50 border-blue-200"
+                )}
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    className={cn(
+                      "w-4 h-4 rounded-full mt-0.5",
+                      isDark ? "bg-blue-400" : "bg-blue-500"
+                    )}
+                  ></div>
+                  <div>
+                    <h5
+                      className={cn(
+                        "font-medium",
+                        isDark ? "text-blue-300" : "text-blue-900"
+                      )}
+                    >
+                      Tema Bilgisi
+                    </h5>
+                    <p
+                      className={cn(
+                        "text-sm mt-1",
+                        isDark ? "text-blue-200" : "text-blue-800"
+                      )}
+                    >
+                      Tema tercihiniz sadece admin panelinde geçerlidir. Site
+                      ziyaretçileri bu değişiklikten etkilenmez.
+                    </p>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

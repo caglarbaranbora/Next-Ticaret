@@ -27,6 +27,8 @@ import {
   Shield,
   User,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useAdminTheme } from "@/lib/hooks/useAdminTheme";
 
 interface AdminUser {
   id: string;
@@ -46,6 +48,7 @@ export default function UsersPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const { isDark } = useAdminTheme();
 
   useEffect(() => {
     fetchUsers();
@@ -110,8 +113,8 @@ export default function UsersPage() {
 
   const filteredUsers = users.filter(
     (user) =>
-      user.name.toLowerCase().includes(search.toLowerCase()) ||
-      user.email.toLowerCase().includes(search.toLowerCase())
+      (user.name?.toLowerCase() || "").includes(search.toLowerCase()) ||
+      (user.email?.toLowerCase() || "").includes(search.toLowerCase())
   );
 
   const formatDate = (date: string) => {
@@ -129,62 +132,138 @@ export default function UsersPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Kullanıcılar</h1>
-          <p className="text-gray-600">Kayıtlı kullanıcıları yönetin</p>
+          <h1
+            className={cn(
+              "text-3xl font-bold",
+              isDark ? "text-white" : "text-gray-900"
+            )}
+          >
+            Kullanıcılar
+          </h1>
+          <p className={cn(isDark ? "text-gray-300" : "text-gray-600")}>
+            Kayıtlı kullanıcıları yönetin
+          </p>
         </div>
       </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
+        <Card
+          className={cn(
+            "border bg-white",
+            isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+          )}
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
+            <CardTitle
+              className={cn(
+                "text-sm font-medium",
+                isDark ? "text-white" : "text-gray-900"
+              )}
+            >
               Toplam Kullanıcı
             </CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <Users
+              className={cn(
+                "h-4 w-4",
+                isDark ? "text-gray-400" : "text-gray-500"
+              )}
+            />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{users.length}</div>
+            <div
+              className={cn(
+                "text-2xl font-bold",
+                isDark ? "text-white" : "text-gray-900"
+              )}
+            >
+              {users.length}
+            </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card
+          className={cn(
+            "border bg-white",
+            isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+          )}
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
+            <CardTitle
+              className={cn(
+                "text-sm font-medium",
+                isDark ? "text-white" : "text-gray-900"
+              )}
+            >
               Aktif Kullanıcı
             </CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
+            <UserCheck
+              className={cn(
+                "h-4 w-4",
+                isDark ? "text-gray-400" : "text-gray-500"
+              )}
+            />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-bold text-green-600">
               {users.filter((u) => u.isActive).length}
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card
+          className={cn(
+            "border bg-white",
+            isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+          )}
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
+            <CardTitle
+              className={cn(
+                "text-sm font-medium",
+                isDark ? "text-white" : "text-gray-900"
+              )}
+            >
               Admin Kullanıcı
             </CardTitle>
-            <Shield className="h-4 w-4 text-muted-foreground" />
+            <Shield
+              className={cn(
+                "h-4 w-4",
+                isDark ? "text-gray-400" : "text-gray-500"
+              )}
+            />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-bold text-blue-600">
               {users.filter((u) => u.role === "ADMIN").length}
             </div>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card
+          className={cn(
+            "border bg-white",
+            isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+          )}
+        >
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
+            <CardTitle
+              className={cn(
+                "text-sm font-medium",
+                isDark ? "text-white" : "text-gray-900"
+              )}
+            >
               Doğrulanmış Email
             </CardTitle>
-            <UserCheck className="h-4 w-4 text-muted-foreground" />
+            <UserCheck
+              className={cn(
+                "h-4 w-4",
+                isDark ? "text-gray-400" : "text-gray-500"
+              )}
+            />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-bold text-purple-600">
               {users.filter((u) => u.emailVerified).length}
             </div>
           </CardContent>
@@ -192,20 +271,39 @@ export default function UsersPage() {
       </div>
 
       {/* Filters */}
-      <Card>
+      <Card
+        className={cn(
+          "border bg-white",
+          isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+        )}
+      >
         <CardHeader>
-          <CardTitle className="text-lg">Filtreler</CardTitle>
+          <CardTitle
+            className={cn("text-lg", isDark ? "text-white" : "text-gray-900")}
+          >
+            Filtreler
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex gap-4">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Search
+                  className={cn(
+                    "absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2",
+                    isDark ? "text-gray-400" : "text-gray-500"
+                  )}
+                />
                 <Input
                   placeholder="Kullanıcı ara..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="pl-10"
+                  className={cn(
+                    "pl-10 focus:border-blue-500 focus:ring-blue-500",
+                    isDark
+                      ? "bg-gray-700 border-gray-600 text-white placeholder:text-gray-400"
+                      : "border-gray-200"
+                  )}
                 />
               </div>
             </div>
@@ -214,56 +312,148 @@ export default function UsersPage() {
       </Card>
 
       {/* Users Table */}
-      <Card>
+      <Card
+        className={cn(
+          "border bg-white",
+          isDark ? "bg-gray-800 border-gray-700" : "border-gray-200"
+        )}
+      >
         <CardHeader>
-          <CardTitle>Kullanıcı Listesi</CardTitle>
+          <CardTitle className={cn(isDark ? "text-white" : "text-gray-900")}>
+            Kullanıcı Listesi
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {loading ? (
             <div className="flex items-center justify-center h-32">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
             </div>
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Kullanıcı</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Rol</TableHead>
-                  <TableHead>Durum</TableHead>
-                  <TableHead>Sipariş</TableHead>
-                  <TableHead>Son Giriş</TableHead>
-                  <TableHead>Kayıt Tarihi</TableHead>
-                  <TableHead className="text-right">İşlemler</TableHead>
+                <TableRow
+                  className={cn(isDark ? "border-gray-700" : "border-gray-200")}
+                >
+                  <TableHead
+                    className={cn(
+                      "font-semibold",
+                      isDark ? "text-gray-200" : "text-gray-900"
+                    )}
+                  >
+                    Kullanıcı
+                  </TableHead>
+                  <TableHead
+                    className={cn(
+                      "font-semibold",
+                      isDark ? "text-gray-200" : "text-gray-900"
+                    )}
+                  >
+                    Email
+                  </TableHead>
+                  <TableHead
+                    className={cn(
+                      "font-semibold",
+                      isDark ? "text-gray-200" : "text-gray-900"
+                    )}
+                  >
+                    Rol
+                  </TableHead>
+                  <TableHead
+                    className={cn(
+                      "font-semibold",
+                      isDark ? "text-gray-200" : "text-gray-900"
+                    )}
+                  >
+                    Durum
+                  </TableHead>
+                  <TableHead
+                    className={cn(
+                      "font-semibold",
+                      isDark ? "text-gray-200" : "text-gray-900"
+                    )}
+                  >
+                    Sipariş
+                  </TableHead>
+                  <TableHead
+                    className={cn(
+                      "font-semibold",
+                      isDark ? "text-gray-200" : "text-gray-900"
+                    )}
+                  >
+                    Son Giriş
+                  </TableHead>
+                  <TableHead
+                    className={cn(
+                      "font-semibold",
+                      isDark ? "text-gray-200" : "text-gray-900"
+                    )}
+                  >
+                    Kayıt Tarihi
+                  </TableHead>
+                  <TableHead
+                    className={cn(
+                      "text-right font-semibold",
+                      isDark ? "text-gray-200" : "text-gray-900"
+                    )}
+                  >
+                    İşlemler
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredUsers.map((user) => (
-                  <TableRow key={user.id}>
+                  <TableRow
+                    key={user.id}
+                    className={cn(
+                      isDark
+                        ? "border-gray-700 hover:bg-gray-700/50"
+                        : "border-gray-200 hover:bg-gray-50"
+                    )}
+                  >
                     <TableCell>
                       <div className="flex items-center space-x-3">
                         <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
                           <User className="w-4 h-4 text-blue-600" />
                         </div>
                         <div>
-                          <div className="font-medium">{user.name}</div>
+                          <div
+                            className={cn(
+                              "font-medium",
+                              isDark ? "text-white" : "text-gray-900"
+                            )}
+                          >
+                            {user.name || "Ad yok"}
+                          </div>
                           {user.emailVerified && (
-                            <Badge variant="secondary" className="text-xs">
+                            <Badge
+                              variant="secondary"
+                              className="text-xs bg-green-100 text-green-800 hover:bg-green-100"
+                            >
                               Doğrulanmış
                             </Badge>
                           )}
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-sm text-gray-600">
-                      {user.email}
+                    <TableCell
+                      className={cn(
+                        "text-sm",
+                        isDark ? "text-gray-300" : "text-gray-700"
+                      )}
+                    >
+                      {user.email || "Email yok"}
                     </TableCell>
                     <TableCell>
                       <Badge
                         variant={
                           user.role === "ADMIN" ? "default" : "secondary"
                         }
-                        className="text-xs"
+                        className={cn(
+                          "text-xs",
+                          user.role === "ADMIN"
+                            ? "bg-blue-100 text-blue-800 hover:bg-blue-100"
+                            : "bg-gray-100 text-gray-800 hover:bg-gray-100"
+                        )}
                       >
                         {user.role === "ADMIN" ? "Admin" : "Kullanıcı"}
                       </Badge>
@@ -271,32 +461,76 @@ export default function UsersPage() {
                     <TableCell>
                       <Badge
                         variant={user.isActive ? "default" : "destructive"}
-                        className="text-xs"
+                        className={cn(
+                          "text-xs",
+                          user.isActive
+                            ? "bg-green-100 text-green-800 hover:bg-green-100"
+                            : "bg-red-100 text-red-800 hover:bg-red-100"
+                        )}
                       >
                         {user.isActive ? "Aktif" : "Pasif"}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <span className="text-sm">{user._count.orders}</span>
+                      <span
+                        className={cn(
+                          "text-sm font-medium",
+                          isDark ? "text-gray-300" : "text-gray-700"
+                        )}
+                      >
+                        {user._count.orders}
+                      </span>
                     </TableCell>
-                    <TableCell className="text-sm text-gray-600">
+                    <TableCell
+                      className={cn(
+                        "text-sm",
+                        isDark ? "text-gray-400" : "text-gray-600"
+                      )}
+                    >
                       {user.lastLoginAt ? formatDate(user.lastLoginAt) : "Hiç"}
                     </TableCell>
-                    <TableCell className="text-sm text-gray-600">
+                    <TableCell
+                      className={cn(
+                        "text-sm",
+                        isDark ? "text-gray-400" : "text-gray-600"
+                      )}
+                    >
                       {formatDate(user.createdAt)}
                     </TableCell>
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" className="h-8 w-8 p-0">
+                          <Button
+                            variant="ghost"
+                            className={cn(
+                              "h-8 w-8 p-0",
+                              isDark
+                                ? "text-gray-300 hover:bg-gray-700"
+                                : "text-gray-700 hover:bg-gray-100"
+                            )}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent
+                          align="end"
+                          className={cn(
+                            "border",
+                            isDark
+                              ? "bg-gray-800 border-gray-700"
+                              : "bg-white border-gray-200"
+                          )}
+                        >
                           <DropdownMenuItem
                             onClick={() =>
                               toggleUserStatus(user.id, user.isActive)
                             }
+                            className={cn(
+                              "cursor-pointer",
+                              isDark
+                                ? "text-gray-300 hover:bg-gray-700 focus:bg-gray-700"
+                                : "text-gray-700 hover:bg-gray-100 focus:bg-gray-100"
+                            )}
                           >
                             {user.isActive ? "Pasif Yap" : "Aktif Yap"}
                           </DropdownMenuItem>
@@ -307,6 +541,12 @@ export default function UsersPage() {
                                 user.role === "ADMIN" ? "USER" : "ADMIN"
                               )
                             }
+                            className={cn(
+                              "cursor-pointer",
+                              isDark
+                                ? "text-gray-300 hover:bg-gray-700 focus:bg-gray-700"
+                                : "text-gray-700 hover:bg-gray-100 focus:bg-gray-100"
+                            )}
                           >
                             {user.role === "ADMIN"
                               ? "Kullanıcı Yap"

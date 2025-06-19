@@ -119,26 +119,28 @@ export async function middleware(request: NextRequest) {
   // Enhanced Content Security Policy
   const csp = [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: https: blob:",
-    "connect-src 'self' https:",
+    "connect-src 'self' https: https://va.vercel-scripts.com https://vitals.vercel-insights.com",
     "frame-ancestors 'none'",
   ].join("; ");
 
   response.headers.set("Content-Security-Policy", csp);
 
   // Rate limiting for different endpoints
-  if (pathname.startsWith("/api/auth/")) {
-    if (!checkRateLimit(request, 20, 15 * 60 * 1000)) {
-      // 20 requests per 15 minutes
-      return new NextResponse("Rate limit exceeded", { status: 429 });
-    }
-  } else if (pathname.startsWith("/api/")) {
-    if (!checkRateLimit(request, 100, 15 * 60 * 1000)) {
-      // 100 requests per 15 minutes
-      return new NextResponse("Rate limit exceeded", { status: 429 });
+  if (process.env.NODE_ENV !== "development") {
+    if (pathname.startsWith("/api/auth/")) {
+      if (!checkRateLimit(request, 100, 15 * 60 * 1000)) {
+        // 100 requests per 15 minutes (artırıldı)
+        return new NextResponse("Rate limit exceeded", { status: 429 });
+      }
+    } else if (pathname.startsWith("/api/")) {
+      if (!checkRateLimit(request, 200, 15 * 60 * 1000)) {
+        // 200 requests per 15 minutes (artırıldı)
+        return new NextResponse("Rate limit exceeded", { status: 429 });
+      }
     }
   }
 

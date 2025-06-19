@@ -190,9 +190,38 @@ export function SearchBar({
             {showDropdown && (
               <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-gray-100 shadow-xl max-h-96 overflow-y-auto">
                 {isLoading ? (
-                  <div className="p-6 text-center text-gray-500">
-                    <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
-                    Searching...
+                  <div className="p-4">
+                    {/* Categories Skeleton */}
+                    <div className="border-b border-gray-100 pb-4 mb-4">
+                      <div className="h-4 bg-gray-200 rounded w-24 mb-3 animate-pulse" />
+                      <div className="space-y-2">
+                        {[1, 2, 3].map((_, index) => (
+                          <div
+                            key={index}
+                            className="h-8 bg-gray-200 rounded animate-pulse"
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Products Skeleton */}
+                    <div>
+                      <div className="h-4 bg-gray-200 rounded w-24 mb-3 animate-pulse" />
+                      <div className="space-y-3">
+                        {[1, 2, 3, 4].map((_, index) => (
+                          <div
+                            key={index}
+                            className="flex items-center space-x-3 px-3 py-3"
+                          >
+                            <div className="w-12 h-12 bg-gray-200 rounded animate-pulse flex-shrink-0" />
+                            <div className="flex-1 space-y-2">
+                              <div className="h-4 bg-gray-200 rounded animate-pulse" />
+                              <div className="h-3 bg-gray-200 rounded w-16 animate-pulse" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <>

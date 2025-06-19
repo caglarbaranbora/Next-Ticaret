@@ -374,7 +374,7 @@ export default function Header() {
                           >
                             <Link
                               href="/admin"
-                              className="flex items-center w-full text-red-600 hover:text-red-700"
+                              className="flex items-center w-full text-blue-600 hover:text-blue-700"
                             >
                               <span className="text-sm uppercase tracking-[0.05em]">
                                 GO TO ADMIN
@@ -531,10 +531,9 @@ export default function Header() {
                         {user.role === "ADMIN" && (
                           <Link
                             href="/admin"
-                            className="flex items-center text-sm text-red-600 hover:text-red-700 transition-colors tracking-[0.05em] uppercase font-medium"
+                            className="flex items-center text-sm text-blue-600 transition-colors tracking-[0.05em] uppercase font-medium"
                             onClick={() => setSidebarOpen(false)}
                           >
-                            <Shield className="h-4 w-4 mr-2" />
                             Go to Admin
                           </Link>
                         )}
