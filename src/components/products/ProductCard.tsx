@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Heart } from "lucide-react";
@@ -28,6 +29,7 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
+  const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
   const [isFavorited, setIsFavorited] = useState(false);
 
@@ -112,7 +114,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               className="text-xs font-medium tracking-wider uppercase border-b border-gray-900 bg-transparent text-gray-900 hover:bg-gray-50 rounded-none px-0 py-1 h-auto shadow-none"
               onClick={(e) => {
                 e.preventDefault();
-                // Navigate to product
+                router.push(`/products/${product.slug}`);
               }}
             >
               SHOP THIS

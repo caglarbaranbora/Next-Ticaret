@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import AuthProvider from "@/components/auth/AuthProvider";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { CartNotificationProvider } from "@/components/cart/CartNotificationProvider";
 import { ThemeProvider } from "next-themes";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
@@ -29,6 +30,7 @@ export default function RootLayout({
             <Header />
             <main>{children}</main>
             <Footer />
+            <CartNotificationProvider />
             <Toaster
               position="top-right"
               expand={true}

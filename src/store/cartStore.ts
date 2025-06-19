@@ -32,6 +32,8 @@ interface CartStore {
   items: CartItem[];
   appliedCoupon: Coupon | null;
   isLoading: boolean;
+  showNotification: boolean;
+  lastAddedItem: CartItem | null;
 
   // Computed values (as functions)
   getTotalItems: () => number;
@@ -48,6 +50,7 @@ interface CartStore {
   removeCoupon: () => void;
   syncWithBackend: () => Promise<void>;
   loadFromLocalStorage: () => void;
+  hideNotification: () => void;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -57,6 +60,8 @@ export const useCartStore = create<CartStore>()(
       items: [],
       appliedCoupon: null,
       isLoading: false,
+      showNotification: false,
+      lastAddedItem: null,
 
       // Computed values as functions
       getTotalItems: () => {
@@ -112,15 +117,22 @@ export const useCartStore = create<CartStore>()(
               ...existingItem,
               quantity: newQuantity,
             };
-            set({ items: updatedItems });
+            set({
+              items: updatedItems,
+              showNotification: true,
+              lastAddedItem: { ...existingItem, quantity: newQuantity },
+            });
           } else {
             toast.error("Bu ürünün stok miktarını aştınız!");
           }
         } else {
           // New item
           if (newItem.stock > 0) {
+            const addedItem = { ...newItem, quantity };
             set({
-              items: [...items, { ...newItem, quantity }],
+              items: [...items, addedItem],
+              showNotification: true,
+              lastAddedItem: addedItem,
             });
           } else {
             toast.error("Bu ürün stokta yok!");
@@ -239,6 +251,13 @@ export const useCartStore = create<CartStore>()(
 
       loadFromLocalStorage: () => {
         // This is handled by persist middleware automatically
+      },
+
+      hideNotification: () => {
+        set({
+          showNotification: false,
+          lastAddedItem: null,
+        });
       },
     }),
     {

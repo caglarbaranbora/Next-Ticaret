@@ -32,6 +32,7 @@ import {
   Minus,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
 import { useFavoritesStore } from "@/store/favoritesStore";
 import { toast } from "sonner";
@@ -48,6 +49,18 @@ interface Product {
   stock: number;
   sku?: string;
   images: string[];
+  colors?: Array<{
+    name: string;
+    value: string;
+    code: string;
+  }>;
+  variations?: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    image: string;
+    price: number;
+  }>;
   category: {
     id: string;
     name: string;
@@ -84,7 +97,11 @@ export default function ProductPage() {
   const [loading, setLoading] = useState(true);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState("");
+  const [selectedColor, setSelectedColor] = useState("");
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [variationsOpen, setVariationsOpen] = useState(false);
+  const [variationScrollPosition, setVariationScrollPosition] = useState(0);
+  const [variationMaxScroll, setVariationMaxScroll] = useState(0);
   const [isSliding, setIsSliding] = useState(false);
   const [averageRating, setAverageRating] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
@@ -95,6 +112,8 @@ export default function ProductPage() {
 
   // Yorumlar kısmına scroll etmek için ref
   const commentsRef = useRef<HTMLDivElement>(null);
+  // Varyasyon carousel için ref
+  const variationScrollRef = useRef<HTMLDivElement>(null);
 
   // Yorumlardan ortalama rating bilgisini almak için callback
   const handleRatingUpdate = useCallback((average: number, count: number) => {
@@ -108,7 +127,53 @@ export default function ProductPage() {
       const res = await fetch(`/api/products/${slug}`);
       if (res.ok) {
         const data = await res.json();
-        setProduct(data.product);
+        // Test için sample data ekle
+        const productWithExtras = {
+          ...data.product,
+          colors: [
+            { name: "Black", value: "black", code: "#000000" },
+            { name: "White", value: "white", code: "#ffffff" },
+            { name: "Grey", value: "grey", code: "#808080" },
+          ],
+          variations: [
+            {
+              id: "v1",
+              title: "Cotton Shirt - Blue",
+              slug: "cotton-shirt-blue",
+              image: "/assets/images/man1.jpg",
+              price: 1299,
+            },
+            {
+              id: "v2",
+              title: "Cotton Shirt - Red",
+              slug: "cotton-shirt-red",
+              image: "/assets/images/woman1.jpg",
+              price: 1399,
+            },
+            {
+              id: "v3",
+              title: "Cotton Shirt - Green",
+              slug: "cotton-shirt-green",
+              image: "/assets/images/shoes1.jpg",
+              price: 1199,
+            },
+            {
+              id: "v4",
+              title: "Cotton Shirt - Navy",
+              slug: "cotton-shirt-navy",
+              image: "/assets/images/accessories1.jpg",
+              price: 1499,
+            },
+            {
+              id: "v5",
+              title: "Cotton Shirt - Pink",
+              slug: "cotton-shirt-pink",
+              image: "/assets/images/sale1.jpg",
+              price: 1299,
+            },
+          ],
+        };
+        setProduct(productWithExtras);
       }
     } catch (error) {
       console.error("Failed to fetch product:", error);
@@ -122,6 +187,13 @@ export default function ProductPage() {
       fetchProduct();
     }
   }, [slug, fetchProduct]);
+
+  // İlk rengi otomatik seç
+  useEffect(() => {
+    if (product?.colors && product.colors.length > 0 && !selectedColor) {
+      setSelectedColor(product.colors[0].value);
+    }
+  }, [product, selectedColor]);
 
   const nextImage = () => {
     if (!product || isSliding) return;
@@ -178,13 +250,6 @@ export default function ProductPage() {
       },
       1
     );
-
-    toast.success("Ürün sepete eklendi!", {
-      description: `${
-        product.title
-      } (Beden: ${selectedSize.toUpperCase()}) sepetinize eklendi.`,
-      duration: 4000,
-    });
   };
 
   const handleToggleFavorite = () => {
@@ -310,6 +375,137 @@ export default function ProductPage() {
                   </span>
                 )}
               </div>
+
+              {/* Color Selection */}
+              {product.colors && product.colors.length > 0 && (
+                <div className="mb-6">
+                  <button
+                    onClick={() => setVariationsOpen(!variationsOpen)}
+                    className="flex items-center gap-3 w-full p-3 border border-gray-300 hover:border-gray-500 transition-colors"
+                  >
+                    {selectedColor && (
+                      <div
+                        className="w-4 h-4 rounded-full border border-gray-300"
+                        style={{
+                          backgroundColor: product.colors.find(
+                            (c) => c.value === selectedColor
+                          )?.code,
+                        }}
+                      />
+                    )}
+                    <span className="text-sm text-black capitalize">
+                      {selectedColor
+                        ? product.colors.find((c) => c.value === selectedColor)
+                            ?.name
+                        : "Select Color"}
+                    </span>
+                    <ChevronRight
+                      className={`h-4 w-4 ml-auto transition-transform ${
+                        variationsOpen ? "rotate-90" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {/* Variations Carousel */}
+                  {variationsOpen &&
+                    product.variations &&
+                    product.variations.length > 0 && (
+                      <div className="mt-4 relative">
+                        {/* Navigation Arrows */}
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-gray-700 bg-opacity-50 hover:bg-gray-600 hover:bg-opacity-60 rounded-full shadow-lg disabled:invisible transition-all duration-200"
+                          onClick={() => {
+                            if (variationScrollRef.current) {
+                              variationScrollRef.current.scrollBy({
+                                left: -200,
+                                behavior: "smooth",
+                              });
+                            }
+                          }}
+                          disabled={variationScrollPosition <= 0}
+                        >
+                          <ChevronLeft className="h-4 w-4 text-white" />
+                        </Button>
+
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-gray-700 bg-opacity-50 hover:bg-gray-600 hover:bg-opacity-60 rounded-full shadow-lg disabled:invisible transition-all duration-200"
+                          onClick={() => {
+                            if (variationScrollRef.current) {
+                              variationScrollRef.current.scrollBy({
+                                left: 200,
+                                behavior: "smooth",
+                              });
+                            }
+                          }}
+                          disabled={
+                            variationScrollPosition >= variationMaxScroll
+                          }
+                        >
+                          <ChevronRight className="h-4 w-4 text-white" />
+                        </Button>
+
+                        {/* Color Selection Row */}
+                        <div className="flex gap-2 mb-3">
+                          {product.colors.map((color) => (
+                            <button
+                              key={color.value}
+                              onClick={() => setSelectedColor(color.value)}
+                              className={`w-6 h-6 rounded-full border-2 transition-all duration-200 ${
+                                selectedColor === color.value
+                                  ? "border-black scale-110 shadow-lg"
+                                  : "border-gray-300 hover:border-gray-500"
+                              }`}
+                              style={{ backgroundColor: color.code }}
+                              title={color.name}
+                            />
+                          ))}
+                        </div>
+
+                        {/* Variations Scroll Container */}
+                        <div
+                          ref={variationScrollRef}
+                          className="flex gap-2 overflow-x-auto py-2"
+                          onScroll={() => {
+                            if (variationScrollRef.current) {
+                              const scrollLeft =
+                                variationScrollRef.current.scrollLeft;
+                              const maxScrollLeft =
+                                variationScrollRef.current.scrollWidth -
+                                variationScrollRef.current.clientWidth;
+                              setVariationScrollPosition(scrollLeft);
+                              setVariationMaxScroll(maxScrollLeft);
+                            }
+                          }}
+                        >
+                          {product.variations.map((variation) => (
+                            <Link
+                              key={variation.id}
+                              href={`/products/${variation.slug}`}
+                              className="flex-shrink-0 group cursor-pointer"
+                            >
+                              <div className="w-16 h-20 overflow-hidden bg-gray-100">
+                                <Image
+                                  src={
+                                    variation.image ||
+                                    "/placeholder-product.jpg"
+                                  }
+                                  alt={variation.title}
+                                  width={64}
+                                  height={80}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                </div>
+              )}
 
               {/* Size Selection */}
               <div className="mb-6">

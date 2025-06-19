@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useCartStore } from "@/store/cartStore";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -18,6 +17,11 @@ import {
   Lock,
   AlertCircle,
   Plus,
+  Check,
+  ChevronRight,
+  Building2,
+  Truck,
+  Banknote,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -59,6 +63,7 @@ export default function CheckoutPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [orderNotes, setOrderNotes] = useState("");
   const [showAddAddressModal, setShowAddAddressModal] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
 
   // Credit card form
   const [cardForm, setCardForm] = useState({
@@ -90,11 +95,9 @@ export default function CheckoutPage() {
         setAddresses(data.addresses);
 
         if (selectNewest && data.addresses.length > 0) {
-          // Yeni eklenen adresi seç (en son eklenen)
           const newestAddress = data.addresses[data.addresses.length - 1];
           setSelectedAddress(newestAddress.id);
         } else if (!selectedAddress) {
-          // Select default address if no address is selected
           const defaultAddress = data.addresses.find(
             (addr: Address) => addr.isDefault
           );
@@ -109,10 +112,7 @@ export default function CheckoutPage() {
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("tr-TR", {
-      style: "currency",
-      currency: "TRY",
-    }).format(amount);
+    return `₺${amount.toLocaleString("tr-TR")}`;
   };
 
   const handleCardInputChange = (field: string, value: string) => {
@@ -204,15 +204,15 @@ export default function CheckoutPage() {
       });
 
       if (response.ok) {
-        const data = await response.json();
+        const result = await response.json();
         clearCart();
-        router.push(`/orders/${data.order.id}/success`);
+        router.push(`/orders/${result.order.id}/success`);
       } else {
         const error = await response.json();
-        alert(error.error || "Sipariş oluşturulamadı");
+        alert(error.message || "Sipariş oluşturulurken bir hata oluştu");
       }
     } catch (error) {
-      console.error("Place order error:", error);
+      console.error("Order creation failed:", error);
       alert("Sipariş oluşturulurken bir hata oluştu");
     } finally {
       setIsLoading(false);
@@ -222,276 +222,458 @@ export default function CheckoutPage() {
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-black"></div>
       </div>
     );
   }
 
-  if (items.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center py-12">
-            <ShoppingCart className="mx-auto h-24 w-24 text-gray-400 mb-4" />
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              Sepetiniz Boş
-            </h1>
-            <p className="text-gray-600 mb-8">
-              Ödeme yapabilmek için sepetinizde ürün bulunmalıdır
-            </p>
-            <Button asChild>
-              <Link href="/products">Ürünleri İncele</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const stepTitles = {
+    1: "SHIPPING ADDRESS",
+    2: "PAYMENT METHOD",
+    3: "REVIEW ORDER",
+  };
+
+  const selectedAddressData = addresses.find(
+    (addr) => addr.id === selectedAddress
+  );
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Ödeme</h1>
-          <p className="text-gray-600">Siparişinizi tamamlayın</p>
+        {/* Page Header */}
+        <div className="text-center mb-12">
+          <h1 className="text-3xl font-light tracking-wider uppercase text-black mb-2">
+            SECURE CHECKOUT
+          </h1>
+          <p className="text-gray-600 text-sm">
+            Complete your order in just a few simple steps
+          </p>
+        </div>
+
+        {/* Progress Indicator */}
+        <div className="flex justify-center mb-12">
+          <div className="flex items-center space-x-8">
+            {[1, 2, 3].map((step) => (
+              <div key={step} className="flex items-center">
+                <div
+                  className={`
+                  flex items-center justify-center w-10 h-10 rounded-full border-2 
+                  transition-all duration-200
+                  ${
+                    currentStep >= step
+                      ? "border-black bg-black text-white"
+                      : "border-gray-300 bg-white text-gray-400"
+                  }
+                `}
+                >
+                  {currentStep > step ? (
+                    <Check className="w-5 h-5" />
+                  ) : (
+                    <span className="text-sm font-medium">{step}</span>
+                  )}
+                </div>
+                {step < 3 && (
+                  <div
+                    className={`
+                    w-16 h-0.5 ml-4
+                    ${currentStep > step ? "bg-black" : "bg-gray-300"}
+                  `}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Checkout Form */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Delivery Address */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <MapPin className="mr-2 h-5 w-5" />
-                  Teslimat Adresi
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {addresses.length > 0 ? (
-                  <RadioGroup
-                    value={selectedAddress}
-                    onValueChange={setSelectedAddress}
-                  >
+          {/* Main Content */}
+          <div className="lg:col-span-2 space-y-8 text-black">
+            {/* Step 1: Shipping Address */}
+            <div className="bg-white border border-gray-200 rounded-none">
+              <div className="p-6 border-b border-gray-200">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-medium tracking-wider uppercase">
+                    1. SHIPPING ADDRESS
+                  </h2>
+                  {currentStep > 1 && selectedAddressData && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setCurrentStep(1)}
+                      className="text-xs uppercase tracking-wider"
+                    >
+                      CHANGE
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {currentStep === 1 ? (
+                <div className="p-6">
+                  <div className="space-y-4">
                     {addresses.map((address) => (
                       <div
                         key={address.id}
-                        className="flex items-start space-x-3"
+                        className={`
+                          border border-gray-200 p-4 cursor-pointer transition-all
+                          ${
+                            selectedAddress === address.id
+                              ? "border-black bg-gray-50"
+                              : "hover:border-gray-400"
+                          }
+                        `}
+                        onClick={() => setSelectedAddress(address.id)}
                       >
-                        <RadioGroupItem
-                          value={address.id}
-                          id={address.id}
-                          className="mt-1"
-                        />
-                        <Label
-                          htmlFor={address.id}
-                          className="flex-1 cursor-pointer"
-                        >
-                          <div className="border rounded-lg p-4 hover:bg-gray-50">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="font-medium">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start space-x-3">
+                            <div
+                              className={`
+                              w-5 h-5 rounded-full border-2 mt-0.5 flex items-center justify-center
+                              ${
+                                selectedAddress === address.id
+                                  ? "border-black bg-black"
+                                  : "border-gray-300"
+                              }
+                            `}
+                            >
+                              {selectedAddress === address.id && (
+                                <Check className="w-3 h-3 text-white" />
+                              )}
+                            </div>
+                            <div>
+                              <h3 className="font-medium text-black uppercase tracking-wide text-sm">
                                 {address.title}
-                              </span>
+                              </h3>
+                              <p className="text-sm text-gray-900 mt-1">
+                                {address.fullName}
+                              </p>
+                              <p className="text-sm text-gray-600 mt-1">
+                                {address.address}, {address.district},{" "}
+                                {address.city} {address.zipCode}
+                              </p>
+                              <p className="text-sm text-gray-600">
+                                {address.phone}
+                              </p>
                               {address.isDefault && (
-                                <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                                  Varsayılan
+                                <span className="inline-block mt-2 px-2 py-1 bg-black text-white text-xs uppercase tracking-wider">
+                                  DEFAULT
                                 </span>
                               )}
                             </div>
-                            <p className="text-sm text-gray-600">
-                              {address.fullName} - {address.phone}
-                            </p>
-                            <p className="text-sm text-gray-600">
-                              {address.address}, {address.district}/
-                              {address.city} {address.zipCode}
-                            </p>
                           </div>
-                        </Label>
+                        </div>
                       </div>
                     ))}
-                  </RadioGroup>
-                ) : (
-                  <div className="text-center py-8">
-                    <AlertCircle className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                    <p className="text-gray-600 mb-4">
-                      Kayıtlı adresiniz bulunmuyor
-                    </p>
-                    <Button onClick={() => setShowAddAddressModal(true)}>
-                      <Plus className="mr-2 h-4 w-4" />
-                      Adres Ekle
+
+                    {/* Add New Address */}
+                    <button
+                      onClick={() => setShowAddAddressModal(true)}
+                      className="w-full border-2 border-dashed border-gray-300 p-4 hover:border-gray-400 transition-colors group"
+                    >
+                      <div className="flex items-center justify-center space-x-2 text-gray-600 group-hover:text-gray-800">
+                        <Plus className="w-5 h-5" />
+                        <span className="text-sm font-medium uppercase tracking-wider">
+                          ADD NEW ADDRESS
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+
+                  <div className="mt-6 flex justify-end">
+                    <Button
+                      onClick={() => setCurrentStep(2)}
+                      disabled={!selectedAddress}
+                      className="px-8 py-3 bg-black text-white hover:bg-gray-800 text-sm uppercase tracking-wider"
+                    >
+                      CONTINUE TO PAYMENT
+                      <ChevronRight className="ml-2 w-4 h-4" />
                     </Button>
                   </div>
-                )}
+                </div>
+              ) : (
+                selectedAddressData && (
+                  <div className="p-6">
+                    <div className="flex items-start space-x-3">
+                      <MapPin className="w-5 h-5 text-gray-400 mt-0.5" />
+                      <div>
+                        <h3 className="font-medium text-black uppercase tracking-wide text-sm">
+                          {selectedAddressData.title}
+                        </h3>
+                        <p className="text-sm text-gray-900 mt-1">
+                          {selectedAddressData.fullName}
+                        </p>
+                        <p className="text-sm text-gray-600 mt-1">
+                          {selectedAddressData.address},{" "}
+                          {selectedAddressData.district},{" "}
+                          {selectedAddressData.city}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
 
-                {/* Adres ekle butonu - varolan adresler varsa da göster */}
-                {addresses.length > 0 && (
-                  <div className="mt-4 pt-4 border-t">
+            {/* Step 2: Payment Method */}
+            <div className="bg-white border border-gray-200 rounded-none">
+              <div className="p-6 border-b border-gray-200">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-medium tracking-wider uppercase">
+                    2. PAYMENT METHOD
+                  </h2>
+                  {currentStep > 2 && (
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={() => setCurrentStep(2)}
+                      className="text-xs uppercase tracking-wider"
+                    >
+                      CHANGE
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {currentStep === 2 ? (
+                <div className="p-6">
+                  <RadioGroup
+                    value={paymentMethod}
+                    onValueChange={setPaymentMethod}
+                  >
+                    <div className="space-y-4">
+                      {/* Credit Card */}
+                      <div
+                        className={`
+                        border border-gray-200 p-4 transition-all
+                        ${
+                          paymentMethod === "credit-card"
+                            ? "border-black"
+                            : "hover:border-gray-400"
+                        }
+                      `}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <RadioGroupItem
+                            value="credit-card"
+                            id="credit-card"
+                          />
+                          <CreditCard className="w-5 h-5 text-gray-600" />
+                          <Label
+                            htmlFor="credit-card"
+                            className="text-sm font-medium uppercase tracking-wider"
+                          >
+                            CREDIT / DEBIT CARD
+                          </Label>
+                        </div>
+                      </div>
+                    </div>
+                  </RadioGroup>
+
+                  {/* Credit Card Form */}
+                  {paymentMethod === "credit-card" && (
+                    <div className="mt-6 p-4 border border-gray-200">
+                      <h3 className="text-sm font-medium uppercase tracking-wider mb-4">
+                        CARD DETAILS
+                      </h3>
+                      <div className="space-y-4">
+                        <div>
+                          <Label
+                            htmlFor="cardHolder"
+                            className="text-xs uppercase tracking-wider"
+                          >
+                            CARDHOLDER NAME
+                          </Label>
+                          <Input
+                            id="cardHolder"
+                            placeholder="John Doe"
+                            value={cardForm.cardHolder}
+                            onChange={(e) =>
+                              handleCardInputChange(
+                                "cardHolder",
+                                e.target.value
+                              )
+                            }
+                            className="mt-1 border-gray-300 focus:border-black"
+                          />
+                        </div>
+                        <div>
+                          <Label
+                            htmlFor="cardNumber"
+                            className="text-xs uppercase tracking-wider"
+                          >
+                            CARD NUMBER
+                          </Label>
+                          <Input
+                            id="cardNumber"
+                            placeholder="1234 5678 9012 3456"
+                            value={cardForm.cardNumber}
+                            onChange={(e) =>
+                              handleCardInputChange(
+                                "cardNumber",
+                                formatCardNumber(e.target.value)
+                              )
+                            }
+                            maxLength={19}
+                            className="mt-1 border-gray-300 focus:border-black"
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label
+                              htmlFor="expiryDate"
+                              className="text-xs uppercase tracking-wider"
+                            >
+                              EXPIRY DATE
+                            </Label>
+                            <Input
+                              id="expiryDate"
+                              placeholder="MM/YY"
+                              value={cardForm.expiryDate}
+                              onChange={(e) =>
+                                handleCardInputChange(
+                                  "expiryDate",
+                                  formatExpiryDate(e.target.value)
+                                )
+                              }
+                              maxLength={5}
+                              className="mt-1 border-gray-300 focus:border-black"
+                            />
+                          </div>
+                          <div>
+                            <Label
+                              htmlFor="cvv"
+                              className="text-xs uppercase tracking-wider"
+                            >
+                              CVV
+                            </Label>
+                            <Input
+                              id="cvv"
+                              placeholder="123"
+                              value={cardForm.cvv}
+                              onChange={(e) =>
+                                handleCardInputChange(
+                                  "cvv",
+                                  e.target.value.replace(/\D/g, "")
+                                )
+                              }
+                              maxLength={4}
+                              className="mt-1 border-gray-300 focus:border-black"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Payment Method Info */}
+                  {paymentMethod === "bank-transfer" && (
+                    <div className="mt-6 p-4 border border-blue-200 bg-blue-50">
+                      <h4 className="font-medium text-blue-900 mb-2 text-sm uppercase tracking-wider">
+                        BANK DETAILS
+                      </h4>
+                      <div className="text-sm text-blue-800 space-y-1">
+                        <p className="font-medium">Garanti Bankası</p>
+                        <p>IBAN: TR12 3456 7890 1234 5678 9012 34</p>
+                        <p>Account Holder: NextTicaret Ltd. Şti.</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {paymentMethod === "cash-on-delivery" && (
+                    <div className="mt-6 p-4 border border-green-200 bg-green-50">
+                      <p className="text-sm text-green-800">
+                        Pay with cash when your order is delivered. An
+                        additional ₺5 service fee applies.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="mt-6 flex justify-between">
                     <Button
                       variant="outline"
-                      onClick={() => setShowAddAddressModal(true)}
-                      className="w-full"
+                      onClick={() => setCurrentStep(1)}
+                      className="px-6 py-3 text-sm uppercase tracking-wider"
                     >
-                      <Plus className="mr-2 h-4 w-4" />
-                      Yeni Adres Ekle
+                      BACK
+                    </Button>
+                    <Button
+                      onClick={() => setCurrentStep(3)}
+                      className="px-8 py-3 bg-black text-white hover:bg-gray-800 text-sm uppercase tracking-wider"
+                    >
+                      REVIEW ORDER
+                      <ChevronRight className="ml-2 w-4 h-4" />
                     </Button>
                   </div>
-                )}
-              </CardContent>
-            </Card>
+                </div>
+              ) : currentStep > 2 ? (
+                <div className="p-6">
+                  <div className="flex items-center space-x-3">
+                    {paymentMethod === "credit-card" && (
+                      <CreditCard className="w-5 h-5 text-gray-400" />
+                    )}
+                    {paymentMethod === "bank-transfer" && (
+                      <Building2 className="w-5 h-5 text-gray-400" />
+                    )}
+                    {paymentMethod === "cash-on-delivery" && (
+                      <Banknote className="w-5 h-5 text-gray-400" />
+                    )}
+                    <span className="text-sm font-medium uppercase tracking-wider">
+                      {paymentMethod === "credit-card" && "CREDIT / DEBIT CARD"}
+                      {paymentMethod === "bank-transfer" && "BANK TRANSFER"}
+                      {paymentMethod === "cash-on-delivery" &&
+                        "CASH ON DELIVERY"}
+                    </span>
+                  </div>
+                </div>
+              ) : null}
+            </div>
 
-            {/* Payment Method */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <CreditCard className="mr-2 h-5 w-5" />
-                  Ödeme Yöntemi
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <RadioGroup
-                  value={paymentMethod}
-                  onValueChange={setPaymentMethod}
-                >
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="credit-card" id="credit-card" />
-                    <Label htmlFor="credit-card">Kredi Kartı</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="bank-transfer" id="bank-transfer" />
-                    <Label htmlFor="bank-transfer">Havale/EFT</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem
-                      value="cash-on-delivery"
-                      id="cash-on-delivery"
-                    />
-                    <Label htmlFor="cash-on-delivery">Kapıda Ödeme</Label>
-                  </div>
-                </RadioGroup>
+            {/* Step 3: Order Notes */}
+            {currentStep === 3 && (
+              <div className="bg-white border border-gray-200 rounded-none">
+                <div className="p-6 border-b border-gray-200">
+                  <h2 className="text-lg font-medium tracking-wider uppercase">
+                    3. ORDER NOTES (OPTIONAL)
+                  </h2>
+                </div>
+                <div className="p-6">
+                  <Textarea
+                    placeholder="Special instructions for your order..."
+                    value={orderNotes}
+                    onChange={(e) => setOrderNotes(e.target.value)}
+                    rows={3}
+                    className="border-gray-300 focus:border-black"
+                  />
 
-                {paymentMethod === "credit-card" && (
-                  <div className="mt-6 space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="cardNumber">Kart Numarası</Label>
-                        <Input
-                          id="cardNumber"
-                          placeholder="1234 5678 9012 3456"
-                          value={cardForm.cardNumber}
-                          onChange={(e) =>
-                            handleCardInputChange(
-                              "cardNumber",
-                              formatCardNumber(e.target.value)
-                            )
-                          }
-                          maxLength={19}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="cardHolder">Kart Sahibi</Label>
-                        <Input
-                          id="cardHolder"
-                          placeholder="Ad Soyad"
-                          value={cardForm.cardHolder}
-                          onChange={(e) =>
-                            handleCardInputChange(
-                              "cardHolder",
-                              e.target.value.toUpperCase()
-                            )
-                          }
-                        />
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="expiryDate">Son Kullanma</Label>
-                        <Input
-                          id="expiryDate"
-                          placeholder="MM/YY"
-                          value={cardForm.expiryDate}
-                          onChange={(e) =>
-                            handleCardInputChange(
-                              "expiryDate",
-                              formatExpiryDate(e.target.value)
-                            )
-                          }
-                          maxLength={5}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="cvv">CVV</Label>
-                        <Input
-                          id="cvv"
-                          placeholder="123"
-                          value={cardForm.cvv}
-                          onChange={(e) =>
-                            handleCardInputChange(
-                              "cvv",
-                              e.target.value.replace(/\D/g, "")
-                            )
-                          }
-                          maxLength={4}
-                        />
-                      </div>
-                    </div>
+                  <div className="mt-6 flex justify-between">
+                    <Button
+                      variant="outline"
+                      onClick={() => setCurrentStep(2)}
+                      className="px-6 py-3 text-sm uppercase tracking-wider"
+                    >
+                      BACK
+                    </Button>
                   </div>
-                )}
-
-                {paymentMethod === "bank-transfer" && (
-                  <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-                    <h4 className="font-medium text-blue-900 mb-2">
-                      Banka Bilgileri
-                    </h4>
-                    <p className="text-sm text-blue-800">
-                      Garanti Bankası
-                      <br />
-                      IBAN: TR12 3456 7890 1234 5678 9012 34
-                      <br />
-                      Hesap Sahibi: NextTicaret Ltd. Şti.
-                    </p>
-                  </div>
-                )}
-
-                {paymentMethod === "cash-on-delivery" && (
-                  <div className="mt-6 p-4 bg-green-50 rounded-lg">
-                    <p className="text-sm text-green-800">
-                      Siparişiniz kapınıza geldiğinde nakit olarak ödeme
-                      yapabilirsiniz. Kapıda ödeme için 5₺ ek ücret
-                      alınmaktadır.
-                    </p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Order Notes */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Sipariş Notları (Opsiyonel)</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Textarea
-                  placeholder="Siparişiniz hakkında özel notlarınız..."
-                  value={orderNotes}
-                  onChange={(e) => setOrderNotes(e.target.value)}
-                  rows={3}
-                />
-              </CardContent>
-            </Card>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Order Summary */}
-          <div className="lg:col-span-1">
-            <Card className="sticky top-4">
-              <CardHeader>
-                <CardTitle>Sipariş Özeti</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+          {/* Order Summary Sidebar */}
+          <div className="lg:col-span-1 text-black">
+            <div className="bg-white border border-gray-200 rounded-none sticky top-4">
+              <div className="p-6 border-b border-gray-200">
+                <h2 className="text-lg font-medium tracking-wider uppercase">
+                  ORDER SUMMARY
+                </h2>
+              </div>
+
+              <div className="p-6">
                 {/* Order Items */}
-                <div className="space-y-3">
+                <div className="space-y-4 mb-6">
                   {items.map((item) => (
                     <div key={item.id} className="flex items-center space-x-3">
-                      <div className="w-12 h-12 relative bg-gray-100 rounded overflow-hidden">
+                      <div className="w-16 h-16 relative bg-gray-100 rounded-sm overflow-hidden">
                         {item.image ? (
                           <Image
                             src={item.image}
@@ -506,50 +688,66 @@ export default function CheckoutPage() {
                         )}
                       </div>
                       <div className="flex-1">
-                        <p className="text-sm font-medium">{item.title}</p>
-                        <p className="text-xs text-gray-500">
-                          {item.quantity} x {formatCurrency(item.price)}
+                        <p className="text-sm font-medium text-black uppercase tracking-wide">
+                          {item.title}
                         </p>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Qty: {item.quantity} × {formatCurrency(item.price)}
+                        </p>
+                        {item.variantInfo &&
+                          Object.entries(item.variantInfo).map(
+                            ([key, value]) => (
+                              <p key={key} className="text-xs text-gray-500">
+                                {key}: {value}
+                              </p>
+                            )
+                          )}
                       </div>
-                      <p className="text-sm font-medium">
+                      <p className="text-sm font-medium text-black">
                         {formatCurrency(item.price * item.quantity)}
                       </p>
                     </div>
                   ))}
                 </div>
 
-                <Separator />
+                <Separator className="my-6" />
 
                 {/* Price Breakdown */}
-                <div className="space-y-2">
-                  <div className="flex justify-between">
-                    <span>Ara Toplam ({totalItems} ürün)</span>
-                    <span>{formatCurrency(subtotal)}</span>
+                <div className="space-y-3">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">
+                      Subtotal ({totalItems} items)
+                    </span>
+                    <span className="font-medium">
+                      {formatCurrency(subtotal)}
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Shipping</span>
+                    <span className="font-medium text-green-600">FREE</span>
                   </div>
 
                   {discountAmount > 0 && (
-                    <div className="flex justify-between text-green-600">
-                      <span>İndirim</span>
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>Discount</span>
                       <span>-{formatCurrency(discountAmount)}</span>
                     </div>
                   )}
 
-                  <div className="flex justify-between">
-                    <span>Kargo</span>
-                    <span className="text-green-600">Ücretsiz</span>
-                  </div>
-
                   {paymentMethod === "cash-on-delivery" && (
-                    <div className="flex justify-between">
-                      <span>Kapıda Ödeme Ücreti</span>
-                      <span>{formatCurrency(5)}</span>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">
+                        Cash on Delivery Fee
+                      </span>
+                      <span className="font-medium">{formatCurrency(5)}</span>
                     </div>
                   )}
 
                   <Separator />
 
                   <div className="flex justify-between text-lg font-bold">
-                    <span>Toplam</span>
+                    <span className="uppercase tracking-wider">TOTAL</span>
                     <span>
                       {formatCurrency(
                         total + (paymentMethod === "cash-on-delivery" ? 5 : 0)
@@ -559,28 +757,29 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* Place Order Button */}
-                <Button
-                  className="w-full"
-                  size="lg"
-                  onClick={handlePlaceOrder}
-                  disabled={isLoading || !selectedAddress}
-                >
-                  {isLoading ? (
-                    "Sipariş Oluşturuluyor..."
-                  ) : (
-                    <>
-                      <Lock className="mr-2 h-4 w-4" />
-                      Siparişi Tamamla
-                    </>
-                  )}
-                </Button>
+                {currentStep === 3 && (
+                  <Button
+                    className="w-full mt-6 bg-black text-white hover:bg-gray-800 py-4 text-sm uppercase tracking-wider"
+                    onClick={handlePlaceOrder}
+                    disabled={isLoading || !selectedAddress}
+                  >
+                    {isLoading ? (
+                      "PROCESSING ORDER..."
+                    ) : (
+                      <>
+                        <Lock className="mr-2 h-4 w-4" />
+                        COMPLETE ORDER
+                      </>
+                    )}
+                  </Button>
+                )}
 
-                <div className="flex items-center justify-center text-xs text-gray-500">
+                <div className="flex items-center justify-center mt-4 text-xs text-gray-500">
                   <Lock className="mr-1 h-3 w-3" />
-                  Güvenli ödeme
+                  SECURE PAYMENT PROTECTED
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -589,7 +788,7 @@ export default function CheckoutPage() {
           open={showAddAddressModal}
           onClose={() => setShowAddAddressModal(false)}
           onAddressAdded={() => {
-            fetchAddresses(true); // Yeni eklenen adresi seç
+            fetchAddresses(true);
           }}
         />
       </div>
