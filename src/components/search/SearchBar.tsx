@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search, X } from "lucide-react";
+import { Search, X, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -29,38 +29,61 @@ interface SearchSuggestions {
 
 interface SearchBarProps {
   placeholder?: string;
+  onClose?: () => void;
+  isOpen: boolean;
 }
 
-export function SearchBar({ placeholder = "Ürün ara..." }: SearchBarProps) {
+export function SearchBar({
+  placeholder = "Search for products...",
+  onClose,
+  isOpen,
+}: SearchBarProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const [suggestions, setSuggestions] = useState<SearchSuggestions>({
     products: [],
     categories: [],
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Focus input when opened
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (isOpen && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isOpen]);
 
+  // Handle click outside to close
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         searchRef.current &&
         !searchRef.current.contains(event.target as Node)
       ) {
-        setIsOpen(false);
+        onClose?.();
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose?.();
+      }
+    };
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleEscape);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [isOpen, onClose]);
 
   const fetchSuggestions = async (searchQuery: string) => {
     try {
@@ -70,10 +93,11 @@ export function SearchBar({ placeholder = "Ürün ara..." }: SearchBarProps) {
       );
       if (response.ok) {
         const data = await response.json();
-        setSuggestions(data.suggestions);
+        setSuggestions(data.suggestions || { products: [], categories: [] });
       }
     } catch (error) {
       console.error("Failed to fetch suggestions:", error);
+      setSuggestions({ products: [], categories: [] });
     } finally {
       setIsLoading(false);
     }
@@ -81,7 +105,7 @@ export function SearchBar({ placeholder = "Ürün ara..." }: SearchBarProps) {
 
   const handleInputChange = (value: string) => {
     setQuery(value);
-    setIsOpen(value.length > 0);
+    setShowDropdown(value.length > 0);
 
     // Clear previous timeout
     if (timeoutRef.current) {
@@ -101,17 +125,23 @@ export function SearchBar({ placeholder = "Ürün ara..." }: SearchBarProps) {
   const handleSearch = (searchQuery: string = query) => {
     if (searchQuery.trim()) {
       router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-      setIsOpen(false);
+      onClose?.();
       setQuery("");
+      setShowDropdown(false);
     }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
+      e.preventDefault();
       handleSearch();
-    } else if (e.key === "Escape") {
-      setIsOpen(false);
     }
+  };
+
+  const handleItemClick = () => {
+    onClose?.();
+    setQuery("");
+    setShowDropdown(false);
   };
 
   const formatCurrency = (amount: number) => {
@@ -121,145 +151,164 @@ export function SearchBar({ placeholder = "Ürün ara..." }: SearchBarProps) {
     }).format(amount);
   };
 
+  if (!isOpen) return null;
+
   return (
-    <div
-      ref={searchRef}
-      className="relative flex-1 max-w-xl mx-4"
-      suppressHydrationWarning
-    >
-      {mounted ? (
-        <>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              type="text"
-              placeholder={placeholder}
-              value={query}
-              onChange={(e) => handleInputChange(e.target.value)}
-              onKeyDown={handleKeyDown}
-              onFocus={() => query.length > 0 && setIsOpen(true)}
-              className="pl-10 pr-10 h-10"
-            />
-            {query && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setQuery("");
-                  setIsOpen(false);
-                }}
-                className="absolute right-1 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0"
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
+    <div className="fixed inset-0 z-50 bg-transparent backdrop-blur-2xl bg-opacity-50">
+      <div className="p-6 pt-8">
+        <div className="max-w-4xl mx-auto">
+          <div ref={searchRef} className="relative">
+            {/* Search Input */}
+            <div className="relative bg-white">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5 " />
+              <Input
+                ref={inputRef}
+                type="text"
+                placeholder={placeholder}
+                value={query}
+                onChange={(e) => handleInputChange(e.target.value)}
+                onKeyDown={handleKeyDown}
+                className="pl-12 pr-12 h-14 text-lg border-1 border-gray-200 text-black focus:outline-none focus:ring-0 focus:shadow-none focus:border-none rounded-none shadow-none outline-none"
+                style={{ fontFamily: "Inter, sans-serif" }}
+              />
+              <div className="absolute right-2 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
+                {isLoading && (
+                  <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={onClose}
+                  className="h-8 w-8 p-0 hover:bg-gray-100"
+                >
+                  <X className="h-5 w-5 text-black" />
+                </Button>
+              </div>
+            </div>
 
-          {/* Search Suggestions Dropdown */}
-          {isOpen && (
-            <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-lg border z-50 max-h-96 overflow-y-auto">
-              {isLoading ? (
-                <div className="p-4 text-center text-gray-500">Aranıyor...</div>
-              ) : (
-                <>
-                  {/* Categories */}
-                  {suggestions.categories.length > 0 && (
-                    <div className="p-2 border-b">
-                      <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Kategoriler
-                      </h3>
-                      {suggestions.categories.map((category) => (
-                        <Link
-                          key={category.id}
-                          href={`/search?category=${category.slug}`}
-                          onClick={() => setIsOpen(false)}
-                          className="block px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 rounded"
-                        >
-                          {category.name}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Products */}
-                  {suggestions.products.length > 0 && (
-                    <div className="p-2">
-                      <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Ürünler
-                      </h3>
-                      {suggestions.products.map((product) => (
-                        <Link
-                          key={product.id}
-                          href={`/products/${product.slug}`}
-                          onClick={() => setIsOpen(false)}
-                          className="flex items-center space-x-3 px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-700 rounded"
-                        >
-                          <div className="w-10 h-10 relative bg-gray-100 dark:bg-gray-600 rounded overflow-hidden">
-                            {product.images?.[0] ? (
-                              <Image
-                                src={product.images[0]}
-                                alt={product.title}
-                                fill
-                                className="object-cover"
-                              />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-gray-400">
-                                <Search className="h-4 w-4" />
-                              </div>
-                            )}
+            {/* Search Results Dropdown */}
+            {showDropdown && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white border-2 border-gray-100 shadow-xl max-h-96 overflow-y-auto">
+                {isLoading ? (
+                  <div className="p-6 text-center text-gray-500">
+                    <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
+                    Searching...
+                  </div>
+                ) : (
+                  <>
+                    {/* Categories */}
+                    {suggestions.categories &&
+                      suggestions.categories.length > 0 && (
+                        <div className="p-4 border-b border-gray-100 text-black">
+                          <h3
+                            className="text-sm font-medium text-gray-700 mb-3 uppercase tracking-wider"
+                            style={{ fontFamily: "Inter, sans-serif" }}
+                          >
+                            CATEGORIES
+                          </h3>
+                          <div className="space-y-1">
+                            {suggestions.categories.map((category) => (
+                              <Link
+                                key={category.id}
+                                href={`/products?category=${category.slug}`}
+                                onClick={handleItemClick}
+                                className="block px-3 py-2 text-sm hover:bg-gray-50 rounded transition-colors"
+                                style={{ fontFamily: "Inter, sans-serif" }}
+                              >
+                                {category.name.toUpperCase()}
+                              </Link>
+                            ))}
                           </div>
-                          <div className="flex-1">
-                            <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                              {product.title}
-                            </p>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">
-                              {formatCurrency(product.price)}
-                            </p>
+                        </div>
+                      )}
+
+                    {/* Products */}
+                    {suggestions.products &&
+                      suggestions.products.length > 0 && (
+                        <div className="p-4">
+                          <h3
+                            className="text-sm font-medium text-gray-700 mb-3 uppercase tracking-wider"
+                            style={{ fontFamily: "Inter, sans-serif" }}
+                          >
+                            PRODUCTS
+                          </h3>
+                          <div className="space-y-2">
+                            {suggestions.products.map((product) => (
+                              <Link
+                                key={product.id}
+                                href={`/products/${product.slug}`}
+                                onClick={handleItemClick}
+                                className="flex items-center space-x-3 px-3 py-3 hover:bg-gray-50 rounded transition-colors"
+                              >
+                                <div className="w-12 h-12 relative bg-gray-100 rounded overflow-hidden flex-shrink-0">
+                                  {product.images?.[0] ? (
+                                    <Image
+                                      src={product.images[0]}
+                                      alt={product.title}
+                                      fill
+                                      className="object-cover"
+                                    />
+                                  ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                      <Search className="h-4 w-4" />
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p
+                                    className="text-sm font-medium text-gray-900 truncate"
+                                    style={{ fontFamily: "Inter, sans-serif" }}
+                                  >
+                                    {product.title}
+                                  </p>
+                                  <p
+                                    className="text-sm text-gray-600 font-medium"
+                                    style={{ fontFamily: "Inter, sans-serif" }}
+                                  >
+                                    {formatCurrency(product.price)}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))}
                           </div>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                        </div>
+                      )}
 
-                  {/* Search All Results */}
-                  {query && (
-                    <div className="p-2 border-t">
-                      <button
-                        onClick={() => handleSearch()}
-                        className="w-full text-left px-3 py-2 text-sm text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded flex items-center"
-                      >
-                        <Search className="h-4 w-4 mr-2" />"{query}" için tüm
-                        sonuçları göster
-                      </button>
-                    </div>
-                  )}
-
-                  {/* No Results */}
-                  {!isLoading &&
-                    suggestions.products.length === 0 &&
-                    suggestions.categories.length === 0 &&
-                    query.length >= 2 && (
-                      <div className="p-4 text-center text-gray-500">
-                        Sonuç bulunamadı
+                    {/* Search All Results */}
+                    {query && (
+                      <div className="p-4 border-t border-gray-100">
+                        <button
+                          onClick={() => handleSearch()}
+                          className="w-full flex items-center px-3 py-3 text-sm text-black hover:bg-gray-50 rounded transition-colors"
+                          style={{ fontFamily: "Inter, sans-serif" }}
+                        >
+                          <Search className="h-4 w-4 mr-3" />
+                          <span className="font-medium">
+                            VIEW ALL RESULTS FOR "{query.toUpperCase()}"
+                          </span>
+                        </button>
                       </div>
                     )}
-                </>
-              )}
-            </div>
-          )}
-        </>
-      ) : (
-        /* Server-side fallback */
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <Input
-            type="text"
-            placeholder={placeholder}
-            className="pl-10 pr-10 h-10"
-            disabled
-          />
+
+                    {/* No Results */}
+                    {!isLoading &&
+                      suggestions.products.length === 0 &&
+                      suggestions.categories.length === 0 &&
+                      query.length >= 2 && (
+                        <div className="p-6 text-center text-gray-500">
+                          <Search className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                          <p style={{ fontFamily: "Inter, sans-serif" }}>
+                            No results found for "{query}"
+                          </p>
+                        </div>
+                      )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

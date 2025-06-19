@@ -106,6 +106,8 @@ export default function ProductPage() {
   const [averageRating, setAverageRating] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
+  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [modalImageIndex, setModalImageIndex] = useState(0);
 
   const { addItem } = useCartStore();
   const { toggleFavorite, isFavorite } = useFavoritesStore();
@@ -198,23 +200,33 @@ export default function ProductPage() {
   const nextImage = () => {
     if (!product || isSliding) return;
     setIsSliding(true);
+
+    // Smooth transition with a subtle slide effect
     setTimeout(() => {
       setCurrentImageIndex((prev) =>
         prev === product.images.length - 1 ? 0 : prev + 1
       );
+    }, 200);
+
+    setTimeout(() => {
       setIsSliding(false);
-    }, 150);
+    }, 600);
   };
 
   const prevImage = () => {
     if (!product || isSliding) return;
     setIsSliding(true);
+
+    // Smooth transition with a subtle slide effect
     setTimeout(() => {
       setCurrentImageIndex((prev) =>
         prev === 0 ? product.images.length - 1 : prev - 1
       );
+    }, 200);
+
+    setTimeout(() => {
       setIsSliding(false);
-    }, 150);
+    }, 600);
   };
 
   const addToCart = () => {
@@ -274,6 +286,42 @@ export default function ProductPage() {
     });
   };
 
+  const openImageModal = (index: number) => {
+    setModalImageIndex(index);
+    setImageModalOpen(true);
+  };
+
+  const nextModalImage = () => {
+    if (!product) return;
+    setModalImageIndex((prev) =>
+      prev === product.images.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  const prevModalImage = () => {
+    if (!product) return;
+    setModalImageIndex((prev) =>
+      prev === 0 ? product.images.length - 1 : prev - 1
+    );
+  };
+
+  const handleKeyPress = (e: KeyboardEvent) => {
+    if (imageModalOpen) {
+      if (e.key === "Escape") {
+        setImageModalOpen(false);
+      } else if (e.key === "ArrowRight") {
+        nextModalImage();
+      } else if (e.key === "ArrowLeft") {
+        prevModalImage();
+      }
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener("keydown", handleKeyPress);
+    return () => document.removeEventListener("keydown", handleKeyPress);
+  }, [imageModalOpen, product]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -300,64 +348,156 @@ export default function ProductPage() {
       {/* Main Product Section */}
       <div className="relative h-screen flex">
         {/* Left Image */}
-        <div className="relative w-1/2 h-full overflow-hidden">
-          <Image
-            src={
-              product.images[currentImageIndex] || "/placeholder-product.jpg"
-            }
-            alt={product.title}
-            fill
-            className={`object-cover transition-transform duration-300 ${
-              isSliding ? "transform translate-x-[-100%]" : ""
-            }`}
-            priority
-          />
+        <div
+          className="relative w-1/2 h-full overflow-hidden cursor-pointer group"
+          onClick={() => openImageModal(currentImageIndex)}
+        >
+          <div className="relative w-full h-full">
+            <Image
+              src={
+                product.images[currentImageIndex] || "/placeholder-product.jpg"
+              }
+              alt={product.title}
+              fill
+              className={`object-cover transition-all duration-500 ease-in-out transform ${
+                isSliding
+                  ? "scale-105 opacity-80 translate-x-1"
+                  : "scale-100 opacity-100 translate-x-0"
+              } group-hover:scale-105`}
+              priority
+            />
+            {/* Hover overlay */}
+            <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
+            {/* Subtle overlay during transition */}
+            <div
+              className={`absolute inset-0 bg-black transition-opacity duration-300 ${
+                isSliding ? "opacity-5" : "opacity-0"
+              }`}
+            />
+          </div>
         </div>
 
         {/* Right Image */}
-        <div className="relative w-1/2 h-full overflow-hidden">
-          <Image
-            src={product.images[currentImageIndex + 1] || product.images[0]}
-            alt={product.title}
-            fill
-            className={`object-cover transition-transform duration-300 ${
-              isSliding ? "transform translate-x-[-100%]" : ""
-            }`}
-          />
+        <div
+          className="relative w-1/2 h-full overflow-hidden cursor-pointer group"
+          onClick={() =>
+            openImageModal(
+              currentImageIndex + 1 < product.images.length
+                ? currentImageIndex + 1
+                : 0
+            )
+          }
+        >
+          <div className="relative w-full h-full">
+            <Image
+              src={product.images[currentImageIndex + 1] || product.images[0]}
+              alt={product.title}
+              fill
+              className={`object-cover transition-all duration-500 ease-in-out transform ${
+                isSliding
+                  ? "scale-105 opacity-80 -translate-x-1"
+                  : "scale-100 opacity-100 translate-x-0"
+              } group-hover:scale-105`}
+            />
+            {/* Hover overlay */}
+            <div className="absolute inset-0 bg-black opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
+            {/* Subtle overlay during transition */}
+            <div
+              className={`absolute inset-0 bg-black transition-opacity duration-300 ${
+                isSliding ? "opacity-5" : "opacity-0"
+              }`}
+            />
+          </div>
         </div>
 
         {/* Navigation Arrows */}
         <Button
           variant="link"
           size="icon"
-          className="absolute left-6 top-1/2 transform -translate-y-1/2 rounded-full z-10 h-[100px] w-[100px]"
+          className={`absolute left-6 top-1/2 transform -translate-y-1/2 rounded-full z-10 h-[100px] w-[100px] 
+            transition-all duration-300 ease-in-out hover:scale-110 hover:opacity-90 
+            ${
+              isSliding
+                ? "opacity-50 cursor-not-allowed"
+                : "opacity-70 hover:opacity-100"
+            }
+            bg-white/10 backdrop-blur-sm hover:bg-white/20`}
           onClick={prevImage}
+          disabled={isSliding}
         >
           <Image
             src={"/assets/chevron-left.svg"}
-            width={100}
-            height={100}
+            width={80}
+            height={80}
             alt="chevron-left"
+            className="transition-transform duration-300 ease-in-out hover:scale-110"
           />
         </Button>
 
         <Button
           variant="link"
           size="icon"
-          className="absolute right-6 top-1/2 transform -translate-y-1/2 rounded-full z-10 h-[100px] w-[100px]"
+          className={`absolute right-6 top-1/2 transform -translate-y-1/2 rounded-full z-10 h-[100px] w-[100px] 
+            transition-all duration-300 ease-in-out hover:scale-110 hover:opacity-90 
+            ${
+              isSliding
+                ? "opacity-50 cursor-not-allowed"
+                : "opacity-70 hover:opacity-100"
+            }
+            bg-white/10 backdrop-blur-sm hover:bg-white/20`}
           onClick={nextImage}
+          disabled={isSliding}
         >
           <Image
             src={"/assets/chevron-right.svg"}
-            width={100}
-            height={100}
+            width={80}
+            height={80}
             alt="chevron-right"
+            className="transition-transform duration-300 ease-in-out hover:scale-110"
           />
         </Button>
 
+        {/* Image Indicators */}
+        {product.images.length > 1 && (
+          <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-10">
+            <div className="flex gap-2 bg-black/30 backdrop-blur-sm rounded-full px-4 py-2">
+              {product.images.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => {
+                    if (!isSliding) {
+                      setIsSliding(true);
+                      setTimeout(() => {
+                        setCurrentImageIndex(index);
+                      }, 200);
+                      setTimeout(() => {
+                        setIsSliding(false);
+                      }, 600);
+                    }
+                  }}
+                  className={`w-2 h-2 rounded-full transition-all duration-300 ease-in-out ${
+                    index === currentImageIndex
+                      ? "bg-white scale-125"
+                      : "bg-white/50 hover:bg-white/80 hover:scale-110"
+                  } ${isSliding ? "opacity-50" : "opacity-100"}`}
+                  disabled={isSliding}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Product Info Card - Center */}
-        <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20">
-          <Card className="w-96 bg-white/95 backdrop-blur-sm shadow-2xl border-0 rounded-none">
+        <div
+          className={`absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 
+          transition-all duration-300 ease-in-out ${
+            isSliding ? "scale-98 opacity-95" : "scale-100 opacity-100"
+          }`}
+        >
+          <Card
+            className="w-96 bg-white/95 backdrop-blur-sm shadow-2xl border-0 rounded-none 
+            transition-all duration-300 ease-in-out hover:shadow-3xl hover:bg-white/98"
+          >
             <CardContent className="p-8 text-center">
               {/* Product Title */}
               <h1 className="text-lg font-medium uppercase tracking-wider mb-6 text-black">
@@ -715,6 +855,142 @@ export default function ProductPage() {
 
       {/* Related Products */}
       <RelatedProducts productSlug={product.slug} />
+
+      {/* Full Screen Image Modal */}
+      {imageModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-white backdrop-blur-lg flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setImageModalOpen(false);
+            }
+          }}
+        >
+          {/* Close Button */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setImageModalOpen(false);
+            }}
+            className="absolute top-6 right-6 text-black hover:text-gray-600 transition-colors z-20 bg-white/80 backdrop-blur-sm rounded-full p-2"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2}
+              stroke="currentColor"
+              className="w-6 h-6"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+
+          {/* Image Container */}
+          <div
+            className="relative w-full h-full flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative max-w-[90vw] max-h-[90vh] w-full h-full">
+              <Image
+                src={
+                  product.images[modalImageIndex] || "/placeholder-product.jpg"
+                }
+                alt={product.title}
+                fill
+                className="object-contain"
+                priority
+              />
+            </div>
+
+            {/* Navigation Arrows */}
+            {product.images.length > 1 && (
+              <>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    prevModalImage();
+                  }}
+                  className="absolute left-6 top-1/2 transform -translate-y-1/2 text-black hover:text-gray-600 transition-all duration-300 hover:scale-110 z-10"
+                >
+                  <div className="bg-white/80 backdrop-blur-sm rounded-full p-3 shadow-lg">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={2}
+                      stroke="currentColor"
+                      className="w-6 h-6"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M15.75 19.5L8.25 12l7.5-7.5"
+                      />
+                    </svg>
+                  </div>
+                </button>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    nextModalImage();
+                  }}
+                  className="absolute right-6 top-1/2 transform -translate-y-1/2 text-black hover:text-gray-600 transition-all duration-300 hover:scale-110 z-10"
+                >
+                  <div className="bg-white/80 backdrop-blur-sm rounded-full p-3 shadow-lg">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth={2}
+                      stroke="currentColor"
+                      className="w-6 h-6"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M8.25 4.5l7.5 7.5-7.5 7.5"
+                      />
+                    </svg>
+                  </div>
+                </button>
+              </>
+            )}
+
+            {/* Image Counter */}
+            <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 text-black bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 text-sm z-10 shadow-lg">
+              {modalImageIndex + 1} / {product.images.length}
+            </div>
+
+            {/* Image Indicators */}
+            {product.images.length > 1 && (
+              <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2 z-10">
+                <div className="flex gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg">
+                  {product.images.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setModalImageIndex(index);
+                      }}
+                      className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        index === modalImageIndex
+                          ? "bg-black scale-125"
+                          : "bg-black/50 hover:bg-black/80 hover:scale-110"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

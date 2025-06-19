@@ -9,7 +9,12 @@ export async function GET(request: NextRequest) {
     const query = searchParams.get("q") || "";
 
     if (query.length < 2) {
-      return NextResponse.json({ suggestions: [] });
+      return NextResponse.json({
+        suggestions: {
+          products: [],
+          categories: [],
+        },
+      });
     }
 
     // Get product suggestions
@@ -18,6 +23,7 @@ export async function GET(request: NextRequest) {
         isActive: true,
         OR: [
           { title: { contains: query, mode: "insensitive" } },
+          { description: { contains: query, mode: "insensitive" } },
           { sku: { contains: query, mode: "insensitive" } },
         ],
       },
@@ -27,11 +33,19 @@ export async function GET(request: NextRequest) {
         slug: true,
         price: true,
         images: true,
+        category: {
+          select: {
+            name: true,
+            slug: true,
+          },
+        },
       },
-      take: 8,
-      orderBy: {
-        createdAt: "desc",
-      },
+      take: 6,
+      orderBy: [
+        { salesCount: "desc" },
+        { viewCount: "desc" },
+        { createdAt: "desc" },
+      ],
     });
 
     // Get category suggestions
@@ -39,25 +53,45 @@ export async function GET(request: NextRequest) {
       where: {
         isActive: true,
         name: { contains: query, mode: "insensitive" },
+        parentId: null, // Sadece ana kategoriler
       },
       select: {
         id: true,
         name: true,
         slug: true,
       },
-      take: 3,
+      take: 4,
+      orderBy: {
+        sortOrder: "asc",
+      },
     });
 
     return NextResponse.json({
       suggestions: {
-        products,
-        categories,
+        products: products.map((product) => ({
+          id: product.id,
+          title: product.title,
+          slug: product.slug,
+          price: product.price,
+          images: product.images,
+        })),
+        categories: categories.map((category) => ({
+          id: category.id,
+          name: category.name,
+          slug: category.slug,
+        })),
       },
     });
   } catch (error) {
-    console.error("Autocomplete error:", error);
+    console.error("Autocomplete API Error:", error);
     return NextResponse.json(
-      { error: "Failed to get suggestions" },
+      {
+        error: "Failed to get suggestions",
+        suggestions: {
+          products: [],
+          categories: [],
+        },
+      },
       { status: 500 }
     );
   }

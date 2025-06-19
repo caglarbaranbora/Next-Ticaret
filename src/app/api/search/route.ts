@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const query = searchParams.get("q") || "";
+    const query = searchParams.get("q");
     const category = searchParams.get("category");
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
@@ -17,47 +17,39 @@ export async function GET(request: NextRequest) {
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "20");
 
-    // Build where clause
-    const where: any = {
-      isActive: true,
-    };
-
-    // Text search
-    if (query) {
-      where.OR = [
-        { title: { contains: query, mode: "insensitive" } },
-        { description: { contains: query, mode: "insensitive" } },
-        { sku: { contains: query, mode: "insensitive" } },
-      ];
+    if (!query || query.length < 2) {
+      return NextResponse.json({ products: [] });
     }
 
-    // Category filter - ayrıca alt kategorileri de dahil et
+    let where: any = {
+      isActive: true,
+      OR: [
+        { title: { contains: query, mode: "insensitive" } },
+        { description: { contains: query, mode: "insensitive" } },
+      ],
+    };
+
+    // Kategori bazlı filtreleme - güncellenmiş kategori yapısı
     if (category) {
-      // Özel kategori durumları için kontrol
-      if (category === "tisort" || category === "t-shirt") {
-        // T-shirt araması için hem erkek hem kadın tişörtlerini bul
-        const tshirtCategories = await prisma.category.findMany({
+      if (category === "tisort") {
+        // Tişört araması için kıyafet kategorilerini bul
+        const tisortCategories = await prisma.category.findMany({
           where: {
-            OR: [{ slug: "erkek-tisort" }, { slug: "kadin-tisort" }],
+            OR: [{ slug: "erkek-kiyafet" }, { slug: "kadin-ust-giyim" }],
             isActive: true,
           },
         });
 
-        if (tshirtCategories.length > 0) {
+        if (tisortCategories.length > 0) {
           where.categoryId = {
-            in: tshirtCategories.map((cat) => cat.id),
+            in: tisortCategories.map((cat) => cat.id),
           };
         }
       } else if (category === "pantolon") {
-        // Pantolon araması için hem erkek hem kadın pantolonlarını bul
+        // Pantolon araması için kıyafet kategorilerini bul
         const pantolonCategories = await prisma.category.findMany({
           where: {
-            OR: [
-              { slug: "erkek-pantolon" },
-              { slug: "kadin-pantolon" },
-              { slug: "erkek-kot-pantolon" },
-              { slug: "kadin-kot-pantolon" },
-            ],
+            OR: [{ slug: "erkek-kiyafet" }, { slug: "kadin-alt-giyim" }],
             isActive: true,
           },
         });
@@ -68,19 +60,10 @@ export async function GET(request: NextRequest) {
           };
         }
       } else if (category === "ayakkabi") {
-        // Ayakkabı araması için hem erkek hem kadın ayakkabılarını bul
+        // Ayakkabı araması için ayakkabı kategorilerini bul
         const ayakkabiCategories = await prisma.category.findMany({
           where: {
-            OR: [
-              { slug: "erkek-ayakkabi" },
-              { slug: "kadin-ayakkabi" },
-              { slug: "erkek-spor-ayakkabi" },
-              { slug: "kadin-spor-ayakkabi" },
-              { slug: "erkek-gunluk-ayakkabi" },
-              { slug: "kadin-gunluk-ayakkabi" },
-              { slug: "erkek-klasik-ayakkabi" },
-              { slug: "kadin-topuklu-ayakkabi" },
-            ],
+            OR: [{ slug: "erkek-ayakkabi" }, { slug: "kadin-ayakkabi" }],
             isActive: true,
           },
         });
@@ -91,14 +74,10 @@ export async function GET(request: NextRequest) {
           };
         }
       } else if (category === "gomlek") {
-        // Gömlek araması için hem erkek hem kadın gömleklerini bul
+        // Gömlek araması için kıyafet kategorilerini bul
         const gomlekCategories = await prisma.category.findMany({
           where: {
-            OR: [
-              { slug: "erkek-gomlek" },
-              { slug: "kadin-gomlek" },
-              { slug: "kadin-bluz" },
-            ],
+            OR: [{ slug: "erkek-kiyafet" }, { slug: "kadin-ust-giyim" }],
             isActive: true,
           },
         });
@@ -109,14 +88,10 @@ export async function GET(request: NextRequest) {
           };
         }
       } else if (category === "elbise") {
-        // Elbise araması için kadın elbise kategorilerini bul
+        // Elbise araması için kadın kıyafet kategorisini bul
         const elbiseCategories = await prisma.category.findMany({
           where: {
-            OR: [
-              { slug: "kadin-elbise" },
-              { slug: "kadin-abiye-elbise" },
-              { slug: "kadin-elbise-tulum" },
-            ],
+            OR: [{ slug: "kadin-elbise-tulum" }, { slug: "kadin-ust-giyim" }],
             isActive: true,
           },
         });
@@ -127,23 +102,13 @@ export async function GET(request: NextRequest) {
           };
         }
       } else if (category === "aksesuar") {
-        // Aksesuar araması için hem erkek hem kadın aksesuarlarını bul
+        // Aksesuar araması için aksesuar kategorilerini bul
         const aksesuarCategories = await prisma.category.findMany({
           where: {
             OR: [
               { slug: "erkek-aksesuar" },
               { slug: "kadin-aksesuar" },
-              { slug: "erkek-kravat" },
-              { slug: "erkek-papyon" },
-              { slug: "erkek-kemer" },
-              { slug: "erkek-sapka" },
-              { slug: "erkek-eldiven" },
-              { slug: "erkek-atki" },
-              { slug: "kadin-sapka" },
-              { slug: "kadin-atki" },
-              { slug: "kadin-eldiven" },
-              { slug: "kadin-kemer" },
-              { slug: "kadin-canta" },
+              { slug: "erkek-taki" },
               { slug: "kadin-taki" },
             ],
             isActive: true,
@@ -154,41 +119,6 @@ export async function GET(request: NextRequest) {
           where.categoryId = {
             in: aksesuarCategories.map((cat) => cat.id),
           };
-        }
-      } else {
-        // Normal kategori araması
-        const categoryData = await prisma.category.findUnique({
-          where: { slug: category },
-          include: {
-            children: {
-              include: {
-                children: true, // 3 seviye derinlik
-              },
-            },
-          },
-        });
-
-        if (categoryData) {
-          // Kategori ID'lerini topla
-          const categoryIds = [categoryData.id];
-
-          // Alt kategorileri ekle
-          categoryData.children.forEach((child) => {
-            categoryIds.push(child.id);
-            // Alt kategorilerin çocuklarını da ekle
-            if (child.children) {
-              child.children.forEach((grandChild) => {
-                categoryIds.push(grandChild.id);
-              });
-            }
-          });
-
-          where.categoryId = {
-            in: categoryIds,
-          };
-        } else {
-          // Kategori bulunamadıysa boş sonuç döndür
-          where.categoryId = "non-existent";
         }
       }
     }
@@ -280,9 +210,9 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("Search error:", error);
+    console.error("Search API Error:", error);
     return NextResponse.json(
-      { error: "Failed to search products" },
+      { error: "Internal server error" },
       { status: 500 }
     );
   }

@@ -193,11 +193,11 @@ export default function Header() {
       },
       {
         name: "ACCESSORIES",
-        href: `/products?categories=erkek-aksesuar,kadin-aksesuar`,
+        href: `/products?categories=erkek-aksesuar,kadin-aksesuar,erkek-taki,kadin-taki`,
       },
       {
         name: "SALE",
-        href: `/products?sort=price_desc`,
+        href: `/products?tags=SALE`,
       },
     ];
   };
@@ -447,7 +447,7 @@ export default function Header() {
                 variant="ghost"
                 size="sm"
                 className="p-2 hover:bg-transparent"
-                onClick={() => setSearchOpen(!searchOpen)}
+                onClick={() => setSearchOpen(true)}
               >
                 <Search
                   className={cn(
@@ -477,29 +477,12 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Search Bar Overlay */}
-        {searchOpen && (
-          <div className="absolute top-full left-0 right-0 z-40">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-              <div className="relative max-w-2xl mx-auto">
-                <input
-                  type="text"
-                  placeholder="Search"
-                  className="w-full px-0 py-3 text-lg bg-transparent text-black border-0 border-b border-gray-300 focus:outline-none focus:border-black placeholder-gray-500"
-                  autoFocus
-                />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-1/2 transform -translate-y-1/2 p-2 hover:bg-transparent"
-                  onClick={() => setSearchOpen(false)}
-                >
-                  <X className="h-4 w-4 text-white" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Search Bar */}
+        <SearchBar
+          isOpen={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          placeholder="Search for products..."
+        />
       </header>
 
       {/* Sidebar Menu */}

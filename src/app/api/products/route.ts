@@ -21,6 +21,13 @@ export async function GET(request: NextRequest) {
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "12");
 
+    // New filter parameters
+    const filterCategory = searchParams.get("filterCategory") || "";
+    const colors = searchParams.get("colors") || "";
+    const sizes = searchParams.get("sizes") || "";
+    const line = searchParams.get("line") || "";
+    const tags = searchParams.get("tags") || "";
+
     const skip = (page - 1) * limit;
 
     // Build where clause
@@ -122,6 +129,53 @@ export async function GET(request: NextRequest) {
     // Featured filter
     if (featured) {
       where.isFeatured = true;
+    }
+
+    // Additional category filter
+    if (filterCategory) {
+      where.category = {
+        ...where.category,
+        slug: filterCategory,
+      };
+    }
+
+    // Colors filter (from variants)
+    if (colors) {
+      const colorList = colors.split(",").map((c) => c.trim());
+      where.variants = {
+        some: {
+          name: "renk",
+          value: { in: colorList },
+          isActive: true,
+        },
+      };
+    }
+
+    // Sizes filter (from variants)
+    if (sizes) {
+      const sizeList = sizes.split(",").map((s) => s.trim());
+      where.variants = {
+        some: {
+          name: "beden",
+          value: { in: sizeList },
+          isActive: true,
+        },
+      };
+    }
+
+    // Line filter (from tags)
+    if (line) {
+      where.tags = {
+        has: line,
+      };
+    }
+
+    // Tags filter (for sale, featured, etc.)
+    if (tags) {
+      const tagList = tags.split(",").map((t) => t.trim());
+      where.tags = {
+        hasSome: tagList,
+      };
     }
 
     // Build order by clause
