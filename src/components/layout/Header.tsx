@@ -24,27 +24,15 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
   User,
-  LogOut,
-  Settings,
-  Package,
-  Heart,
-  Bell,
-  Moon,
-  Sun,
   Shield,
   Menu,
-  X,
   Search,
   ShoppingBag,
-  Globe,
-  CreditCard,
-  MapPin,
-  Calendar,
+  MenuIcon,
 } from "lucide-react";
 
 interface Category {
@@ -167,15 +155,6 @@ export default function Header() {
     }
   };
 
-  const getUserInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   // Ana kategorileri dinamik olarak oluştur
   const getMainCategories = () => {
     return [
@@ -236,7 +215,7 @@ export default function Header() {
               <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
                 <SheetTrigger asChild>
                   <Button
-                    variant="ghost"
+                    variant="link"
                     size="sm"
                     className="lg:hidden p-2 hover:bg-transparent"
                   >
@@ -272,7 +251,7 @@ export default function Header() {
               {/* Shopping Bag */}
               <Link href="/cart" className="relative">
                 <Button
-                  variant="ghost"
+                  variant="link"
                   size="sm"
                   className="p-2 hover:bg-transparent"
                 >
@@ -302,7 +281,7 @@ export default function Header() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
-                      variant="ghost"
+                      variant="link"
                       size="sm"
                       className="p-2 hover:bg-transparent"
                     >
@@ -338,7 +317,6 @@ export default function Header() {
                           href="/orders"
                           className="flex items-center w-full text-black hover:text-black"
                         >
-                          <Package className="mr-3 h-4 w-4 text-black" />
                           <span className="text-sm uppercase tracking-[0.05em] text-black">
                             MY ORDERS
                           </span>
@@ -353,7 +331,6 @@ export default function Header() {
                           href="/profile"
                           className="flex items-center w-full text-black hover:text-black"
                         >
-                          <Settings className="mr-3 h-4 w-4 text-black" />
                           <span className="text-sm uppercase tracking-[0.05em] text-black">
                             ACCOUNT SETTINGS
                           </span>
@@ -368,7 +345,6 @@ export default function Header() {
                           href="/profile/addresses"
                           className="flex items-center w-full text-black hover:text-black"
                         >
-                          <MapPin className="mr-3 h-4 w-4 text-black" />
                           <span className="text-sm uppercase tracking-[0.05em] text-black">
                             ADDRESS BOOK
                           </span>
@@ -383,7 +359,6 @@ export default function Header() {
                           href="/favorites"
                           className="flex items-center w-full text-black hover:text-black"
                         >
-                          <Heart className="mr-3 h-4 w-4 text-black" />
                           <span className="text-sm uppercase tracking-[0.05em] text-black">
                             SAVED ITEMS
                           </span>
@@ -401,7 +376,6 @@ export default function Header() {
                               href="/admin"
                               className="flex items-center w-full text-red-600 hover:text-red-700"
                             >
-                              <Shield className="mr-3 h-4 w-4" />
                               <span className="text-sm uppercase tracking-[0.05em]">
                                 GO TO ADMIN
                               </span>
@@ -416,7 +390,6 @@ export default function Header() {
                         onClick={handleLogout}
                       >
                         <div className="flex items-center w-full text-red-600 hover:text-red-700">
-                          <LogOut className="mr-3 h-4 w-4" />
                           <span className="text-sm uppercase tracking-[0.05em]">
                             SIGN OUT
                           </span>
@@ -444,7 +417,7 @@ export default function Header() {
 
               {/* Search */}
               <Button
-                variant="ghost"
+                variant="link"
                 size="sm"
                 className="p-2 hover:bg-transparent"
                 onClick={() => setSearchOpen(true)}
@@ -462,13 +435,16 @@ export default function Header() {
                 <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
                   <SheetTrigger asChild>
                     <Button
-                      variant="ghost"
+                      variant="link"
                       size="sm"
                       className="hidden lg:block p-2 hover:bg-transparent"
                     >
-                      <span className="text-xs font-medium text-black tracking-[0.1em] uppercase">
-                        MENU
-                      </span>
+                      <div className="flex flex-row gap-1 justify-center items-center">
+                        <MenuIcon className="text-black w-8 h-8" />
+                        <span className="text-xs font-medium text-black tracking-[0.1em] uppercase">
+                          MENU
+                        </span>
+                      </div>
                     </Button>
                   </SheetTrigger>
                 </Sheet>
@@ -501,7 +477,7 @@ export default function Header() {
                 {/* Collections */}
                 <div>
                   <h3 className="text-sm font-medium text-black mb-4 tracking-[0.1em] uppercase">
-                    Collections
+                    CollectIons
                   </h3>
                   <div className="space-y-3">
                     {mainCategories.map((category) => (
@@ -520,7 +496,7 @@ export default function Header() {
                 {/* Services */}
                 <div>
                   <h3 className="text-sm font-medium text-black mb-4 tracking-[0.1em] uppercase">
-                    Services
+                    ServIces
                   </h3>
                   <div className="space-y-3">
                     <Link
@@ -528,8 +504,7 @@ export default function Header() {
                       className="flex items-center text-sm text-black hover:text-gray-600 transition-colors tracking-[0.05em] uppercase"
                       onClick={() => setSidebarOpen(false)}
                     >
-                      <Heart className="h-4 w-4 mr-2 text-black" />
-                      Favorites
+                      FavorItes
                       {favoriteCount > 0 && (
                         <Badge className="ml-2 bg-black text-white text-xs">
                           {favoriteCount}
@@ -607,7 +582,7 @@ export default function Header() {
                         }}
                         className="block text-sm text-red-600 hover:text-red-700 transition-colors tracking-[0.05em] uppercase text-left w-full"
                       >
-                        Sign Out
+                        SIgn Out
                       </button>
                     )}
                   </div>

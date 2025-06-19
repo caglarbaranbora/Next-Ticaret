@@ -285,40 +285,6 @@ export default function ProfilePage() {
             </CardContent>
           </Card>
 
-          {/* Quick Actions */}
-          <Card className="border border-gray-200 bg-white shadow-sm">
-            <CardHeader className="border-b border-gray-100">
-              <CardTitle className="flex items-center text-lg font-medium text-black tracking-[0.05em] uppercase">
-                <ShoppingBag className="mr-3 h-5 w-5" />
-                QUICK ACTIONS
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Button
-                  variant="outline"
-                  className="h-16 border-gray-200 text-black hover:bg-gray-50 tracking-[0.05em] uppercase"
-                  onClick={() => router.push("/profile/orders")}
-                >
-                  <div className="flex flex-col items-center">
-                    <ShoppingBag className="h-5 w-5 mb-1" />
-                    <span className="text-xs">MY ORDERS</span>
-                  </div>
-                </Button>
-                <Button
-                  variant="outline"
-                  className="h-16 border-gray-200 text-black hover:bg-gray-50 tracking-[0.05em] uppercase"
-                  onClick={() => router.push("/profile/addresses")}
-                >
-                  <div className="flex flex-col items-center">
-                    <MapPin className="h-5 w-5 mb-1" />
-                    <span className="text-xs">ADDRESSES</span>
-                  </div>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-
           {/* Change Password */}
           <ChangePasswordCard />
         </div>
